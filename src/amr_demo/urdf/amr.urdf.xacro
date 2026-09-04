@@ -2,7 +2,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="amr">
 
   <!-- ================================================= -->
-  <!-- PARAMETERS - SAME DIMENSIONS AS OUR WORKING URDF -->
+  <!-- PARAMETERS - MECANUM CONFIGURATION                -->
   <!-- ================================================= -->
 
   <xacro:property name="base_len" value="0.40"/>
@@ -14,10 +14,7 @@
   <xacro:property name="wheel_width" value="0.04"/>
   <xacro:property name="wheel_mass" value="0.2"/>
   <xacro:property name="wheel_sep" value="0.28"/>
-
-  <xacro:property name="caster_radius" value="0.023"/>
-  <xacro:property name="caster_mass" value="0.05"/>
-  <xacro:property name="caster_x" value="0.11"/>
+  <xacro:property name="wheel_base" value="0.26"/>
 
   <xacro:property name="laser_radius" value="0.04"/>
   <xacro:property name="laser_len" value="0.03"/>
@@ -76,29 +73,17 @@
   </xacro:macro>
 
 
-  <xacro:macro name="sphere_inertia" params="m r">
-    <inertial>
-      <mass value="${m}"/>
-      <inertia
-        ixx="${2.0*m*r*r/5.0}"
-        ixy="0.0"
-        ixz="0.0"
-        iyy="${2.0*m*r*r/5.0}"
-        iyz="0.0"
-        izz="${2.0*m*r*r/5.0}"/>
-    </inertial>
-  </xacro:macro>
-
-
   <!-- ================= WHEEL MACRO ================= -->
+  <!-- x_reflect:  1 = front,  -1 = back                -->
+  <!-- y_reflect:  1 = left,   -1 = right               -->
 
-  <xacro:macro name="wheel" params="prefix reflect">
+  <xacro:macro name="wheel" params="prefix x_reflect y_reflect">
 
     <joint name="${prefix}_wheel_joint" type="continuous">
       <parent link="base_link"/>
       <child link="${prefix}_wheel"/>
       <origin
-        xyz="0 ${reflect*wheel_sep/2} 0"
+        xyz="${x_reflect*wheel_base/2} ${y_reflect*wheel_sep/2} 0"
         rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
     </joint>
@@ -132,7 +117,7 @@
 
     </link>
 
-    <!-- Wheel friction -->
+    <!-- Wheel friction - tuning point for mecanum strafing -->
     <gazebo reference="${prefix}_wheel">
       <mu1>1.5</mu1>
       <mu2>1.0</mu2>
@@ -152,10 +137,6 @@
       xyz="0 0 ${wheel_radius}"
       rpy="0 0 0"/>
   </joint>
-  <gazebo reference="caster_joint">
-    <preserveFixedJoint>true</preserveFixedJoint>
-    <disableFixedJointLumping>true</disableFixedJointLumping>
-  </gazebo>
 
   <gazebo reference="laser_joint">
     <preserveFixedJoint>true</preserveFixedJoint>
@@ -188,50 +169,12 @@
   </link>
 
 
-  <!-- ================= WHEELS ================= -->
+  <!-- ================= FOUR MECANUM WHEELS ================= -->
 
-  <xacro:wheel prefix="left" reflect="1"/>
-  <xacro:wheel prefix="right" reflect="-1"/>
-
-
-  <!-- ================= CASTER ================= -->
-
-  <joint name="caster_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="caster_wheel"/>
-    <origin
-      xyz="${caster_x} 0 ${caster_radius - wheel_radius}"
-      rpy="0 0 0"/>
-  </joint>
-
-
-  <link name="caster_wheel">
-
-    <visual>
-      <geometry>
-        <sphere radius="${caster_radius}"/>
-      </geometry>
-      <material name="grey"/>
-    </visual>
-
-    <collision>
-      <geometry>
-        <sphere radius="${caster_radius}"/>
-      </geometry>
-    </collision>
-
-    <xacro:sphere_inertia
-      m="${caster_mass}"
-      r="${caster_radius}"/>
-
-  </link>
-
-
-  <!-- Caster slides freely -->
-  <gazebo reference="caster_wheel">
-    <mu1>0.0</mu1>
-    <mu2>0.0</mu2>
-  </gazebo>
+  <xacro:wheel prefix="front_left"  x_reflect="1"  y_reflect="1"/>
+  <xacro:wheel prefix="front_right" x_reflect="1"  y_reflect="-1"/>
+  <xacro:wheel prefix="back_left"   x_reflect="-1" y_reflect="1"/>
+  <xacro:wheel prefix="back_right"  x_reflect="-1" y_reflect="-1"/>
 
 
   <!-- ================= LASER ================= -->
@@ -276,15 +219,18 @@
 
   <gazebo>
 
-    <!-- Differential Drive -->
+    <!-- Mecanum Drive -->
     <plugin
-      filename="gz-sim-diff-drive-system"
-      name="gz::sim::systems::DiffDrive">
+      filename="gz-sim-mecanum-drive-system"
+      name="gz::sim::systems::MecanumDrive">
 
-      <left_joint>left_wheel_joint</left_joint>
-      <right_joint>right_wheel_joint</right_joint>
+      <front_left_joint>front_left_wheel_joint</front_left_joint>
+      <front_right_joint>front_right_wheel_joint</front_right_joint>
+      <back_left_joint>back_left_wheel_joint</back_left_joint>
+      <back_right_joint>back_right_wheel_joint</back_right_joint>
 
       <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheelbase>${wheel_base}</wheelbase>
       <wheel_radius>${wheel_radius}</wheel_radius>
 
       <topic>cmd_vel</topic>
@@ -296,8 +242,6 @@
       <child_frame_id>base_footprint</child_frame_id>
 
       <odom_publish_frequency>50</odom_publish_frequency>
-
-      <max_linear_acceleration>1.0</max_linear_acceleration>
 
     </plugin>
 
@@ -312,6 +256,7 @@
     </plugin>
 
   </gazebo>
+
   <!-- ================= REAL GAZEBO LIDAR ================= -->
   <gazebo reference="laser_frame">
 
