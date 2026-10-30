@@ -1,0 +1,19 @@
+leftover procs: 0
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L396]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+spawn truth pose:  [0.000000 0.000000 -0.000001]  [0.000000 0.000000 -0.000000] 
+bt_navigator: inactive [2]
+amcl instances: 1
+{"goal": [0.0, 2.0, 0.0], "status": "SUCCEEDED", "sim_s": 22.0, "recoveries": 0, "truth": [-0.098, 2.993, 0.102], "amcl": [-0.043, 1.932, 0.492], "truth_err_m": 0.998, "amcl_vs_truth_m": 1.062, "max_vy": 0.212, "vy_active_s": 13.0}
+{"goal": [2.5, -1.0, 0.0], "status": "ABORTED", "sim_s": 36.6, "recoveries": 1, "truth": [2.804, -1.354, 0.919], "amcl": [0.505, -0.871, -0.089], "truth_err_m": 0.467, "amcl_vs_truth_m": 2.349, "max_vy": 0.26, "vy_active_s": 32.2}
+{"goal": [-1.0, 1.0, 1.57], "status": "ABORTED", "sim_s": 2.4, "recoveries": 1, "truth": [2.217, -1.663, 1.167], "amcl": [2.225, -1.548, 1.132], "truth_err_m": 4.176, "amcl_vs_truth_m": 0.115, "max_vy": 0.232, "vy_active_s": 2.0}
+{"goal": [0.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 16.7, "recoveries": 0, "truth": [0.988, -0.934, 2.379], "amcl": [-0.005, -0.104, -1.128], "truth_err_m": 1.359, "amcl_vs_truth_m": 1.294, "max_vy": 0.207, "vy_active_s": 10.6}
+SUMMARY exp1_diffmodel: 2/4 SUCCEEDED
+nav2 errors: 12
+[component_container_isolated-1] [ERROR] [1793360590.308041253] [controller_server]: Resulting plan has 0 poses in it.
+[component_container_isolated-1] [ERROR] [1793360590.336389670] [bt_navigator]: Goal failed
+[component_container_isolated-1] [ERROR] [1793360592.779247629] [controller_server]: Resulting plan has 0 poses in it.
+[component_container_isolated-1] [ERROR] [1793360592.819882421] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for compute_path_to_pose in node halt!
+[component_container_isolated-1] [ERROR] [1793360592.820037671] [bt_navigator]: Goal failed
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/nav_test.sh: line 9:  2530 Killed                  ros2 launch amr_demo gazebo.launch.py use_rviz:=false gz_args:="-r $WORLD" > $OUT/sim_$TAG.log 2>&1
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/nav_test.sh: line 9:  2810 Killed                  ros2 launch nav2_bringup bringup_launch.py use_sim_time:=true autostart:=true map:=$MAP params_file:=$PARAMS > $OUT/nav2_$TAG.log 2>&1
+NAVTEST_DONE

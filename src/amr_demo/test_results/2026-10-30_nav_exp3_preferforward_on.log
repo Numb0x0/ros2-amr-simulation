@@ -1,0 +1,15 @@
+leftover procs: 0
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L396]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+spawn truth pose:  [0.000000 0.000000 -0.000001]  [0.000000 0.000000 -0.000000] 
+bt_navigator: active [3]
+amcl instances: 1
+{"goal": [0.0, 2.0, 0.0], "status": "SUCCEEDED", "sim_s": 20.7, "recoveries": 0, "truth": [0.069, 1.893, 0.16], "amcl": [0.069, 1.86, 0.302], "truth_err_m": 0.127, "amcl_vs_truth_m": 0.033, "max_vy": 0.2, "vy_active_s": 9.3}
+{"goal": [2.5, -1.0, 0.0], "status": "SUCCEEDED", "sim_s": 14.0, "recoveries": 0, "truth": [2.439, -0.903, -0.084], "amcl": [2.411, -0.774, -0.093], "truth_err_m": 0.114, "amcl_vs_truth_m": 0.132, "max_vy": 0.199, "vy_active_s": 14.0}
+{"goal": [-1.0, 1.0, 1.57], "status": "SUCCEEDED", "sim_s": 14.8, "recoveries": 0, "truth": [-0.775, 0.94, 1.768], "amcl": [-0.758, 0.906, 1.839], "truth_err_m": 0.232, "amcl_vs_truth_m": 0.038, "max_vy": 0.204, "vy_active_s": 14.2}
+{"goal": [0.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 5.9, "recoveries": 0, "truth": [-0.107, 0.238, -0.044], "amcl": [-0.339, 0.333, -0.041], "truth_err_m": 0.261, "amcl_vs_truth_m": 0.251, "max_vy": 0.168, "vy_active_s": 5.2}
+SUMMARY exp3_preferfwd: 4/4 SUCCEEDED
+nav2 errors: 1
+[component_container_isolated-1] [INFO] [1793360760.590805138] [global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 5.120000 but the earliest data is at time 5.600000, when looking up transform from frame [base_link] to frame [map]
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/nav_test.sh: line 9:  3827 Killed                  ros2 launch amr_demo gazebo.launch.py use_rviz:=false gz_args:="-r $WORLD" > $OUT/sim_$TAG.log 2>&1
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/nav_test.sh: line 9:  4107 Killed                  ros2 launch nav2_bringup bringup_launch.py use_sim_time:=true autostart:=true map:=$MAP params_file:=$PARAMS > $OUT/nav2_$TAG.log 2>&1
+NAVTEST_DONE

@@ -1,0 +1,28 @@
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L396]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+spawn truth pose:  [0.000000 0.000000 -0.000001]  [0.000000 0.000000 -0.000000] 
+bt_navigator: active [3]; amcl: 0; slam: 2
+{"goal": [-6.0, 0.0, 3.14], "status": "SUCCEEDED", "sim_s": 38.3, "recoveries": 0, "truth": [-5.874, 0.18, -3.117], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.219, "amcl_vs_truth_m": NaN, "max_vy": 0.188, "vy_active_s": 19.9}
+{"goal": [-6.0, 3.0, 1.57], "status": "SUCCEEDED", "sim_s": 11.6, "recoveries": 0, "truth": [-6.194, 2.81, 1.68], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.271, "amcl_vs_truth_m": NaN, "max_vy": 0.209, "vy_active_s": 10.9}
+{"goal": [-4.6, 4.0, 0.0], "status": "SUCCEEDED", "sim_s": 8.9, "recoveries": 0, "truth": [-4.682, 4.0, 0.171], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.082, "amcl_vs_truth_m": NaN, "max_vy": 0.187, "vy_active_s": 7.1}
+{"goal": [-1.6, 3.8, 0.0], "status": "SUCCEEDED", "sim_s": 7.8, "recoveries": 0, "truth": [-1.819, 3.958, 0.005], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.27, "amcl_vs_truth_m": NaN, "max_vy": 0.096, "vy_active_s": 6.1}
+{"goal": [0.0, 3.0, 0.0], "status": "SUCCEEDED", "sim_s": 6.2, "recoveries": 0, "truth": [-0.143, 3.224, -0.071], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.266, "amcl_vs_truth_m": NaN, "max_vy": 0.152, "vy_active_s": 5.3}
+{"goal": [0.0, 0.0, -1.57], "status": "SUCCEEDED", "sim_s": 13.0, "recoveries": 0, "truth": [0.162, 0.17, -1.497], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.235, "amcl_vs_truth_m": NaN, "max_vy": 0.198, "vy_active_s": 12.4}
+{"goal": [0.0, -3.0, -1.57], "status": "SUCCEEDED", "sim_s": 7.6, "recoveries": 0, "truth": [0.13, -2.78, -1.605], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.255, "amcl_vs_truth_m": NaN, "max_vy": 0.04, "vy_active_s": 0.0}
+{"goal": [4.5, -4.0, 0.0], "status": "SUCCEEDED", "sim_s": 16.3, "recoveries": 0, "truth": [4.379, -4.029, -0.175], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.125, "amcl_vs_truth_m": NaN, "max_vy": 0.205, "vy_active_s": 15.3}
+{"goal": [6.0, -2.0, 1.57], "status": "SUCCEEDED", "sim_s": 11.5, "recoveries": 0, "truth": [6.04, -1.976, 1.435], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.047, "amcl_vs_truth_m": NaN, "max_vy": 0.198, "vy_active_s": 9.7}
+{"goal": [6.0, 0.0, 1.57], "status": "SUCCEEDED", "sim_s": 5.4, "recoveries": 0, "truth": [6.064, -0.139, 1.543], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.153, "amcl_vs_truth_m": NaN, "max_vy": 0.061, "vy_active_s": 1.1}
+{"goal": [6.1, 2.4, 1.57], "status": "SUCCEEDED", "sim_s": 6.3, "recoveries": 0, "truth": [6.065, 2.247, 1.556], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.157, "amcl_vs_truth_m": NaN, "max_vy": 0.039, "vy_active_s": 0.0}
+{"goal": [0.0, 0.0, 3.14], "status": "SUCCEEDED", "sim_s": 25.2, "recoveries": 0, "truth": [0.138, 0.194, -3.097], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.238, "amcl_vs_truth_m": NaN, "max_vy": 0.176, "vy_active_s": 25.0}
+{"goal": [-6.0, 0.0, -1.57], "status": "SUCCEEDED", "sim_s": 15.4, "recoveries": 0, "truth": [-5.986, -0.051, -1.71], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.053, "amcl_vs_truth_m": NaN, "max_vy": 0.037, "vy_active_s": 0.0}
+{"goal": [-4.5, -3.0, -1.57], "status": "SUCCEEDED", "sim_s": 9.2, "recoveries": 0, "truth": [-4.678, -2.936, -1.339], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.189, "amcl_vs_truth_m": NaN, "max_vy": 0.146, "vy_active_s": 8.7}
+{"goal": [-6.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 15.2, "recoveries": 0, "truth": [-6.008, -0.047, 0.054], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.048, "amcl_vs_truth_m": NaN, "max_vy": 0.186, "vy_active_s": 12.0}
+{"goal": [0.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 13.2, "recoveries": 0, "truth": [-0.259, 0.034, 0.013], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.261, "amcl_vs_truth_m": NaN, "max_vy": 0.067, "vy_active_s": 4.5}
+SUMMARY slam_tour: 16/16 SUCCEEDED
+[INFO] [1793361286.009647797] [map_io]: Map saved
+[INFO] [1793361286.009660714] [map_saver]: Map saved successfully
+[INFO] [1793361286.010102547] [map_saver]: Destroying
+-rw-r--r-- 1 ubuntu ubuntu 86775 Oct 30 11:54 /home/ubuntu/ayush_workspace/maps/building_map.pgm
+-rw-r--r-- 1 ubuntu ubuntu   134 Oct 30 11:54 /home/ubuntu/ayush_workspace/maps/building_map.yaml
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/slam_map.sh: line 7:  4984 Killed                  ros2 launch amr_demo gazebo.launch.py use_rviz:=false gz_args:="-r $WORLD" > $OUT/sim_slam.log 2>&1
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/slam_map.sh: line 7:  5266 Killed                  ros2 launch nav2_bringup bringup_launch.py use_sim_time:=true autostart:=true slam:=True map:=$WS/maps/amr_map.yaml params_file:=$WS/src/amr_demo/config/nav2_params.yaml > $OUT/nav2_slam.log 2>&1
+SLAM_DONE

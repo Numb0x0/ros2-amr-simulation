@@ -4,6 +4,7 @@ from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
@@ -29,6 +30,12 @@ def generate_launch_description():
     gz_args = DeclareLaunchArgument(
         'gz_args',
         default_value='-r -s empty.sdf'
+    )
+
+    use_rviz = DeclareLaunchArgument(
+        'use_rviz',
+        default_value='true',
+        description='Start RViz (set false for automated tests to save CPU)'
     )
 
     gz = IncludeLaunchDescription(
@@ -92,6 +99,7 @@ def generate_launch_description():
     rviz = Node(
         package='rviz2',
         executable='rviz2',
+        condition=IfCondition(LaunchConfiguration('use_rviz')),
         parameters=[
             {
                 'use_sim_time': True
@@ -102,6 +110,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         gz_args,
+        use_rviz,
         gz,
         rsp,
         spawn,
