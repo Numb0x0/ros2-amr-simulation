@@ -1,0 +1,26 @@
+# slam_map.sh, CAD robot, lidar min 0.45 m, nav2_params.yaml (final), 2026-10-30
+params: /home/ubuntu/ayush_workspace/src/amr_demo/config/nav2_params.yaml
+spawn truth pose:  [-0.000000 0.000000 -0.000001]  [-0.000000 -0.000000 0.000000] 
+bt_navigator: active [3]; amcl: 0; slam: 2
+{"goal": [-6.0, 0.0, 3.14], "status": "SUCCEEDED", "sim_s": 31.2, "recoveries": 0, "truth": [-5.895, 0.221, -3.127], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.244, "amcl_vs_truth_m": NaN, "max_vy": 0.194, "vy_active_s": 20.1}
+{"goal": [-6.0, 2.8, 1.57], "status": "SUCCEEDED", "sim_s": 11.1, "recoveries": 0, "truth": [-6.183, 2.666, 1.677], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.227, "amcl_vs_truth_m": NaN, "max_vy": 0.202, "vy_active_s": 10.3}
+{"goal": [-4.6, 4.0, 0.0], "status": "SUCCEEDED", "sim_s": 9.1, "recoveries": 0, "truth": [-4.685, 4.032, 0.2], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.091, "amcl_vs_truth_m": NaN, "max_vy": 0.189, "vy_active_s": 7.1}
+{"goal": [-1.6, 3.8, 0.0], "status": "SUCCEEDED", "sim_s": 8.1, "recoveries": 0, "truth": [-1.772, 3.99, -0.006], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.256, "amcl_vs_truth_m": NaN, "max_vy": 0.1, "vy_active_s": 6.7}
+{"goal": [0.0, 3.0, 0.0], "status": "SUCCEEDED", "sim_s": 6.1, "recoveries": 0, "truth": [-0.116, 3.238, -0.071], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.265, "amcl_vs_truth_m": NaN, "max_vy": 0.145, "vy_active_s": 5.1}
+{"goal": [0.0, 0.0, -1.57], "status": "SUCCEEDED", "sim_s": 13.2, "recoveries": 0, "truth": [0.164, 0.189, -1.479], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.25, "amcl_vs_truth_m": NaN, "max_vy": 0.199, "vy_active_s": 12.4}
+{"goal": [0.0, -3.0, -1.57], "status": "SUCCEEDED", "sim_s": 7.8, "recoveries": 0, "truth": [0.102, -2.789, -1.617], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.235, "amcl_vs_truth_m": NaN, "max_vy": 0.047, "vy_active_s": 0.0}
+{"goal": [1.5, -3.5, 0.0], "status": "SUCCEEDED", "sim_s": 7.4, "recoveries": 0, "truth": [1.414, -3.495, -0.189], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.086, "amcl_vs_truth_m": NaN, "max_vy": 0.186, "vy_active_s": 5.4}
+{"goal": [4.5, -4.0, 0.0], "status": "SUCCEEDED", "sim_s": 7.7, "recoveries": 0, "truth": [4.298, -3.909, -0.138], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.222, "amcl_vs_truth_m": NaN, "max_vy": 0.059, "vy_active_s": 0.7}
+{"goal": [6.0, -3.2, 1.57], "status": "SUCCEEDED", "sim_s": 7.6, "recoveries": 0, "truth": [6.002, -3.184, 1.47], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.016, "amcl_vs_truth_m": NaN, "max_vy": 0.162, "vy_active_s": 4.6}
+{"goal": [6.0, 0.0, 1.57], "status": "SUCCEEDED", "sim_s": 7.7, "recoveries": 0, "truth": [6.058, -0.207, 1.534], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.215, "amcl_vs_truth_m": NaN, "max_vy": 0.073, "vy_active_s": 3.5}
+{"goal": [6.1, 2.4, 1.57], "status": "SUCCEEDED", "sim_s": 6.4, "recoveries": 0, "truth": [6.093, 2.179, 1.542], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.221, "amcl_vs_truth_m": NaN, "max_vy": 0.026, "vy_active_s": 0.0}
+{"goal": [0.0, 0.0, 3.14], "status": "SUCCEEDED", "sim_s": 23.8, "recoveries": 1, "truth": [0.199, 0.164, -3.053], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.257, "amcl_vs_truth_m": NaN, "max_vy": 0.184, "vy_active_s": 13.6}
+{"goal": [-6.0, 0.0, -1.57], "status": "SUCCEEDED", "sim_s": 15.3, "recoveries": 0, "truth": [-5.95, 0.016, -1.779], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.053, "amcl_vs_truth_m": NaN, "max_vy": 0.057, "vy_active_s": 0.8}
+{"goal": [-4.5, -3.0, -1.57], "status": "SUCCEEDED", "sim_s": 9.5, "recoveries": 0, "truth": [-4.692, -2.913, -1.366], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.211, "amcl_vs_truth_m": NaN, "max_vy": 0.154, "vy_active_s": 8.4}
+{"goal": [-6.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 15.2, "recoveries": 0, "truth": [-5.972, 0.024, 0.071], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.037, "amcl_vs_truth_m": NaN, "max_vy": 0.181, "vy_active_s": 11.2}
+{"goal": [0.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 13.3, "recoveries": 0, "truth": [-0.179, 0.115, -0.006], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.213, "amcl_vs_truth_m": NaN, "max_vy": 0.084, "vy_active_s": 6.0}
+SUMMARY slam_tour: 17/17 SUCCEEDED
+map saved (attempt 1)
+-rw-r--r-- 1 ubuntu ubuntu 89295 Oct 30 16:29 /home/ubuntu/ayush_workspace/maps/building_map_cad.pgm
+-rw-r--r-- 1 ubuntu ubuntu   138 Oct 30 16:29 /home/ubuntu/ayush_workspace/maps/building_map_cad.yaml
+SLAM_DONE

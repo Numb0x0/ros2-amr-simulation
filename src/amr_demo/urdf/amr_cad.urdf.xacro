@@ -118,6 +118,11 @@
     <preserveFixedJoint>true</preserveFixedJoint>
     <disableFixedJointLumping>true</disableFixedJointLumping>
   </gazebo>
+  <!-- Lidar min range: the RPLIDAR A1M8 measures from 0.15 m, but here it sees the robot's
+       own chassis standoffs at 0.15-0.39 m. slam_toolbox ignores min_laser_range for scan
+       matching (it uses the sensor's range_min) and those points smeared and rotated the
+       SLAM map, so the simulated sensor starts at 0.45 m: a stand-in for a laser
+       self-filter (laser_filters footprint filter on the real robot). -->
   <gazebo reference="laser_frame">
     <sensor name="lidar_sensor" type="gpu_lidar">
       <topic>/scan</topic>
@@ -128,7 +133,7 @@
       <ray>
         <scan><horizontal><samples>360</samples><resolution>1</resolution>
           <min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
-        <range><min>0.15</min><max>12.0</max><resolution>0.01</resolution></range>
+        <range><min>0.45</min><max>12.0</max><resolution>0.01</resolution></range>
       </ray>
     </sensor>
   </gazebo>

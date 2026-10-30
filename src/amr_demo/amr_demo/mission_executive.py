@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
-"""Mission executive: natural-language command -> navigation + manipulation sequence.
+"""Mission executive: natural-language command -> navigation + perception + manipulation.
 
 Interfaces
   action  /execute_task  (amr_interfaces/ExecuteTask)   primary entry point
   topic   /task_command  (std_msgs/String)              convenience entry (CLI, voice)
   topic   /task_status   (std_msgs/String)              human-readable state stream
   topic   /room_labels   (visualization_msgs/MarkerArray, latched)  RViz room names
-  uses    /navigate_to_pose (Nav2), /manipulation/pick, /manipulation/place
+  uses    /navigate_to_pose (Nav2), /manipulation/{pick,place,arm_pose},
+          /detected_object_odom (wrist camera), /scan (table edge), /odom + /cmd_vel
+          (short holonomic moves Nav2 is not precise enough for)
 
-State machine for pick_and_place:
-  PARSING -> NAV_TO_SOURCE -> LOCATE -> PICK -> NAV_TO_DESTINATION -> PLACE -> DONE
+pick_and_place:
+  PARSING -> NAV_TO_SOURCE -> SEARCH (wrist camera, look pose, base turns)
+  -> APPROACH_OBJECT (face it, close in, translate so it sits 0.345 m ahead)
+  -> PICK (camera-refined top-down grasp) -> NAV_TO_DESTINATION
+  -> APPROACH_SURFACE (lidar fit of the table edge: align, centre, close in)
+  -> PLACE -> VERIFY (back off, camera sees the box on the table) -> DONE
+The object's true pose is never used: the room comes from the command, the position
+from the camera. Furniture (the table) comes from the building plan, like the map.
 Any failure stops the sequence and reports where and why (no silent success).
 """
 import json
 import math
 import os
+import statistics
 import threading
 import time
 
@@ -22,14 +31,16 @@ import rclpy
 import yaml
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseStamped, Vector3
+from geometry_msgs.msg import PoseStamped, Twist, Vector3
 from nav2_msgs.action import NavigateToPose
+from nav_msgs.msg import Odometry
 from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
@@ -38,13 +49,25 @@ from amr_demo.task_parser import ParseError, parse
 
 try:
     from amr_interfaces.action import ExecuteTask
-    from amr_interfaces.srv import PickObject, PlaceObject
+    from amr_interfaces.srv import PickObject, PlaceObject, SetArmPose
 except ImportError:  # interfaces not built yet
-    ExecuteTask = PickObject = PlaceObject = None
+    ExecuteTask = PickObject = PlaceObject = SetArmPose = None
+
+GRASP_STANDOFF = 0.345    # base_footprint -> object centre for a grasp (J1 + 0.22 m)
+LOOK_RANGE = (0.70, 1.0)  # object distance band where the look-pose camera sees it well
+EDGE_STOP = 0.275         # base_footprint -> table edge when placing (chassis front 0.235)
+
+
+def wrap(a):
+    return math.atan2(math.sin(a), math.cos(a))
 
 
 def yaw_quat(yaw):
     return math.sin(yaw / 2.0), math.cos(yaw / 2.0)
+
+
+def quat_yaw(q):
+    return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
 
 
 class MissionExecutive(Node):
@@ -54,23 +77,29 @@ class MissionExecutive(Node):
                                      'rooms.yaml')
         self.declare_parameter('rooms_file', default_rooms)
         self.declare_parameter('nav_timeout_s', 240.0)
-        self.declare_parameter('arrive_tolerance_m', 0.30)
+        self.declare_parameter('arrive_tolerance_m', 0.35)
         with open(self.get_parameter('rooms_file').value) as fh:
             self.sem = yaml.safe_load(fh)
         self.cb = ReentrantCallbackGroup()
         self.busy = threading.Lock()
 
         self.nav = ActionClient(self, NavigateToPose, 'navigate_to_pose', callback_group=self.cb)
-        self.pick_cli = self.create_client(PickObject, '/manipulation/pick',
-                                           callback_group=self.cb) if PickObject else None
-        self.place_cli = self.create_client(PlaceObject, '/manipulation/place',
-                                            callback_group=self.cb) if PlaceObject else None
+        mk = (lambda t, n: self.create_client(t, n, callback_group=self.cb) if t else None)
+        self.pick_cli = mk(PickObject, '/manipulation/pick')
+        self.place_cli = mk(PlaceObject, '/manipulation/place')
+        self.arm_cli = mk(SetArmPose, '/manipulation/arm_pose')
         self.tf = Buffer()
         self.tfl = TransformListener(self.tf, self)
 
-        self.last_det = None
-        self.create_subscription(PoseStamped, '/detected_object', self.on_detection, 10,
+        self.dets = []
+        self.create_subscription(PoseStamped, '/detected_object_odom', self.on_detection, 10,
                                  callback_group=self.cb)
+        self.odom = None
+        self.create_subscription(Odometry, '/odom', self.on_odom, 20, callback_group=self.cb)
+        self.scan = None
+        self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data,
+                                 callback_group=self.cb)
+        self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.status_pub = self.create_publisher(String, '/task_status', 10)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.marker_pub = self.create_publisher(MarkerArray, '/room_labels', latched)
@@ -116,8 +145,10 @@ class MissionExecutive(Node):
         self.status_pub.publish(String(data=f'{state}: {detail}'))
 
     def run(self, text, fb):
+        t_start = time.monotonic()
+
         def step(state, detail):
-            self.status(state, detail)
+            self.status(state, f'{detail}  (t+{time.monotonic() - t_start:.0f}s)')
             fb(state, detail)
 
         step('PARSING', text)
@@ -130,71 +161,277 @@ class MissionExecutive(Node):
 
         if task['intent'] == 'navigate':
             r = task['destination_room']
-            x, y, yaw = self.sem['rooms'][r]['nav_goal']
             step('NAVIGATING', f'to Room {r}')
-            ok, why = self.navigate(x, y, yaw)
+            ok, why = self.navigate(*self.sem['rooms'][r]['nav_goal'])
             step('DONE' if ok else 'FAILED', f'Room {r}: {why}')
             return ok, why, task
 
-        obj = self.sem['objects'][task['object']]
+        def fail(where, why):
+            step('FAILED', f'{where}: {why}')
+            return False, f'{where}: {why}', task
+
+        oid = task['object']
+        obj = self.sem['objects'][oid]
         surf = self.sem['surfaces'][task['surface']]
+        src = task['source_room']
 
-        step('NAV_TO_SOURCE', f'Room {task["source_room"]} approach pose for {task["object"]}')
-        ok, why = self.navigate(*obj['approach_pose'])
+        ok, why = self.arm_pose('tuck')
         if not ok:
-            step('FAILED', f'navigation to source failed: {why}')
-            return False, why, task
-
-        step('LOCATE', f'{task["object"]}: looking with the camera')
-        ox, oy, oz = obj['initial_pose']
-        det = self.wait_detection(8.0)
-        if det is not None:
-            fx, fy, fz = det.pose.position.x, det.pose.position.y, det.pose.position.z
-            # the camera sees the near face; shift half a box along the viewing direction
-            pose = self.robot_pose()
-            half = obj['size'][0] / 2.0
-            if pose is not None:
-                fx, fy = fx + half * math.cos(pose[2]), fy + half * math.sin(pose[2])
-            off = math.dist((fx, fy, fz), (ox, oy, oz))
-            step('LOCATED', f'camera: ({fx:.3f}, {fy:.3f}, {fz:.3f}) in map, '
-                            f'{off:.3f} m from the semantic-map pose')
-            ox, oy, oz = fx, fy, fz
-        else:
-            step('LOCATE_FALLBACK', 'no camera detection within 8 s; '
-                                    'using the semantic-map pose')
-
-        step('PICK', task['object'])
-        ok, why = self.call_pick(task['object'], ox, oy, oz, obj['size'])
+            return fail('ARM', f'tuck failed: {why}')
+        step('NAV_TO_SOURCE', f'Room {src}')
+        ok, why = self.navigate(*self.sem['rooms'][src]['nav_goal'])
         if not ok:
-            step('FAILED', f'pick failed: {why}')
-            return False, why, task
+            return fail('NAV_TO_SOURCE', why)
 
-        step('NAV_TO_DESTINATION', f'Room {task["destination_room"]} {task["surface"]}')
-        ok, why = self.navigate(*surf['approach_pose'])
+        for attempt in (1, 2):
+            step('SEARCH', f'looking for the {obj["colour"]} {obj["type"]} in Room {src}')
+            det = self.search(src)
+            if det is None:
+                return fail('SEARCH', f'no {obj["colour"]} object seen in Room {src}')
+            step('FOUND', f'camera: {oid} at ({det[0]:.2f}, {det[1]:.2f}) odom, '
+                          f'{self.distance_to(det):.2f} m away')
+            step('APPROACH_OBJECT', 'face it, close in, line up for the grasp')
+            ok, why, det = self.approach_object(det, obj['size'][0])
+            if not ok:
+                return fail('APPROACH_OBJECT', why)
+            step('PICK', f'{oid} at ({det[0]:.3f}, {det[1]:.3f}) odom ({why})')
+            ok, why = self.call_pick(oid, det, obj['size'])
+            if ok:
+                step('PICKED', why)
+                break
+            step('PICK_RETRY' if attempt == 1 else 'FAILED', why)
+            if attempt == 2:
+                return False, f'PICK: {why}', task
+            self.move_rel(-0.30, 0.0)
+
+        step('NAV_TO_DESTINATION', f'Room {task["destination_room"]}, {task["surface"]}')
+        ok, why = self.navigate(*surf['pre_approach_pose'])
         if not ok:
-            step('FAILED', f'navigation to destination failed: {why}')
-            return False, why, task
-
-        step('PLACE', f'{task["object"]} on {task["surface"]}')
-        px, py, pz = surf['place_point']
-        ok, why = self.call_place(task['object'], px, py, pz)
+            return fail('NAV_TO_DESTINATION', why)
+        step('APPROACH_SURFACE', 'lidar fit of the table edge')
+        ok, why = self.approach_surface()
         if not ok:
-            step('FAILED', f'place failed: {why}')
-            return False, why, task
+            return fail('APPROACH_SURFACE', why)
+        step('ALIGNED', why)
+        top = surf['top_centre'][2]
+        place = self.pose_stamped('base_footprint', EDGE_STOP + 0.06, 0.0,
+                                  top + obj['size'][2] / 2)
+        step('PLACE', f'{oid} on {task["surface"]}, 6 cm inside the edge')
+        ok, why = self.call_place(oid, place)
+        if not ok:
+            return fail('PLACE', why)
+        step('PLACED', why)
 
-        step('DONE', f'{task["object"]} placed on {task["surface"]} in Room '
-                     f'{task["destination_room"]}')
-        return True, 'task complete', task
+        step('VERIFY', 'backing off and looking at the table')
+        self.move_rel(-0.35, 0.0)
+        ok_v, why_v = self.verify_on_surface(surf, obj)
+        self.arm_pose('tuck')
+        if not ok_v:
+            return fail('VERIFY', why_v)
+        msg = (f'{oid} placed on {task["surface"]} in Room {task["destination_room"]}; '
+               f'{why_v}; total {time.monotonic() - t_start:.0f} s')
+        step('DONE', msg)
+        return True, msg, task
+
+    # ------------------------------------------------------------------ perception
+    def on_detection(self, msg):
+        self.dets.append((time.monotonic(), msg))
+        self.dets = self.dets[-60:]
+
+    def detect(self, settle=1.0, wait=3.0, n=5):
+        """Median of fresh camera detections (odom frame) or None."""
+        t0 = time.monotonic() + settle
+        time.sleep(settle)
+        while time.monotonic() - t0 < wait:
+            if len([1 for t, _ in self.dets if t > t0]) >= n:
+                break
+            time.sleep(0.1)
+        pts = [(m.pose.position.x, m.pose.position.y, m.pose.position.z)
+               for t, m in self.dets if t > t0][-n:]
+        if len(pts) < 3:
+            return None
+        return tuple(statistics.median(p[i] for p in pts) for i in range(3))
+
+    def search(self, room):
+        ok, why = self.arm_pose('look')
+        if not ok:
+            self.status('SEARCH', f'look pose failed: {why}')
+            return None
+        x0, y0, yaw0 = self.odom_pose()
+        for off in (0.0, 0.6, -0.6, 1.2, -1.2):
+            if off:
+                self.drive_to(x0, y0, wrap(yaw0 + off), tol_xy=0.03, tol_yaw=0.03)
+            d = self.detect()
+            if d is not None:
+                return d
+        return None
+
+    def distance_to(self, p):
+        x, y, _ = self.odom_pose()
+        return math.hypot(p[0] - x, p[1] - y)
+
+    def approach_object(self, det, size):
+        x, y, yaw = self.odom_pose()
+        bearing = math.atan2(det[1] - y, det[0] - x)
+        self.drive_to(x, y, bearing, tol_xy=0.03)
+        dist = self.distance_to(det)
+        if dist > LOOK_RANGE[1]:
+            d = LOOK_RANGE[0] + 0.1
+            self.drive_to(det[0] - d * math.cos(bearing), det[1] - d * math.sin(bearing),
+                          bearing)
+        d2 = self.detect()
+        note = 'second camera fix'
+        if d2 is None:
+            d2, note = det, 'no second fix, using the first'
+        # the camera sees the near face and the top: shift half a box away from the robot
+        x, y, yaw = self.odom_pose()
+        b2 = math.atan2(d2[1] - y, d2[0] - x)
+        d2 = (d2[0] + size / 2 * math.cos(b2), d2[1] + size / 2 * math.sin(b2), d2[2])
+        # translation only (odom yaw is the least accurate quantity on mecanum wheels)
+        ok, why = self.drive_to(d2[0] - GRASP_STANDOFF * math.cos(yaw),
+                                d2[1] - GRASP_STANDOFF * math.sin(yaw), yaw)
+        if not ok:
+            return False, why, d2
+        return True, note, d2
+
+    def measure_edge(self):
+        """Fit the near edge of the surface ahead: x = a + b*y in base_footprint.
+        Returns (a, b, y_centre, width, n) or None."""
+        time.sleep(0.6)
+        scan = self.scan
+        if scan is None:
+            return None
+        try:
+            t = self.tf.lookup_transform('base_footprint', scan.header.frame_id, Time())
+        except Exception:  # noqa: BLE001
+            return None
+        tx, ty = t.transform.translation.x, t.transform.translation.y
+        lyaw = quat_yaw(t.transform.rotation)
+        pts = []
+        for i, r in enumerate(scan.ranges):
+            if not (scan.range_min < r < scan.range_max) or math.isinf(r):
+                continue
+            a = scan.angle_min + i * scan.angle_increment + lyaw
+            px, py = tx + r * math.cos(a), ty + r * math.sin(a)
+            if 0.25 < px < 1.4 and abs(py) < 0.7:
+                pts.append((px, py))
+        if len(pts) < 6:
+            return None
+        xmin = min(p[0] for p in pts)
+        front = [p for p in pts if p[0] < xmin + 0.12]
+        n = len(front)
+        my = sum(p[1] for p in front) / n
+        mx = sum(p[0] for p in front) / n
+        syy = sum((p[1] - my) ** 2 for p in front)
+        b = sum((p[1] - my) * (p[0] - mx) for p in front) / syy if syy > 1e-9 else 0.0
+        a = mx - b * my
+        on = [p for p in front if abs(p[0] - (a + b * p[1])) < 0.03]
+        if len(on) < 5:
+            return None
+        ys = [p[1] for p in on]
+        return a, b, (min(ys) + max(ys)) / 2, max(ys) - min(ys), len(on)
+
+    def approach_surface(self):
+        e = self.measure_edge()
+        if e is None:
+            return False, 'no table edge in the lidar scan ahead'
+        a, b, yc, w, n = e
+        self.rotate_by(-math.atan(b))                    # make the edge square to the robot
+        e = self.measure_edge()
+        if e is None:
+            return False, 'lost the table edge after aligning'
+        a, b, yc, w, n = e
+        if not 0.5 < w < 1.0:
+            return False, f'edge width {w:.2f} m does not look like the table (0.8 m)'
+        ok, why = self.move_rel(a - EDGE_STOP, yc)
+        if not ok:
+            return False, why
+        return True, (f'edge {a:.3f} m ahead, slope {math.degrees(math.atan(b)):.1f} deg, '
+                      f'width {w:.2f} m ({n} points); moved {a - EDGE_STOP:.3f} m forward, '
+                      f'{yc:+.3f} m sideways')
+
+    def verify_on_surface(self, surf, obj):
+        ok, why = self.arm_pose('look')
+        if not ok:
+            return False, f'look pose failed: {why}'
+        d = self.detect(settle=1.5)
+        if d is None:
+            return False, 'camera does not see the object after placing'
+        try:
+            ps = self.tf.transform(self.pose_stamped('odom', *d), 'map')
+            mx, my, mz = ps.pose.position.x, ps.pose.position.y, ps.pose.position.z
+        except Exception as e:  # noqa: BLE001
+            return False, f'TF odom->map failed: {e}'
+        cx, cy, top = surf['top_centre']
+        lx, ly = surf['size']
+        inside = abs(mx - cx) < lx / 2 + 0.05 and abs(my - cy) < ly / 2 + 0.05
+        on_top = top - 0.02 < mz < top + obj['size'][2] + 0.05
+        why = f'camera sees it at ({mx:.2f}, {my:.2f}, {mz:.2f}) map'
+        return inside and on_top, why + ('' if inside and on_top else ' - not on the table')
+
+    # ------------------------------------------------------------------ base motion
+    def on_odom(self, msg):
+        self.odom = msg
+
+    def on_scan(self, msg):
+        self.scan = msg
+
+    def odom_pose(self):
+        while self.odom is None:
+            time.sleep(0.05)
+        p = self.odom.pose.pose
+        return p.position.x, p.position.y, quat_yaw(p.orientation)
+
+    def stop(self):
+        for _ in range(3):
+            self.cmd_pub.publish(Twist())
+            time.sleep(0.05)
+
+    def drive_to(self, gx, gy, gyaw, tol_xy=0.01, tol_yaw=0.01, vmax=0.15, wmax=0.5,
+                 timeout=40.0):
+        """Holonomic P-controller on /odom (short moves only: no obstacle checking)."""
+        t0 = time.monotonic()
+        try:
+            while time.monotonic() - t0 < timeout:
+                x, y, yaw = self.odom_pose()
+                dx, dy, dyaw = gx - x, gy - y, wrap(gyaw - yaw)
+                ex = math.cos(yaw) * dx + math.sin(yaw) * dy
+                ey = -math.sin(yaw) * dx + math.cos(yaw) * dy
+                if math.hypot(ex, ey) < tol_xy and abs(dyaw) < tol_yaw:
+                    return True, f'reached ({gx:.3f}, {gy:.3f}, {math.degrees(gyaw):.0f} deg) odom'
+                c = Twist()
+                s = min(1.0, vmax / max(1e-6, 1.2 * math.hypot(ex, ey)))
+                c.linear.x, c.linear.y = 1.2 * ex * s, 1.2 * ey * s
+                if math.hypot(ex, ey) >= tol_xy and math.hypot(c.linear.x, c.linear.y) < 0.02:
+                    k = 0.02 / max(1e-6, math.hypot(ex, ey))
+                    c.linear.x, c.linear.y = ex * k, ey * k
+                w = max(-wmax, min(wmax, 1.5 * dyaw))
+                if abs(dyaw) >= tol_yaw and abs(w) < 0.05:
+                    w = math.copysign(0.05, dyaw)
+                c.angular.z = w
+                self.cmd_pub.publish(c)
+                time.sleep(0.05)
+            return False, 'fine motion timed out'
+        finally:
+            self.stop()
+
+    def move_rel(self, fwd, left):
+        x, y, yaw = self.odom_pose()
+        return self.drive_to(x + fwd * math.cos(yaw) - left * math.sin(yaw),
+                             y + fwd * math.sin(yaw) + left * math.cos(yaw), yaw)
+
+    def rotate_by(self, dyaw):
+        x, y, yaw = self.odom_pose()
+        return self.drive_to(x, y, wrap(yaw + dyaw), tol_xy=0.02, tol_yaw=0.005)
 
     # ------------------------------------------------------------------ navigation
     def robot_pose(self):
         try:
-            t = self.tf.lookup_transform('map', 'base_link', Time())
+            t = self.tf.lookup_transform('map', 'base_footprint', Time())
         except Exception:  # noqa: BLE001 - any TF failure means "unknown"
             return None
-        q = t.transform.rotation
-        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
-        return t.transform.translation.x, t.transform.translation.y, yaw
+        return (t.transform.translation.x, t.transform.translation.y,
+                quat_yaw(t.transform.rotation))
 
     def navigate(self, x, y, yaw):
         if not self.nav.wait_for_server(timeout_sec=10.0):
@@ -216,22 +453,11 @@ class MissionExecutive(Node):
             return False, f'Nav2 returned status {status}'
         p = self.robot_pose()
         if p is None:
-            return False, 'no map->base_link transform after navigation'
+            return False, 'no map->base_footprint transform after navigation'
         err = math.hypot(p[0] - x, p[1] - y)
         if err > self.get_parameter('arrive_tolerance_m').value:
             return False, f'arrived {err:.2f} m from target (localisation estimate)'
         return True, f'arrived, estimated error {err:.2f} m'
-
-    def on_detection(self, msg):
-        self.last_det = (time.monotonic(), msg)
-
-    def wait_detection(self, timeout):
-        t0 = time.monotonic()
-        while time.monotonic() - t0 < timeout:
-            if self.last_det is not None and self.last_det[0] > t0:
-                return self.last_det[1]
-            time.sleep(0.1)
-        return None
 
     @staticmethod
     def wait(fut, timeout):
@@ -243,33 +469,40 @@ class MissionExecutive(Node):
         return True
 
     # ------------------------------------------------------------------ manipulation
-    def call_pick(self, oid, x, y, z, size):
+    def arm_pose(self, name):
+        if self.arm_cli is None or not self.arm_cli.wait_for_service(timeout_sec=10.0):
+            return False, 'manipulation server (/manipulation/arm_pose) not running'
+        fut = self.arm_cli.call_async(SetArmPose.Request(name=name))
+        if not self.wait(fut, 60.0):
+            return False, 'arm pose timed out'
+        return fut.result().success, fut.result().message
+
+    def call_pick(self, oid, p, size):
         if self.pick_cli is None or not self.pick_cli.wait_for_service(timeout_sec=5.0):
             return False, 'manipulation server (/manipulation/pick) not running'
         req = PickObject.Request()
         req.object_id = oid
-        req.object_pose = self.pose_stamped(x, y, z)
+        req.object_pose = self.pose_stamped('odom', *p)
         req.object_size = Vector3(x=float(size[0]), y=float(size[1]), z=float(size[2]))
         fut = self.pick_cli.call_async(req)
-        if not self.wait(fut, 180.0):
+        if not self.wait(fut, 240.0):
             return False, 'pick timed out'
         return fut.result().success, fut.result().message
 
-    def call_place(self, oid, x, y, z):
+    def call_place(self, oid, pose):
         if self.place_cli is None or not self.place_cli.wait_for_service(timeout_sec=5.0):
             return False, 'manipulation server (/manipulation/place) not running'
         req = PlaceObject.Request()
         req.object_id = oid
-        req.place_pose = self.pose_stamped(x, y, z)
+        req.place_pose = pose
         fut = self.place_cli.call_async(req)
-        if not self.wait(fut, 180.0):
+        if not self.wait(fut, 240.0):
             return False, 'place timed out'
         return fut.result().success, fut.result().message
 
-    def pose_stamped(self, x, y, z):
+    def pose_stamped(self, frame, x, y, z):
         p = PoseStamped()
-        p.header.frame_id = 'map'
-        p.header.stamp = self.get_clock().now().to_msg()
+        p.header.frame_id = frame
         p.pose.position.x, p.pose.position.y, p.pose.position.z = float(x), float(y), float(z)
         p.pose.orientation.w = 1.0
         return p
@@ -294,7 +527,7 @@ class MissionExecutive(Node):
 def main():
     rclpy.init()
     node = MissionExecutive()
-    ex = MultiThreadedExecutor(num_threads=4)
+    ex = MultiThreadedExecutor(num_threads=6)
     ex.add_node(node)
     try:
         ex.spin()

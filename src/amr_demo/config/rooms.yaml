@@ -36,21 +36,22 @@ rooms:
     centre: [6.0, -3.5]
     doorway: [6, -1]
     nav_goal: [6, -2.2, -1.5708]   # x, y, yaw inside the room
-objects:
-  red_box:
+objects:          # the executive finds objects with the camera; initial_pose is
+  red_box:        # ground truth for the verifier only, never used for planning
     gz_name: red_box
     colour: red
     type: box
     room: A
-    size: [0.05, 0.05, 0.05]
-    initial_pose: [-6.0, 4.6, 0.225]
-    approach_pose: [-6.0, 4.150, 1.5708]   # x, y, yaw
-surfaces:
+    size: [0.04, 0.04, 0.04]
+    initial_pose: [-6.3, 3.6, 0.020]
+surfaces:         # static furniture from the building plan (like the map)
   table_E:
     gz_name: target_table
     room: E
-    top_centre: [0.0, -4.8, 0.400]
-    size: [0.80, 0.60]
-    place_point: [0.0, -4.6, 0.425]
-    approach_pose: [0.0, -4.150, -1.5708]
+    top_centre: [0.0, -4.8, 0.150]
+    size: [0.8, 0.6]
+    edge_north_y: -4.500
+    place_point: [0.0, -4.560, 0.170]
+    approach_pose: [0.0, -4.225, -1.5708]   # x, y, yaw
+    pre_approach_pose: [0.0, -3.575, -1.5708]   # edge 0.74 m from the lidar (min range 0.45)
 spawn: [0.0, 0.0, 0.0]

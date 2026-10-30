@@ -1,0 +1,41 @@
+# manip_test.sh: physical pick (estimate off by 14 mm) / carry / place on the floor, 2026-10-30
+# camera refinement not active in this run (TF timing, fixed afterwards)
+controllers: name='gripper_controller', state='active' name='arm_controller', state='active' name='joint_state_broadcaster', state='active' 
+box truth at start:  [-6.300000 3.600000 0.019999]  [-0.000000 0.000000 0.000000] 
+/world/amr_building/entity/system/add
+[move_group-1] [92mYou can start planning now![0m
+pose   -> True: MoveIt error code 1  (3s)
+        box truth [-6.300000 3.600000 0.019999]   [-0.000000 0.000000 0.000000]
+look-pose camera: no detection (box may be below the view at 0.345 m)
+pregrasp move (True, 'MoveIt error code 1')
+pregrasp image (240, 320, 3): strict red px 5480, loose red px 5480
+  loose-red HSV median [  0. 189. 217.], bbox x 123-196 y 60-138
+  depth: finite 69964/76800, min 0.070, median 0.171
+  detections so far: 0
+  image frame camera_optical_frame stamp 32.100000000; node now 32.124
+  TF base_link <- camera_optical_frame at image stamp FAILED: Lookup would require extrapolation into the past.  Requested time 32.100000 but the earliest data is at time 32.140000, when looking up transform from frame [camera_optical_frame] to frame [base_link]
+  TF latest stamp 35.020000000
+  TF odom <- camera_optical_frame at image stamp FAILED: Lookup would require extrapolation into the past.  Requested time 32.100000 but the earliest data is at time 32.150000, when looking up transform from frame [camera_optical_frame] to frame [odom]
+  TF latest stamp 36.020000000
+pick   -> True: red_box grasped (no camera fix (using the estimate)); finger gap 40.0 mm, friction lift 30 mm, locked; carried at z=0.213 m  (29s)
+        box truth [-6.453900 3.380980 0.213108]   [0.024897 -0.007382 1.562850]
+place  -> True: red_box released; simulator pose (-6.300, 3.575, 0.020) (no map TF to compare)  (23s)
+        box truth [-6.300150 3.575010 0.020000]   [0.000001 -0.000000 0.000016]
+pose   -> True: MoveIt error code 1  (0s)
+        box truth [-6.300150 3.575010 0.020000]   [0.000001 -0.000000 0.000016]
+MANIP_TEST 4/4 calls OK
+--- manipulation server log
+[INFO] [1793378336.621664092] [manipulation_server]: manipulation server ready
+[INFO] [1793378363.810716132] [manipulation_server]: pick red_box: estimate (0.355, 0.010, 0.020) base, R=0.230
+[INFO] [1793378368.845386885] [manipulation_server]: no camera fix (using the estimate)
+[INFO] [1793378392.719957340] [manipulation_server]: PICK -> True: red_box grasped (no camera fix (using the estimate)); finger gap 40.0 mm, friction lift 30 mm, locked; carried at z=0.213 m
+[INFO] [1793378393.722578549] [manipulation_server]: place red_box: (0.330, 0.000, 0.020) base, R=0.205
+[INFO] [1793378417.175980712] [manipulation_server]: PLACE -> True: red_box released; simulator pose (-6.300, 3.575, 0.020) (no map TF to compare)
+--- detector log
+[WARN] [1793378355.160158920] [red_object_detector]: TF to map failed: "map" passed to lookupTransform argument target_frame does not exist. 
+[WARN] [1793378360.321209756] [red_object_detector]: TF to odom failed: Lookup would require extrapolation into the future.  Requested time 31.300000 but the latest data is at time 30.700000, when looking up transform from frame [camera_optical_frame] to frame [odom]
+[WARN] [1793378365.412483841] [red_object_detector]: TF to base_link failed: Lookup would require extrapolation into the future.  Requested time 36.100000 but the latest data is at time 35.960000, when looking up transform from frame [camera_optical_frame] to frame [base_link]
+[WARN] [1793378370.504862844] [red_object_detector]: TF to map failed: "map" passed to lookupTransform argument target_frame does not exist. 
+[WARN] [1793378409.055071875] [red_object_detector]: TF to map failed: "map" passed to lookupTransform argument target_frame does not exist. 
+[WARN] [1793378414.142533878] [red_object_detector]: TF to odom failed: Lookup would require extrapolation into the future.  Requested time 82.600000 but the latest data is at time 82.440000, when looking up transform from frame [camera_optical_frame] to frame [odom]
+MANIPTEST_DONE

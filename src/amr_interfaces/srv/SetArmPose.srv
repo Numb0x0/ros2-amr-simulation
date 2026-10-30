@@ -1,0 +1,5 @@
+# Move the arm to a named pose: tuck | look | candle
+string name
+---
+bool success
+string message

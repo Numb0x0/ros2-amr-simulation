@@ -36,11 +36,16 @@ Y_MIN, Y_MAX = -6.0, 6.0
 CORR_Y = 1.0             # corridor walls at y = +/-1
 ROOM_SPLIT_X = (-3.0, 3.0)
 
-PICK_STAND_H = 0.20      # height of the stand the red box sits on (Room A)  -- tune to arm reach
-PLACE_TABLE_H = 0.40     # height of the destination table top (Room E)     -- tune to arm reach
-BOX_SIZE = 0.05          # red box edge length
-BOX_MASS = 0.10
-APPROACH_D = 0.45        # robot-centre to object-centre distance when manipulating
+# Arm reach (CAD 6-DOF arm, MoveIt test 2026-10-30): a top-down grasp reaches the floor at
+# 0.155-0.28 m from J1, but the J4 limit caps a top-down TCP at ~0.23 m height. So the box
+# lies on the floor and the destination is a low (coffee) table.
+BOX_POS = (-6.3, 3.6)    # red box on the floor of Room A, ~1.4 m in front of the Room A goal
+PLACE_TABLE_H = 0.15     # destination table top height (Room E); lidar plane 0.139 hits the top
+BOX_SIZE = 0.04          # red box edge length (gripper opens 40-70 mm)
+BOX_MASS = 0.08
+TABLE_E = (0.0, -4.8, 0.80, 0.60)   # x, y, lx, ly
+PLACE_INSET = 0.06       # box centre this far inside the table's north edge
+ROBOT_TO_TCP = 0.335     # base_footprint -> TCP forward distance used for placing (J1 + 0.21)
 
 ROOM_COLORS = {          # floor tint per room, RGB
     'A': (0.85, 0.55, 0.55), 'B': (0.55, 0.80, 0.55), 'C': (0.55, 0.65, 0.90),
@@ -213,8 +218,7 @@ def floors():
 # ------------------------------------------------------------------ rooms
 def furniture():
     f = []
-    # Room A: source room. Pick stand in open floor, approachable from the south.
-    f.append(cabinet('pick_stand', -6.0, 4.6, 0.30, 0.30, PICK_STAND_H, rgb=WHITE))
+    # Room A: source room. The red box lies on the open floor (see movable()).
     f.append(cabinet('a_cabinet', -8.55, 3.5, 0.60, 1.20, 1.00))
     f.append(table('a_table', -4.3, 5.25, 1.20, 0.70, 0.72))
     f.append(chair('a_chair', -4.3, 4.55, yaw=math.pi/2))
@@ -235,7 +239,8 @@ def furniture():
     f.append(pillar('d_pillar', -6.0, -3.2))
     f.append(cabinet('d_box', -8.3, -2.0, 0.50, 0.50, 0.50, rgb=(0.6, 0.5, 0.3)))
     # Room E: destination. Target table approachable from the north.
-    f.append(table('target_table', 0.0, -4.8, 0.80, 0.60, PLACE_TABLE_H, rgb=(0.35, 0.25, 0.15)))
+    tx, ty, tlx, tly = TABLE_E
+    f.append(table('target_table', tx, ty, tlx, tly, PLACE_TABLE_H, rgb=(0.35, 0.25, 0.15)))
     f.append(cabinet('e_sofa', -2.55, -3.5, 0.60, 1.60, 0.80, rgb=(0.3, 0.35, 0.55)))
     f.append(chair('e_chair', 1.9, -2.2))
     f.append(plant('e_plant', 2.4, -5.4))
@@ -253,9 +258,9 @@ def movable():
     m.append(dynamic_box('b_movable_box', -1.2, 2.5, 0.40, 0.40, 0.40, 3.0, (0.7, 0.6, 0.2)))
     m.append(dynamic_box('f_movable_box1', 5.0, -2.5, 0.40, 0.40, 0.40, 3.0, (0.7, 0.6, 0.2)))
     m.append(dynamic_box('f_movable_box2', 7.2, -4.2, 0.40, 0.40, 0.40, 3.0, (0.7, 0.6, 0.2)))
-    # The target object: unique name, known initial pose, sitting on the pick stand.
-    m.append(dynamic_box('red_box', -6.0, 4.6, BOX_SIZE, BOX_SIZE, BOX_SIZE, BOX_MASS,
-                         (0.9, 0.05, 0.05), mu=1.0, z0=PICK_STAND_H + 0.001))
+    # The target object: unique name, lying on the floor of Room A.
+    m.append(dynamic_box('red_box', BOX_POS[0], BOX_POS[1], BOX_SIZE, BOX_SIZE, BOX_SIZE,
+                         BOX_MASS, (0.9, 0.05, 0.05), mu=1.0, z0=0.0005))
     return m
 
 
@@ -319,20 +324,24 @@ def rooms_yaml():
                   f'    centre: [{cx}, {cy}]',
                   f'    doorway: [{dx}, {dy}]',
                   f'    nav_goal: [{gx}, {gy}, {gyaw:.4f}]   # x, y, yaw inside the room']
-    lines += ['objects:',
-              '  red_box:',
+    tx, ty, tlx, tly = TABLE_E
+    edge_n = ty + tly / 2                      # the table is approached from the north
+    place_y = edge_n - PLACE_INSET
+    lines += ['objects:          # the executive finds objects with the camera; initial_pose is',
+              '  red_box:        # ground truth for the verifier only, never used for planning',
               '    gz_name: red_box',
               '    colour: red', '    type: box', '    room: A',
               f'    size: [{BOX_SIZE}, {BOX_SIZE}, {BOX_SIZE}]',
-              f'    initial_pose: [-6.0, 4.6, {PICK_STAND_H + BOX_SIZE/2:.3f}]',
-              f'    approach_pose: [-6.0, {4.6 - APPROACH_D:.3f}, {math.pi/2:.4f}]   # x, y, yaw',
-              'surfaces:',
+              f'    initial_pose: [{BOX_POS[0]}, {BOX_POS[1]}, {BOX_SIZE/2:.3f}]',
+              'surfaces:         # static furniture from the building plan (like the map)',
               '  table_E:',
               '    gz_name: target_table', '    room: E',
-              f'    top_centre: [0.0, -4.8, {PLACE_TABLE_H:.3f}]',
-              '    size: [0.80, 0.60]',
-              f'    place_point: [0.0, -4.6, {PLACE_TABLE_H + BOX_SIZE/2:.3f}]',
-              f'    approach_pose: [0.0, {-4.6 + APPROACH_D:.3f}, {-math.pi/2:.4f}]',
+              f'    top_centre: [{tx}, {ty}, {PLACE_TABLE_H:.3f}]',
+              f'    size: [{tlx}, {tly}]',
+              f'    edge_north_y: {edge_n:.3f}',
+              f'    place_point: [{tx}, {place_y:.3f}, {PLACE_TABLE_H + BOX_SIZE/2:.3f}]',
+              f'    approach_pose: [{tx}, {place_y + ROBOT_TO_TCP:.3f}, {-math.pi/2:.4f}]   # x, y, yaw',
+              f'    pre_approach_pose: [{tx}, {place_y + ROBOT_TO_TCP + 0.65:.3f}, {-math.pi/2:.4f}]   # edge 0.74 m from the lidar (min range 0.45)',
               'spawn: [0.0, 0.0, 0.0]']
     return '\n'.join(lines) + '\n'
 

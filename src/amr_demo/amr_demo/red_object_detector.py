@@ -8,11 +8,16 @@ Pipeline per frame:
 
 Publishes
   /detected_object        geometry_msgs/PoseStamped  (map frame)
+  /detected_object_odom   geometry_msgs/PoseStamped  (odom frame: drift-free short term)
   /detected_object_base   geometry_msgs/PoseStamped  (base_link frame, for the arm)
   /detector/debug_image   sensor_msgs/Image           (bounding box overlay)
+The orientation is a yaw estimate of the box faces (mod 90 deg) from the blob's
+minimum-area rectangle; it is only meaningful in a near top-down view (grasp pose).
 Colour detection is the first version; a learned detector (YOLO) can replace
 detect() later without changing the outputs.
 """
+import math
+
 import cv2
 import message_filters
 import numpy as np
@@ -42,6 +47,7 @@ class RedObjectDetector(Node):
         self.sync = message_filters.ApproximateTimeSynchronizer([rgb, depth], 5, 0.1)
         self.sync.registerCallback(self.on_frames)
         self.pub_map = self.create_publisher(PoseStamped, '/detected_object', 10)
+        self.pub_odom = self.create_publisher(PoseStamped, '/detected_object_odom', 10)
         self.pub_base = self.create_publisher(PoseStamped, '/detected_object_base', 10)
         self.pub_dbg = self.create_publisher(Image, '/detector/debug_image', 2)
         self.get_logger().info('red_object_detector ready')
@@ -86,14 +92,20 @@ class RedObjectDetector(Node):
                 mom = cv2.moments(c)
                 u, v = mom['m10'] / mom['m00'], mom['m01'] / mom['m00']
                 k = self.info.k
-                p = PointStamped()
-                p.header = rgb_msg.header
-                p.point.x = (u - k[2]) * z / k[0]
-                p.point.y = (v - k[5]) * z / k[4]
-                p.point.z = z
+
+                def ray(uu, vv):
+                    q = PointStamped()
+                    q.header = rgb_msg.header
+                    q.point.x = float((uu - k[2]) * z / k[0])   # boxPoints gives float32
+                    q.point.y = float((vv - k[5]) * z / k[4])
+                    q.point.z = float(z)
+                    return q
+                # two adjacent corners of the min-area rectangle give the face direction
+                corners = cv2.boxPoints(cv2.minAreaRect(c))
+                edge = (ray(*corners[0]), ray(*corners[1]))
                 # the visible face is ~half a box nearer than the centre; the arm layer
                 # uses the object size to correct for this
-                self.publish_point(p)
+                self.publish_point(ray(u, v), edge)
                 cv2.rectangle(dbg, (x, y), (x + w, y + h), (0, 255, 0), 2)
                 cv2.putText(dbg, f'red box {z:.2f} m', (x, max(12, y - 4)),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 0), 1)
@@ -101,17 +113,35 @@ class RedObjectDetector(Node):
         out.header = rgb_msg.header
         self.pub_dbg.publish(out)
 
-    def publish_point(self, p):
-        for frame, pub in (('map', self.pub_map), ('base_link', self.pub_base)):
+    def tf_point(self, p, frame):
+        """Transform at the image stamp; the camera rides on the arm, whose joint TFs
+        (joint_state_broadcaster -> robot_state_publisher) arrive 0.15-0.6 s after the
+        images in simulation. Detections are only used while the arm and base are still,
+        so fall back to the latest transform."""
+        try:
+            return self.tf.transform(p, frame, timeout=Duration(seconds=0.3))
+        except Exception:  # noqa: BLE001
+            q = PointStamped()
+            q.header.frame_id = p.header.frame_id     # stamp 0 = latest available
+            q.point = p.point
+            return self.tf.transform(q, frame, timeout=Duration(seconds=0.2))
+
+    def publish_point(self, p, edge):
+        for frame, pub in (('map', self.pub_map), ('odom', self.pub_odom),
+                           ('base_link', self.pub_base)):
             try:
-                q = self.tf.transform(p, frame, timeout=Duration(seconds=0.2))
+                q = self.tf_point(p, frame)
+                e0 = self.tf_point(edge[0], frame)
+                e1 = self.tf_point(edge[1], frame)
             except Exception as e:  # noqa: BLE001
-                self.get_logger().debug(f'TF to {frame} failed: {e}')
+                self.get_logger().warn(f'TF to {frame} failed: {e}', throttle_duration_sec=5.0)
                 continue
+            yaw = math.atan2(e1.point.y - e0.point.y, e1.point.x - e0.point.x)
+            yaw = (yaw + math.pi / 4) % (math.pi / 2) - math.pi / 4   # faces repeat every 90 deg
             ps = PoseStamped()
             ps.header = q.header
             ps.pose.position = q.point
-            ps.pose.orientation.w = 1.0
+            ps.pose.orientation.z, ps.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
             pub.publish(ps)
 
 

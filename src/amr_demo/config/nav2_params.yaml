@@ -20,7 +20,7 @@ amcl:
     lambda_short: 0.1
     laser_likelihood_max_dist: 2.0
     laser_max_range: 100.0
-    laser_min_range: -1.0
+    laser_min_range: 0.45   # CAD robot: lidar sees its own chassis standoffs at 0.15-0.39 m
     laser_model_type: "likelihood_field"
     max_beams: 60
     max_particles: 2000
@@ -202,7 +202,7 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.27
+      robot_radius: 0.29   # CAD chassis corner 0.264 m from base_footprint + arm tuck pose
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -227,7 +227,7 @@ local_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          obstacle_min_range: 0.45   # CAD lidar sees its own standoffs at 0.15-0.39 m (they enclosed the robot in lethal cost; exp 018)
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
@@ -240,7 +240,7 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_link
-      robot_radius: 0.27
+      robot_radius: 0.29   # CAD chassis corner 0.264 m from base_footprint + arm tuck pose
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
@@ -257,7 +257,7 @@ global_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          obstacle_min_range: 0.45   # CAD lidar sees its own standoffs at 0.15-0.39 m (they enclosed the robot in lethal cost; exp 018)
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
@@ -406,7 +406,11 @@ collision_monitor:
       topic: "scan"
       min_height: 0.15
       max_height: 2.0
-      enabled: True
+      # Disabled for the CAD robot: its scan plane is 0.09 m above base_link, below
+      # min_height, so the monitor never saw a point; with the source enabled it still
+      # withheld every velocity command (exp 015/017, root cause not isolated). Re-enable
+      # with a laser self-filter and min_height < 0.09.
+      enabled: False
 
 docking_server:
   ros__parameters:

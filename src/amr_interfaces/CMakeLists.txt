@@ -9,6 +9,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/ExecuteTask.action"
   "srv/PickObject.srv"
   "srv/PlaceObject.srv"
+  "srv/SetArmPose.srv"
   DEPENDENCIES geometry_msgs
 )
 

@@ -3,7 +3,8 @@
 Order matters (see report, Errors #9 and #16): the simulator must be publishing /clock
 and odom->base_footprint before Nav2's lifecycle nodes start, and AMCL must start with
 the robot at its spawn pose (the map origin). So: sim now, Nav2 + RViz after a delay,
-the mission executive after Nav2.
+MoveIt (move_group) and the manipulation server after the arm controllers are up, the
+mission executive after Nav2. GUI off with gui:=false (server only, faster).
 
     ros2 launch amr_demo demo.launch.py
     ros2 run amr_demo send_task "Pick the red box from Room A and place it on the table in Room E"
@@ -15,7 +16,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -28,16 +29,23 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value=os.path.join(pkg, 'worlds',
                                                                    'amr_building.sdf')),
         DeclareLaunchArgument('map', default_value=os.path.join(ws, 'maps',
-                                                                 'building_map.yaml')),
+                                                                 'building_map_cad.yaml')),
         DeclareLaunchArgument('params_file', default_value=os.path.join(pkg, 'config',
                                                                          'nav2_params.yaml')),
         DeclareLaunchArgument('use_rviz', default_value='true'),
+        DeclareLaunchArgument('gui', default_value='true'),
+        DeclareLaunchArgument('x', default_value='0.0'),     # spawn pose; if not the origin,
+        DeclareLaunchArgument('y', default_value='0.0'),     # also give AMCL the pose
+        DeclareLaunchArgument('yaw', default_value='0.0'),   # (RViz 2D Pose Estimate)
     ]
+    gz_flags = PythonExpression(["'-r ' if '", LaunchConfiguration('gui'),
+                                 "' == 'true' else '-s -r '"])
 
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'gazebo.launch.py')),
-        launch_arguments={'gz_args': ['-r ', LaunchConfiguration('world')],
-                          'use_rviz': 'false'}.items())
+        launch_arguments={'gz_args': [gz_flags, LaunchConfiguration('world')],
+                          'use_rviz': 'false', 'x': LaunchConfiguration('x'),
+                          'y': LaunchConfiguration('y'), 'yaw': LaunchConfiguration('yaw')}.items())
 
     nav = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(nav2, 'launch', 'bringup_launch.py')),
@@ -56,8 +64,14 @@ def generate_launch_description():
     detector = Node(package='amr_demo', executable='red_object_detector', output='screen',
                     parameters=[{'use_sim_time': True}])
 
+    moveit = IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(
+        get_package_share_directory('amr_moveit_config'), 'launch', 'move_group.launch.py')))
+
+    manipulation = Node(package='amr_demo', executable='manipulation_server', output='screen',
+                        parameters=[{'use_sim_time': True, 'world_name': 'amr_building'}])
+
     return LaunchDescription(args + [
         sim,
-        TimerAction(period=15.0, actions=[nav, rviz]),
-        TimerAction(period=30.0, actions=[executive, detector]),
+        TimerAction(period=15.0, actions=[nav, rviz, moveit]),
+        TimerAction(period=30.0, actions=[executive, detector, manipulation]),
     ])
