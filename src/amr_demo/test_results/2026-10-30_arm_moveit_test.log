@@ -1,0 +1,17 @@
+# arm_moveit_test.sh — CAD robot, gz_ros2_control + MoveIt 2 (move_group), 2026-10-30
+# commanded vs measured TCP (TF base_footprint->tcp); no object in gripper
+tuck (side, top-down)        -> (True, 'MoveIt error code 1')  tcp=(0.126, 0.159, 0.22)  (6.6s)
+look pose (joints)           -> (True, 'MoveIt error code 1')  tcp=(0.367, 0.002, 0.506)  (6.4s)
+cam=(0.333,0.001,0.564) looking 35 deg below horizontal
+pregrasp floor (z 0.12)      -> (True, 'MoveIt error code 1')  tcp=(0.347, -0.001, 0.122)  (4.5s)
+open gripper 64 mm           -> (0.011999999973877315, 0.01199999997389577)  tcp=(0.347, -0.001, 0.122)  (3.0s)
+descend to z 0.028           -> (True, 1.0)  tcp=(0.345, -0.0, 0.028)  (4.9s)
+close (no object)            -> (-0.007999999826020123, -0.00799999982602011)  tcp=(0.345, 0.0, 0.028)  (3.0s)
+lift to z 0.12               -> (True, 1.0)  tcp=(0.345, 0.0, 0.12)  (5.0s)
+carry (side, top-down)       -> (True, 'MoveIt error code 1')  tcp=(0.125, 0.16, 0.221)  (6.1s)
+preplace (z 0.215)           -> (True, 'MoveIt error code 1')  tcp=(0.327, -0.001, 0.216)  (6.1s)
+place height (z 0.177)       -> (True, 1.0)  tcp=(0.325, -0.0, 0.177)  (3.5s)
+open to release              -> (0.011999999932596659, 0.011999999932596647)  tcp=(0.325, 0.0, 0.177)  (3.0s)
+retreat up (z 0.21)          -> (True, 1.0)  tcp=(0.325, 0.0, 0.21)  (3.3s)
+tuck (side, top-down)        -> (True, 'MoveIt error code 1')  tcp=(0.125, 0.161, 0.221)  (6.3s)
+ARM_TEST 13/13 steps OK; final joints [1.575, 0.132, 1.314, 1.682, 0.003, 0.005]

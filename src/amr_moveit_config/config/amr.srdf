@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!-- Semantic description of the AMR arm. Planning frame = base_footprint (URDF root):
+     the arm plans in the robot frame; the mobile base is positioned by Nav2. -->
+<robot name="amr">
+  <group name="arm">
+    <chain base_link="base_link" tip_link="tcp"/>
+  </group>
+  <group name="gripper">
+    <joint name="finger_left_joint"/>
+    <joint name="finger_right_joint"/>
+  </group>
+
+  <!-- candle = CAD pose, arm straight up -->
+  <group_state name="candle" group="arm">
+    <joint name="arm_joint1" value="0"/><joint name="arm_joint2" value="0"/>
+    <joint name="arm_joint3" value="0"/><joint name="arm_joint4" value="0"/>
+    <joint name="arm_joint5" value="0"/><joint name="arm_joint6" value="0"/>
+  </group_state>
+  <!-- stow/carry: folded back over the chassis, low centre of mass for driving -->
+  <group_state name="stow" group="arm">
+    <joint name="arm_joint1" value="0"/><joint name="arm_joint2" value="-0.35"/>
+    <joint name="arm_joint3" value="2.2"/><joint name="arm_joint4" value="1.2"/>
+    <joint name="arm_joint5" value="0"/><joint name="arm_joint6" value="0"/>
+  </group_state>
+  <group_state name="open" group="gripper">
+    <joint name="finger_left_joint" value="0.015"/><joint name="finger_right_joint" value="0.015"/>
+  </group_state>
+  <group_state name="closed" group="gripper">
+    <joint name="finger_left_joint" value="-0.008"/><joint name="finger_right_joint" value="-0.008"/>
+  </group_state>
+
+  <end_effector name="gripper" parent_link="tcp" group="gripper" parent_group="arm"/>
+
+  <!-- collision pairs that never matter: adjacent links and the two fingers -->
+  <disable_collisions link1="base_link" link2="link1" reason="Adjacent"/>
+  <disable_collisions link1="link1" link2="link2" reason="Adjacent"/>
+  <disable_collisions link1="link2" link2="link3" reason="Adjacent"/>
+  <disable_collisions link1="link3" link2="link4" reason="Adjacent"/>
+  <disable_collisions link1="link4" link2="link5" reason="Adjacent"/>
+  <disable_collisions link1="link5" link2="link6" reason="Adjacent"/>
+  <disable_collisions link1="link4" link2="link6" reason="Adjacent"/>
+  <disable_collisions link1="link6" link2="finger_left" reason="Adjacent"/>
+  <disable_collisions link1="link6" link2="finger_right" reason="Adjacent"/>
+  <disable_collisions link1="finger_left" link2="finger_right" reason="Never"/>
+  <disable_collisions link1="link5" link2="finger_left" reason="Never"/>
+  <disable_collisions link1="link5" link2="finger_right" reason="Never"/>
+  <disable_collisions link1="base_link" link2="wheel_fl" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="wheel_fr" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="wheel_rl" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="wheel_rr" reason="Adjacent"/>
+  <disable_collisions link1="link1" link2="wheel_fl" reason="Never"/>
+  <disable_collisions link1="link1" link2="wheel_fr" reason="Never"/>
+  <disable_collisions link1="link1" link2="wheel_rl" reason="Never"/>
+  <disable_collisions link1="link1" link2="wheel_rr" reason="Never"/>
+  <disable_collisions link1="wheel_fl" link2="wheel_fr" reason="Never"/>
+  <disable_collisions link1="wheel_fl" link2="wheel_rl" reason="Never"/>
+  <disable_collisions link1="wheel_fl" link2="wheel_rr" reason="Never"/>
+  <disable_collisions link1="wheel_fr" link2="wheel_rl" reason="Never"/>
+  <disable_collisions link1="wheel_fr" link2="wheel_rr" reason="Never"/>
+  <disable_collisions link1="wheel_rl" link2="wheel_rr" reason="Never"/>
+</robot>
