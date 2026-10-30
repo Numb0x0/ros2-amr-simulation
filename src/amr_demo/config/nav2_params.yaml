@@ -5,7 +5,7 @@ amcl:
     alpha3: 0.2
     alpha4: 0.2
     alpha5: 0.2
-    base_frame_id: "base_link"
+    base_frame_id: "base_footprint"   # ground-projection frame; base_link (z=0.075) lifted the map frame 7.5 cm
     set_initial_pose: true
     initial_pose:
       x: 0.0

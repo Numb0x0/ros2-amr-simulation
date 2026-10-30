@@ -1,0 +1,6 @@
+truth at start:  [0.000000 0.000000 -0.000001]  [0.000000 0.000000 -0.000000] 
+  [LOCATE] red_box: looking with the camera
+  [LOCATED] camera: (-5.938, 4.591, 0.236) in map, 0.064 m from the semantic-map pose
+  [FAILED] pick failed: manipulation server (/manipulation/pick) not running
+FAILED: manipulation server (/manipulation/pick) not running
+truth now:  [-5.973430 4.111650 -0.000000]  [-0.000000 0.000000 1.739290] 

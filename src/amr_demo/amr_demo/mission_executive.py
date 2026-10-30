@@ -68,6 +68,9 @@ class MissionExecutive(Node):
         self.tf = Buffer()
         self.tfl = TransformListener(self.tf, self)
 
+        self.last_det = None
+        self.create_subscription(PoseStamped, '/detected_object', self.on_detection, 10,
+                                 callback_group=self.cb)
         self.status_pub = self.create_publisher(String, '/task_status', 10)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.marker_pub = self.create_publisher(MarkerArray, '/room_labels', latched)
@@ -142,8 +145,23 @@ class MissionExecutive(Node):
             step('FAILED', f'navigation to source failed: {why}')
             return False, why, task
 
-        step('LOCATE', f'{task["object"]} (known pose from semantic map)')
+        step('LOCATE', f'{task["object"]}: looking with the camera')
         ox, oy, oz = obj['initial_pose']
+        det = self.wait_detection(8.0)
+        if det is not None:
+            fx, fy, fz = det.pose.position.x, det.pose.position.y, det.pose.position.z
+            # the camera sees the near face; shift half a box along the viewing direction
+            pose = self.robot_pose()
+            half = obj['size'][0] / 2.0
+            if pose is not None:
+                fx, fy = fx + half * math.cos(pose[2]), fy + half * math.sin(pose[2])
+            off = math.dist((fx, fy, fz), (ox, oy, oz))
+            step('LOCATED', f'camera: ({fx:.3f}, {fy:.3f}, {fz:.3f}) in map, '
+                            f'{off:.3f} m from the semantic-map pose')
+            ox, oy, oz = fx, fy, fz
+        else:
+            step('LOCATE_FALLBACK', 'no camera detection within 8 s; '
+                                    'using the semantic-map pose')
 
         step('PICK', task['object'])
         ok, why = self.call_pick(task['object'], ox, oy, oz, obj['size'])
@@ -203,6 +221,17 @@ class MissionExecutive(Node):
         if err > self.get_parameter('arrive_tolerance_m').value:
             return False, f'arrived {err:.2f} m from target (localisation estimate)'
         return True, f'arrived, estimated error {err:.2f} m'
+
+    def on_detection(self, msg):
+        self.last_det = (time.monotonic(), msg)
+
+    def wait_detection(self, timeout):
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < timeout:
+            if self.last_det is not None and self.last_det[0] > t0:
+                return self.last_det[1]
+            time.sleep(0.1)
+        return None
 
     @staticmethod
     def wait(fut, timeout):

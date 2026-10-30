@@ -20,5 +20,9 @@ for task in "$@"; do
   timeout 600 ros2 run amr_demo send_task "$task"
   echo "truth now: $(gz model -m amr -p | tail -2 | tr -s ' ' | tr '\n' ' ')"
 done
+if [ -n "$SNAP" ]; then
+  python3 $WS/src/amr_demo/scripts/save_image.py /detector/debug_image $OUT/detector_debug.png
+  timeout 5 ros2 topic echo /detected_object --once 2>&1 | head -12
+fi
 [ -z "$KEEP" ] && cleanup
 echo DEMO_TEST_DONE

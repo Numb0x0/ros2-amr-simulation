@@ -53,8 +53,11 @@ def generate_launch_description():
     executive = Node(package='amr_demo', executable='mission_executive', output='screen',
                      parameters=[{'use_sim_time': True}])
 
+    detector = Node(package='amr_demo', executable='red_object_detector', output='screen',
+                    parameters=[{'use_sim_time': True}])
+
     return LaunchDescription(args + [
         sim,
         TimerAction(period=15.0, actions=[nav, rviz]),
-        TimerAction(period=30.0, actions=[executive]),
+        TimerAction(period=30.0, actions=[executive, detector]),
     ])

@@ -1,0 +1,76 @@
+== odom base_footprint
+- Translation: [-5.393, 4.988, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.725, 0.688]
+== base_footprint base_link
+- Translation: [0.000, 0.000, 0.075]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.000, 1.000]
+== map base_link
+- Translation: [-5.903, 4.108, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.776, 0.631]
+== base_link camera_optical_frame
+- Translation: [0.190, 0.000, 0.100]
+- Rotation: in Quaternion (xyzw) [-0.500, 0.500, -0.500, 0.500]
+== map camera_optical_frame
+- Translation: [-5.942, 4.294, 0.100]
+- Rotation: in Quaternion (xyzw) [-0.703, -0.073, 0.073, 0.703]
+== camera_info
+[277.19135641   0.         160.           0.         277.19135641
+ 120.           0.           0.           1.        ]
+---
+== who publishes /tf
+Publisher count: 3
+Node name: robot_state_publisher
+Node namespace: /
+Node name: ros_gz_bridge
+Node namespace: /
+Node name: amcl
+Node namespace: /
+Node name: transform_listener_impl_aaaafd1b5150
+Node namespace: /
+Node name: transform_listener_impl_aaaadd1af150
+Node namespace: /
+Node name: amcl
+Node namespace: /
+Node name: transform_listener_impl_ffff1c002120
+Node namespace: /
+Node name: smoother_server
+Node namespace: /
+Node name: transform_listener_impl_ffff04002090
+Node namespace: /
+Node name: route_server
+Node namespace: /
+Node name: behavior_server
+Node namespace: /
+Node name: collision_monitor
+Node namespace: /
+Node name: bt_navigator
+Node namespace: /
+Node name: docking_server
+Node namespace: /
+Node name: red_object_detector
+Node namespace: /
+Node name: transform_listener_impl_aaab0eb560b0
+Node namespace: /
+Node name: transform_listener_impl_aaaae95c6100
+Node namespace: /
+Node name: mission_executive
+Node namespace: /
+Node name: red_object_detector
+Node namespace: /
+Node name: transform_listener_impl_aaaae2920130
+Node namespace: /
+== raw /tf sample
+    frame_id: base_link
+  child_frame_id: back_left_wheel
+      z: 0.0
+      z: 0.0
+    frame_id: base_link
+  child_frame_id: back_right_wheel
+      z: 0.0
+      z: 0.0
+== truth
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="camera_link"]/sensor[@name="rgbd_camera"]/gz_frame_id:<data-string>:L266]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L490]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+    [-5.959970 4.096840 -0.000000]
+    [-0.000000 0.000000 1.730890]
+TFDIAG_DONE

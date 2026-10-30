@@ -36,6 +36,7 @@ setup(
                 'obstacle_avoidance = amr_demo.obstacle_avoidance:main',
                 'mission_executive = amr_demo.mission_executive:main',
                 'send_task = amr_demo.send_task:main',
+                'red_object_detector = amr_demo.red_object_detector:main',
         ],
     },
 )

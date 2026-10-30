@@ -1,0 +1,57 @@
+== map base_footprint
+- Translation: [-5.882, 4.130, 0.000]
+- Rotation: in Quaternion (xyzw) [0.000, 0.000, 0.778, 0.628]
+== map base_link
+== base_link camera_optical_frame
+- Translation: [0.190, 0.000, 0.100]
+- Rotation: in Quaternion (xyzw) [-0.500, 0.500, -0.500, 0.500]
+== map camera_optical_frame
+== camera_info
+[277.19135641   0.         160.           0.         277.19135641
+ 120.           0.           0.           1.        ]
+---
+== who publishes /tf
+Publisher count: 3
+Node name: robot_state_publisher
+Node namespace: /
+Node name: ros_gz_bridge
+Node namespace: /
+Node name: amcl
+Node namespace: /
+Node name: amcl
+Node namespace: /
+Node name: transform_listener_impl_ffff500020f0
+Node namespace: /
+Node name: smoother_server
+Node namespace: /
+Node name: transform_listener_impl_ffff18002090
+Node namespace: /
+Node name: route_server
+Node namespace: /
+Node name: behavior_server
+Node namespace: /
+Node name: collision_monitor
+Node namespace: /
+Node name: bt_navigator
+Node namespace: /
+Node name: docking_server
+Node namespace: /
+Node name: transform_listener_impl_aaaae69520e0
+Node namespace: /
+Node name: transform_listener_impl_aaaaf10780f0
+Node namespace: /
+Node name: mission_executive
+Node namespace: /
+Node name: red_object_detector
+Node namespace: /
+== raw /tf sample
+    frame_id: odom
+  child_frame_id: base_footprint
+      z: 0.0
+      z: 0.7277738662518386
+== truth
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="camera_link"]/sensor[@name="rgbd_camera"]/gz_frame_id:<data-string>:L266]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L490]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+    [-5.973430 4.111650 -0.000000]
+    [-0.000000 0.000000 1.739290]
+TFDIAG_DONE
