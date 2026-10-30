@@ -1,0 +1,7 @@
+# Pick an object. object_pose is the best current estimate of the object centre.
+string object_id
+geometry_msgs/PoseStamped object_pose
+geometry_msgs/Vector3 object_size
+---
+bool success
+string message

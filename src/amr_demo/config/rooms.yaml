@@ -5,31 +5,37 @@ rooms:
     bounds: [-9, -3, 1, 6]   # x0, x1, y0, y1
     centre: [-6.0, 3.5]
     doorway: [-6, 1]
+    nav_goal: [-6, 2.2, 1.5708]   # x, y, yaw inside the room
   B:
     label: "Room B"
     bounds: [-3, 3, 1, 6]   # x0, x1, y0, y1
     centre: [0.0, 3.5]
     doorway: [0, 1]
+    nav_goal: [0, 2.2, 1.5708]   # x, y, yaw inside the room
   C:
     label: "Room C"
     bounds: [3, 9, 1, 6]   # x0, x1, y0, y1
     centre: [6.0, 3.5]
     doorway: [6, 1]
+    nav_goal: [6, 2.2, 1.5708]   # x, y, yaw inside the room
   D:
     label: "Room D"
     bounds: [-9, -3, -6, -1]   # x0, x1, y0, y1
     centre: [-6.0, -3.5]
     doorway: [-6, -1]
+    nav_goal: [-6, -2.2, -1.5708]   # x, y, yaw inside the room
   E:
     label: "Room E"
     bounds: [-3, 3, -6, -1]   # x0, x1, y0, y1
     centre: [0.0, -3.5]
     doorway: [0, -1]
+    nav_goal: [0, -2.2, -1.5708]   # x, y, yaw inside the room
   F:
     label: "Room F"
     bounds: [3, 9, -6, -1]   # x0, x1, y0, y1
     centre: [6.0, -3.5]
     doorway: [6, -1]
+    nav_goal: [6, -2.2, -1.5708]   # x, y, yaw inside the room
 objects:
   red_box:
     gz_name: red_box

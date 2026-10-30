@@ -1,0 +1,27 @@
+build: Summary: 2 packages finished [6.53s]
+actions: /assisted_teleop /backup /compute_and_track_route /compute_path_through_poses /compute_path_to_pose /compute_route /dock_robot /drive_on_heading /execute_task /follow_gps_waypoints /follow_path /follow_waypoints /navigate_through_poses /navigate_to_pose /smooth_path /spin /undock_robot /wait 
+bt_navigator: active [3]; amcl instances: 1
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L396]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+truth at start:  [0.000000 0.000000 -0.000001]  [0.000000 0.000000 -0.000000] 
+=================== TASK: Go to Room E
+Command: "Go to Room E"
+  [PARSING] Go to Room E
+  [PARSED] {"intent": "navigate", "destination_room": "E"}
+  [NAVIGATING] to Room E
+  [DONE] Room E: arrived, estimated error 0.26 m
+SUCCESS: arrived, estimated error 0.26 m
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L396]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+truth now:  [0.140926 -2.057950 -0.000000]  [0.000000 -0.000002 -1.459030] 
+=================== TASK: Pick the red box from Room A and place it on the table in Room E
+Command: "Pick the red box from Room A and place it on the table in Room E"
+  [PARSING] Pick the red box from Room A and place it on the table in Room E
+  [PARSED] {"intent": "pick_and_place", "object": "red_box", "object_colour": "red", "object_type": "box", "source_room": "A", "destination_room": "E", "surface": "table_E"}
+  [NAV_TO_SOURCE] Room A approach pose for red_box
+  [LOCATE] red_box (known pose from semantic map)
+  [PICK] red_box
+  [FAILED] pick failed: manipulation server (/manipulation/pick) not running
+FAILED: manipulation server (/manipulation/pick) not running
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L396]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+truth now:  [-5.965410 4.094290 -0.000000]  [-0.000000 0.000000 1.735720] 
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/demo_test.sh: line 10:  6893 Killed                  ros2 launch amr_demo demo.launch.py use_rviz:=${USE_RVIZ:-false} > $OUT/demo_launch.log 2>&1
+DEMO_TEST_DONE

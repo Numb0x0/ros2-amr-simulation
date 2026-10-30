@@ -312,10 +312,13 @@ def rooms_yaml():
     for r, (x0, x1, y0, y1) in ROOM_BOUNDS.items():
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         dx, dy = doors[r]
+        inward = 1.0 if dy > 0 else -1.0          # north rooms open upward, south downward
+        gx, gy, gyaw = dx, dy + inward * 1.2, inward * math.pi / 2
         lines += [f'  {r}:', f'    label: "Room {r}"',
                   f'    bounds: [{x0}, {x1}, {y0}, {y1}]   # x0, x1, y0, y1',
                   f'    centre: [{cx}, {cy}]',
-                  f'    doorway: [{dx}, {dy}]']
+                  f'    doorway: [{dx}, {dy}]',
+                  f'    nav_goal: [{gx}, {gy}, {gyaw:.4f}]   # x, y, yaw inside the room']
     lines += ['objects:',
               '  red_box:',
               '    gz_name: red_box',

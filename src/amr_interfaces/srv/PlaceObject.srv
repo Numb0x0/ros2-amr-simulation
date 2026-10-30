@@ -1,0 +1,6 @@
+# Place the held object so that its centre ends at place_pose.
+string object_id
+geometry_msgs/PoseStamped place_pose
+---
+bool success
+string message

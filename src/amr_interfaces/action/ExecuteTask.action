@@ -1,0 +1,10 @@
+# A natural-language task, e.g.
+#   "Pick the red box from Room A and place it on the table in Room E"
+string command
+---
+bool success
+string message
+string task_json      # structured task produced by the parser
+---
+string state          # PARSING, NAV_TO_SOURCE, LOCATE, PICK, NAV_TO_DESTINATION, PLACE, DONE
+string detail
