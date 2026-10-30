@@ -1,85 +1,56 @@
+"""Simulation bring-up: Gazebo Harmonic + robot (CAD model by default) + bridge (+ RViz).
+
+    ros2 launch amr_demo gazebo.launch.py gz_args:="-r <world.sdf>"
+    model:=<xacro>       amr_cad.urdf.xacro (default, Fusion 360 robot + arm)
+                         amr.urdf.xacro     (earlier primitive mecanum base, no arm)
+    use_rviz:=false      for automated tests
+"""
 import os
 
 from ament_index_python.packages import get_package_share_directory
-
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
 from launch.conditions import IfCondition
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import Command, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
-
     pkg = get_package_share_directory('amr_demo')
     ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
-    xacro_file = os.path.join(
-        pkg,
-        'urdf',
-        'amr.urdf.xacro'
-    )
+    args = [
+        DeclareLaunchArgument('gz_args', default_value='-r -s empty.sdf'),
+        DeclareLaunchArgument('use_rviz', default_value='true'),
+        DeclareLaunchArgument('model', default_value=os.path.join(pkg, 'urdf', 'amr_cad.urdf.xacro')),
+        DeclareLaunchArgument('x', default_value='0.0'),
+        DeclareLaunchArgument('y', default_value='0.0'),
+        DeclareLaunchArgument('yaw', default_value='0.0'),
+    ]
+    model = LaunchConfiguration('model')
+    has_arm = PythonExpression(["'amr_cad' in '", model, "'"])
 
-    robot_description = ParameterValue(
-        Command(['xacro ', xacro_file]),
-        value_type=str
-    )
-
-    gz_args = DeclareLaunchArgument(
-        'gz_args',
-        default_value='-r -s empty.sdf'
-    )
-
-    use_rviz = DeclareLaunchArgument(
-        'use_rviz',
-        default_value='true',
-        description='Start RViz (set false for automated tests to save CPU)'
-    )
+    robot_description = ParameterValue(Command(['xacro ', model]), value_type=str)
 
     gz = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(
-                ros_gz_sim,
-                'launch',
-                'gz_sim.launch.py'
-            )
-        ),
-        launch_arguments={
-            'gz_args': LaunchConfiguration('gz_args')
-        }.items()
-    )
+        PythonLaunchDescriptionSource(os.path.join(ros_gz_sim, 'launch', 'gz_sim.launch.py')),
+        launch_arguments={'gz_args': LaunchConfiguration('gz_args')}.items())
 
-    rsp = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        output='screen',
-        parameters=[
-            {
-                'robot_description': robot_description,
-                'use_sim_time': True
-            }
-        ]
-    )
+    rsp = Node(package='robot_state_publisher', executable='robot_state_publisher',
+               output='screen',
+               parameters=[{'robot_description': robot_description, 'use_sim_time': True}])
 
-    spawn = Node(
-        package='ros_gz_sim',
-        executable='create',
-        arguments=[
-            '-topic',
-            'robot_description',
-            '-name',
-            'amr',
-            '-z',
-            '0.15'
-        ],
-        output='screen'
-    )
+    spawn = Node(package='ros_gz_sim', executable='create', output='screen',
+                 arguments=['-topic', 'robot_description', '-name', 'amr', '-z', '0.08',
+                            '-x', LaunchConfiguration('x'), '-y', LaunchConfiguration('y'),
+                            '-Y', LaunchConfiguration('yaw')])
 
     bridge = Node(
-        package='ros_gz_bridge',
-        executable='parameter_bridge',
+        package='ros_gz_bridge', executable='parameter_bridge', output='screen',
+        parameters=[{'use_sim_time': True}],
         arguments=[
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
@@ -89,34 +60,22 @@ def generate_launch_description():
             '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
             '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
             '/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
-            '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'
-        ],
-        parameters=[
-            {
-                'use_sim_time': True
-            }
-        ],
-        output='screen'
-    )
+            '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+        ])
 
-    rviz = Node(
-        package='rviz2',
-        executable='rviz2',
-        condition=IfCondition(LaunchConfiguration('use_rviz')),
-        parameters=[
-            {
-                'use_sim_time': True
-            }
-        ],
-        output='screen'
-    )
+    def spawner(name):
+        return Node(package='controller_manager', executable='spawner', output='screen',
+                    arguments=[name, '--controller-manager', '/controller_manager',
+                               '--controller-manager-timeout', '60'],
+                    condition=IfCondition(has_arm))
 
-    return LaunchDescription([
-        gz_args,
-        use_rviz,
-        gz,
-        rsp,
-        spawn,
-        bridge,
-        rviz
-    ])
+    controllers = RegisterEventHandler(OnProcessExit(
+        target_action=spawn,
+        on_exit=[spawner('joint_state_broadcaster'), spawner('arm_controller'),
+                 spawner('gripper_controller')]))
+
+    rviz = Node(package='rviz2', executable='rviz2', output='screen',
+                parameters=[{'use_sim_time': True}],
+                condition=IfCondition(LaunchConfiguration('use_rviz')))
+
+    return LaunchDescription(args + [gz, rsp, spawn, bridge, controllers, rviz])

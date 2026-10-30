@@ -1,0 +1,73 @@
+== check_urdf
+robot name is: amr
+---------- Successfully Parsed XML ---------------
+root Link: base_footprint has 1 child(ren)
+    child(1):  base_link
+        child(1):  link1
+            child(1):  link2
+                child(1):  link3
+                    child(1):  link4
+sdf lines: 1034  errors: 0
+fdir1 gz:expressed_in='base_footprint'>1 -1 0<
+fdir1 gz:expressed_in='base_footprint'>1 1 0<
+fdir1 gz:expressed_in='base_footprint'>1 1 0<
+fdir1 gz:expressed_in='base_footprint'>1 -1 0<
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="camera_link"]/sensor[@name="rgbd_camera"]/gz_frame_id:<data-string>:L493]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="amr"]/link[@name="laser_frame"]/sensor[@name="lidar_sensor"]/gz_frame_id:<data-string>:L886]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+== truth pose after settling:  [-0.000000 0.000000 -0.000001]  [-0.000000 -0.000000 0.000000] 
+== controllers
+usage: ros2 [-h] [--use-python-default-buffering]
+            Call `ros2 <command> -h` for more detailed usage. ...
+ros2: error: argument Call `ros2 <command> -h` for more detailed usage.: invalid choice: 'control' (choose from 'action', 'bag', 'component', 'daemon', 'doctor', 'extension_points', 'extensions', 'interface', 'launch', 'lifecycle', 'multicast', 'node', 'param', 'pkg', 'plugin', 'run', 'security', 'service', 'topic', 'wtf')
+== joint_states
+Some, but not all, publishers are offering QoSDurabilityPolicy.TRANSIENT_LOCAL. Falling back to QoSDurabilityPolicy.VOLATILE as it will connect to all publishers
+['fl_wheel_joint', 'fr_wheel_joint', 'rl_wheel_joint', 'rr_wheel_joint']
+---
+== tf base_footprint->tcp
+- Translation: [0.125, 0.000, 0.750]
+== tf base_footprint->laser_frame
+- Translation: [0.185, 0.000, 0.139]
+== scan
+average rate: 8.454
+frame laser_frame valid 360 / 360 min 0.154 self-hits <0.45 m (deg,m): [(-165, 0.388), (-164, 0.391), (-158, 0.268), (-157, 0.266), (-156, 0.27), (-141, 0.156), (-140, 0.155), (-139, 0.154), (-138, 0.154), (-137, 0.156), (137, 0.156), (138, 0.154), (139, 0.154), (140, 0.155), (141, 0.156), (156, 0.27), (157, 0.266), (158, 0.268), (164, 0.391), (165, 0.388)]
+== camera
+average rate: 8.805
+== arm trajectory test (J2 +0.6, J3 +0.8, J4 +0.6 over 4 s)
+Goal accepted with ID: 5a43aff900e44bde8c12499fc7f49fa4
+    error_code: 0
+error_string: Goal successfully reached!
+Goal finished with status: SUCCEEDED
+position:
+- 1.2679906634405745e-12
+- 1.2623549647423655e-12
+- -1.1154260354250245e-12
+- -1.1212376957730108e-12
+velocity:
+- 1.4466508509037362e-17
+- 6.022612488003763e-18
+- 1.2363908436821781e-17
+- 5.836951150050208e-18
+== tf base_footprint->tcp after move
+- Translation: [0.532, -0.000, 0.321]
+== gripper open 70 mm
+position:
+- 1.2680012360628354e-12
+- 1.2623360578041324e-12
+- -1.1154263951432538e-12
+- -1.121208532628155e-12
+velocity:
+- -5.20222870177084e-18
+- -8.280156417792593e-18
+- -2.0211498238425984e-18
+- 3.1895476604231887e-18
+== drive verification (ground truth vs odom)
+case              expected (x,y,yaw)    TRUTH body dx,dy,dyaw     ODOM body dx,dy,dyaw  z
+forward         0.80,  0.00,  0.00     0.747, -0.000, -0.000     0.746,  0.000, -0.000  -0.0
+reverse        -0.80,  0.00,  0.00    -0.736, -0.000, -0.000    -0.737,  0.000, -0.000  -0.0
+strafe_left     0.00,  0.80,  0.00    -0.002,  0.740,  0.000     0.000,  0.740,  0.000  -0.0
+strafe_right    0.00, -0.80,  0.00    -0.002, -0.735,  0.000     0.000, -0.735, -0.000  -0.0
+rotate_ccw      0.00,  0.00,  2.00    -0.000,  0.000,  1.990     0.000,  0.000,  1.839  -0.0
+rotate_cw       0.00,  0.00, -2.00    -0.000, -0.000, -2.019     0.000, -0.000, -1.866  -0.0
+combined        0.60,  0.60,  1.20     0.130,  0.732,  1.209     0.168,  0.731,  1.117  -0.0
+/home/ubuntu/ayush_workspace/src/amr_demo/scripts/cad_spawn_test.sh: line 15: 11673 Killed                  ros2 launch amr_demo gazebo.launch.py use_rviz:=false gz_args:="-r $WORLD" > $OUT/sim_$T.log 2>&1
+CADTEST_DONE

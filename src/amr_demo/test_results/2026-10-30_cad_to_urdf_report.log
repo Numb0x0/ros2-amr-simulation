@@ -1,0 +1,159 @@
+base_link       0.1733 kg CAD        tris   1528 closed=True  AR-01 Base_Mount_Adapter:1
+base_link       0.0715 kg CAD        tris    688 closed=True  AR-02 Base_Post:1
+base_link       0.0490 kg CAD        tris   1100 closed=True  AR-03 J1_Servo_Cradle:1
+base_link       0.0430 kg CAD        tris    432 closed=True  AR-04 J1_Pinion_m1.25_z24:1
+base_link       0.0082 kg CAD        tris     36 closed=True  AR-26 Base_Gear_Cover:1
+base_link       1.4270 kg CAD        tris   3472 closed=True  Assembled:1 / CH-01 Lower_Plate:1
+base_link       1.2450 kg CAD        tris   5172 closed=True  Assembled:1 / CH-02 Upper_Plate:1
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:1
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:2
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:3
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:4
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:5
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:6
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:7
+base_link       0.0200 kg CAD        tris    248 closed=True  Assembled:1 / CH-03 Standoff_M5_D12x70:8
+base_link       0.0800 kg CAD        tris    836 closed=True  Assembled:1 / CH-04 Motor_Bracket:1
+base_link       0.0800 kg CAD        tris    836 closed=True  Assembled:1 / CH-04 Motor_Bracket:2
+base_link       0.0800 kg CAD        tris    836 closed=True  Assembled:1 / CH-04 Motor_Bracket:3
+base_link       0.0800 kg CAD        tris    836 closed=True  Assembled:1 / CH-04 Motor_Bracket:4
+base_link       0.1300 kg CAD        tris   1348 closed=True  Assembled:1 / CH-05 LiDAR_Sled:1
+base_link       0.3930 kg CAD        tris    724 closed=True  Assembled:1 / CH-06 Arm_Adapter_Plate:1
+base_link       0.1320 kg CAD        tris   2064 closed=True  Assembled:1 / CH-07 Elec_Tray_Base:1
+base_link       0.0590 kg CAD        tris    960 closed=True  Assembled:1 / CH-08 Elec_Tray_Cover:1
+base_link       0.2360 kg CAD        tris   6004 closed=True  Assembled:1 / CH-09 Elec_Deck_Plate:1
+base_link       0.1330 kg CAD        tris   1124 closed=True  Assembled:1 / CH-10 Battery_Floor_Plate:1
+base_link       0.0110 kg CAD        tris    108 closed=True  Assembled:1 / PUR-01 Standoff_M4x40_Hex_FF:1
+base_link       0.0110 kg CAD        tris    108 closed=True  Assembled:1 / PUR-01 Standoff_M4x40_Hex_FF:2
+base_link       0.0110 kg CAD        tris    108 closed=True  Assembled:1 / PUR-01 Standoff_M4x40_Hex_FF:3
+base_link       0.0110 kg CAD        tris    108 closed=True  Assembled:1 / PUR-01 Standoff_M4x40_Hex_FF:4
+base_link       0.0007 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-02 Spacer_M4_D8x8:1
+base_link       0.0007 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-02 Spacer_M4_D8x8:2
+base_link       0.0007 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-02 Spacer_M4_D8x8:3
+base_link       0.0007 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-02 Spacer_M4_D8x8:4
+base_link       0.0005 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-03 Spacer_M4_D8x6:1
+base_link       0.0005 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-03 Spacer_M4_D8x6:2
+base_link       0.0005 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-03 Spacer_M4_D8x6:3
+base_link       0.0005 kg volume*Al  tris    168 closed=True  Assembled:1 / PUR-03 Spacer_M4_D8x6:4
+base_link       0.0070 kg CAD        tris    108 closed=True  Assembled:1 / PUR-04 Standoff_M3x40_Hex_FF:1
+base_link       0.0070 kg CAD        tris    108 closed=True  Assembled:1 / PUR-04 Standoff_M3x40_Hex_FF:2
+base_link       0.0070 kg CAD        tris    108 closed=True  Assembled:1 / PUR-04 Standoff_M3x40_Hex_FF:3
+base_link       0.0070 kg CAD        tris    108 closed=True  Assembled:1 / PUR-04 Standoff_M3x40_Hex_FF:4
+base_link       0.3500 kg CAD        tris     12 closed=True  Assembled:1 / REF-Battery_Pack:1
+base_link       0.3280 kg CAD        tris     12 closed=True  Assembled:1 / REF-EStop_Station_Box:1
+base_link       0.3070 kg CAD        tris    480 closed=True  Assembled:1 / REF-LiDAR_RPLIDAR_A1M8:1
+base_link       0.5210 kg CAD        tris    332 closed=True  Assembled:1 / REF-Motor_JGB37-520:1
+base_link       0.5210 kg CAD        tris    332 closed=True  Assembled:1 / REF-Motor_JGB37-520:2
+base_link       0.5210 kg CAD        tris    332 closed=True  Assembled:1 / REF-Motor_JGB37-520:3
+base_link       0.5210 kg CAD        tris    332 closed=True  Assembled:1 / REF-Motor_JGB37-520:4
+base_link       0.1230 kg CAD        tris     12 closed=True  Assembled:1 / REF-Raspberry_Pi_5_8GB:1
+base_link       0.8260 kg CAD        tris     12 closed=True  Assembled:1 / REF-Voice_Interaction_Box:1
+base_link       0.0061 kg CAD        tris    164 closed=True  FS-01 ISO4762_M5x25_8.8:1
+base_link       0.0061 kg CAD        tris    164 closed=True  FS-01 ISO4762_M5x25_8.8:2
+base_link       0.0061 kg CAD        tris    164 closed=True  FS-01 ISO4762_M5x25_8.8:3
+base_link       0.0061 kg CAD        tris    164 closed=True  FS-01 ISO4762_M5x25_8.8:4
+base_link       0.0061 kg CAD        tris    164 closed=True  FS-01 ISO4762_M5x25_8.8:5
+base_link       0.0061 kg CAD        tris    164 closed=True  FS-01 ISO4762_M5x25_8.8:6
+base_link       0.0004 kg CAD        tris    168 closed=True  FS-02 ISO7089_Washer_M5:1
+base_link       0.0004 kg CAD        tris    168 closed=True  FS-02 ISO7089_Washer_M5:2
+base_link       0.0004 kg CAD        tris    168 closed=True  FS-02 ISO7089_Washer_M5:3
+base_link       0.0004 kg CAD        tris    168 closed=True  FS-02 ISO7089_Washer_M5:4
+base_link       0.0004 kg CAD        tris    168 closed=True  FS-02 ISO7089_Washer_M5:5
+base_link       0.0004 kg CAD        tris    168 closed=True  FS-02 ISO7089_Washer_M5:6
+base_link       0.0018 kg CAD        tris    168 closed=True  FS-03 ISO10511_Nyloc_M5:1
+base_link       0.0018 kg CAD        tris    168 closed=True  FS-03 ISO10511_Nyloc_M5:2
+base_link       0.0018 kg CAD        tris    168 closed=True  FS-03 ISO10511_Nyloc_M5:3
+base_link       0.0018 kg CAD        tris    168 closed=True  FS-03 ISO10511_Nyloc_M5:4
+base_link       0.0018 kg CAD        tris    168 closed=True  FS-03 ISO10511_Nyloc_M5:5
+base_link       0.0018 kg CAD        tris    168 closed=True  FS-03 ISO10511_Nyloc_M5:6
+base_link       0.0011 kg CAD        tris    164 closed=True  FS-04 ISO4762_M3x10_A2:1
+base_link       0.0011 kg CAD        tris    164 closed=True  FS-04 ISO4762_M3x10_A2:2
+base_link       0.0011 kg CAD        tris    164 closed=True  FS-04 ISO4762_M3x10_A2:3
+base_link       0.0011 kg CAD        tris    164 closed=True  FS-04 ISO4762_M3x10_A2:4
+base_link       0.0010 kg CAD        tris    164 closed=True  FS-05 ISO4762_M3x8_A2:1
+base_link       0.0010 kg CAD        tris    164 closed=True  FS-05 ISO4762_M3x8_A2:2
+base_link       0.0010 kg CAD        tris    164 closed=True  FS-05 ISO4762_M3x8_A2:3
+base_link       0.0010 kg CAD        tris    164 closed=True  FS-05 ISO4762_M3x8_A2:4
+base_link       0.0321 kg CAD        tris    168 closed=True  PUR-11 Bearing_6805-2RS_Lower:1
+base_link       0.0321 kg CAD        tris    168 closed=True  PUR-11 Bearing_6805-2RS_Upper:1
+base_link       0.0061 kg CAD        tris    168 closed=True  PUR-12 Bearing_Spacer_Inner:1
+base_link       0.0820 kg datasheet  tris     96 closed=True  REF-ACT-J1 XM430-W350:1
+finger_left     0.0232 kg CAD        tris    388 closed=True  AR-19 Finger_Carriage_L:1
+finger_left     0.0119 kg CAD        tris    196 closed=True  AR-21 Finger:1
+finger_left     0.0011 kg CAD        tris     12 closed=True  AR-23 Finger_Pad:1
+finger_left     0.0028 kg CAD        tris     12 closed=True  PUR-22 Rack_m1_6x6x55:1
+finger_left     0.0043 kg CAD        tris    168 closed=True  PUR-23 Bushing_Bronze_6x10x10:1
+finger_left     0.0043 kg CAD        tris    168 closed=True  PUR-23 Bushing_Bronze_6x10x10:2
+finger_right    0.0232 kg CAD        tris    388 closed=True  AR-20 Finger_Carriage_R:1
+finger_right    0.0119 kg CAD        tris    196 closed=True  AR-21 Finger:2
+finger_right    0.0011 kg CAD        tris     12 closed=True  AR-23 Finger_Pad:2
+finger_right    0.0028 kg CAD        tris     12 closed=True  PUR-22 Rack_m1_6x6x55:2
+finger_right    0.0043 kg CAD        tris    168 closed=True  PUR-23 Bushing_Bronze_6x10x10:3
+finger_right    0.0043 kg CAD        tris    168 closed=True  PUR-23 Bushing_Bronze_6x10x10:4
+link1           0.1045 kg CAD        tris   1208 closed=True  AR-05 Turntable_Gear_m1.25_z48:1
+link1           0.0807 kg CAD        tris   1704 closed=True  AR-06 Shoulder_Housing:1
+link1           0.0008 kg CAD        tris    164 closed=True  FS-06 ISO10642_M3x8_A2:1
+link1           0.0008 kg CAD        tris    164 closed=True  FS-06 ISO10642_M3x8_A2:2
+link1           0.0008 kg CAD        tris    164 closed=True  FS-06 ISO10642_M3x8_A2:3
+link1           0.0008 kg CAD        tris    164 closed=True  FS-06 ISO10642_M3x8_A2:4
+link1           0.0082 kg CAD        tris    168 closed=True  PUR-13 Bearing_Spacer_Outer:1
+link1           0.1650 kg datasheet  tris     96 closed=True  REF-ACT-J2A XM540-W270:1
+link1           0.1650 kg datasheet  tris     96 closed=True  REF-ACT-J2B XM540-W270:1
+link2           0.0671 kg CAD        tris   2076 closed=True  AR-08 Upper_Arm_Clevis:1
+link2           0.0337 kg CAD        tris    384 closed=True  AR-09 Upper_Arm_Tube:1
+link2           0.0301 kg CAD        tris    908 closed=True  AR-10 Elbow_Housing:1
+link2           0.0023 kg CAD        tris    100 closed=True  AR-27 Cable_Clip:1
+link2           0.0147 kg CAD        tris    526 closed=True  AR-28A Tube_Plug_40x20_Lower:1
+link2           0.0147 kg CAD        tris    526 closed=True  AR-28B Tube_Plug_40x20_Upper:1
+link2           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:1
+link2           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:2
+link2           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:3
+link2           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:4
+link2           0.1650 kg datasheet  tris    180 closed=True  REF-ACT-J3 XM540-W270:1
+link3           0.0466 kg CAD        tris   2036 closed=True  AR-11 Forearm_Clevis:1
+link3           0.0232 kg CAD        tris    384 closed=True  AR-12 Forearm_Tube:1
+link3           0.0301 kg CAD        tris    908 closed=True  AR-13 Wrist_Pitch_Bracket:1
+link3           0.0023 kg CAD        tris    100 closed=True  AR-27 Cable_Clip:2
+link3           0.0023 kg CAD        tris    100 closed=True  AR-27 Cable_Clip:3
+link3           0.0105 kg CAD        tris    526 closed=True  AR-29A Tube_Plug_30x20_Lower:1
+link3           0.0105 kg CAD        tris    526 closed=True  AR-29B Tube_Plug_30x20_Upper:1
+link3           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:5
+link3           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:6
+link3           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:7
+link3           0.0020 kg CAD        tris    164 closed=True  FS-07 ISO10642_M4x10_A2:8
+link3           0.1650 kg datasheet  tris    180 closed=True  REF-ACT-J4 XM540-W270:1
+link4           0.0340 kg CAD        tris   2044 closed=True  AR-14 Wrist_Pitch_Yoke:1
+link4           0.0820 kg datasheet  tris    180 closed=True  REF-ACT-J5 XM430-W350:1
+link5           0.0293 kg CAD        tris   1812 closed=True  AR-15 Wrist_Yaw_Yoke:1
+link5           0.0820 kg datasheet  tris     96 closed=True  REF-ACT-J6 XM430-W350:1
+link6           0.0150 kg CAD        tris   1224 closed=True  AR-16 Wrist_Roll_Flange:1
+link6           0.0629 kg CAD        tris   1284 closed=True  AR-17 Gripper_Body:1
+link6           0.0050 kg CAD        tris    432 closed=True  AR-18 Gripper_Pinion_m1_z20:1
+link6           0.0333 kg CAD        tris    932 closed=True  AR-24 Camera_Tilt_Bracket:1
+link6           0.0219 kg CAD        tris    456 closed=True  AR-25 Camera_Adapter_D435i:1
+link6           0.0057 kg CAD        tris    164 closed=True  FS-08 UNC_1-4-20x3-8_SHCS:1
+link6           0.0293 kg CAD        tris     80 closed=True  PUR-21 Guide_Rod_D6:1
+link6           0.0293 kg CAD        tris     80 closed=True  PUR-21 Guide_Rod_D6:2
+link6           0.0820 kg datasheet  tris     96 closed=True  REF-ACT-GRIP XM430-W350:1
+link6           0.1522 kg CAD        tris     12 closed=True  REF-CAM D435i:1
+wheel_fl        0.1730 kg CAD        tris   2866 closed=True  Assembled:1 / REF-Mecanum_Wheel_A:1
+wheel_fr        0.1730 kg CAD        tris   2872 closed=True  Assembled:1 / REF-Mecanum_Wheel_B:2
+wheel_rl        0.1730 kg CAD        tris   2872 closed=True  Assembled:1 / REF-Mecanum_Wheel_B:1
+wheel_rr        0.1730 kg CAD        tris   2866 closed=True  Assembled:1 / REF-Mecanum_Wheel_A:2
+
+LINK SUMMARY
+base_link     m=  8.886 kg com=[-0.00246, 0.00156, 0.07041] tris=38956 parts=80
+finger_left   m=  0.048 kg com=[0.00139, 0.03397, 0.00467] tris=944 parts=6
+finger_right  m=  0.048 kg com=[-0.00139, -0.03397, 0.00534] tris=944 parts=6
+link1         m=  0.527 kg com=[-0.01115, 0.0, 0.07138] tris=3928 parts=9
+link2         m=  0.335 kg com=[-0.0, 9e-05, 0.10212] tris=5356 parts=11
+link3         m=  0.298 kg com=[-0.0, -1e-05, 0.09989] tris=5416 parts=12
+link4         m=  0.116 kg com=[0.0002, 0.0, 0.04037] tris=2224 parts=2
+link5         m=  0.111 kg com=[-0.01, 0.0, 0.03475] tris=1908 parts=2
+link6         m=  0.436 kg com=[-0.0233, 0.0, 0.02626] tris=4760 parts=10
+wheel_fl      m=  0.173 kg com=[-0.0, -0.00013, 0.0] tris=2866 parts=1
+wheel_fr      m=  0.173 kg com=[-0.0, 0.00013, -1e-05] tris=2872 parts=1
+wheel_rl      m=  0.173 kg com=[0.0, -0.00013, -1e-05] tris=2872 parts=1
+wheel_rr      m=  0.173 kg com=[0.0, 0.00013, 0.0] tris=2866 parts=1
+TOTAL MASS 11.497 kg
+CONVERT_EXIT=0
