@@ -29,7 +29,7 @@ from rclpy.node import Node
 from rclpy.time import Time
 from sensor_msgs.msg import CameraInfo, Image
 from tf2_ros import Buffer, TransformListener
-import tf2_geometry_msgs  # noqa: F401  (registers PointStamped transforms)
+import tf2_geometry_msgs
 
 
 class RedObjectDetector(Node):
@@ -42,9 +42,11 @@ class RedObjectDetector(Node):
         self.tfl = TransformListener(self.tf, self)
         self.info = None
         self.create_subscription(CameraInfo, '/camera/camera_info', self.on_info, 10)
-        rgb = message_filters.Subscriber(self, Image, '/camera/image')
-        depth = message_filters.Subscriber(self, Image, '/camera/depth_image')
-        self.sync = message_filters.ApproximateTimeSynchronizer([rgb, depth], 5, 0.1)
+        # keep only the newest frames: under load a deeper queue made the detector work on
+        # images up to seconds old (taken while the arm or base was still moving)
+        rgb = message_filters.Subscriber(self, Image, '/camera/image', qos_profile=1)
+        depth = message_filters.Subscriber(self, Image, '/camera/depth_image', qos_profile=1)
+        self.sync = message_filters.ApproximateTimeSynchronizer([rgb, depth], 2, 0.1)
         self.sync.registerCallback(self.on_frames)
         self.pub_map = self.create_publisher(PoseStamped, '/detected_object', 10)
         self.pub_odom = self.create_publisher(PoseStamped, '/detected_object_odom', 10)
@@ -113,33 +115,49 @@ class RedObjectDetector(Node):
         out.header = rgb_msg.header
         self.pub_dbg.publish(out)
 
-    def tf_point(self, p, frame):
-        """Transform at the image stamp; the camera rides on the arm, whose joint TFs
-        (joint_state_broadcaster -> robot_state_publisher) arrive 0.15-0.6 s after the
-        images in simulation. Detections are only used while the arm and base are still,
-        so fall back to the latest transform."""
+    def to_frame(self, pts, frame, src, stamp):
+        """Transform image points to `frame`. Whole chain at the image stamp when possible.
+        Otherwise (the arm joint TFs lag the images by 0.15-0.6 s in simulation): camera ->
+        base_link with the latest arm transform (the arm is still whenever detections are
+        used), then base_link -> frame at the image stamp, so a base that moved since the
+        image was taken does not shift the result (this cost 7-16 cm with the GUI running)."""
         try:
-            return self.tf.transform(p, frame, timeout=Duration(seconds=0.3))
+            t = self.tf.lookup_transform(frame, src, Time.from_msg(stamp),
+                                         timeout=Duration(seconds=0.02))
+            return [tf2_geometry_msgs.do_transform_point(p, t) for p in pts]
         except Exception:  # noqa: BLE001
-            q = PointStamped()
-            q.header.frame_id = p.header.frame_id     # stamp 0 = latest available
-            q.point = p.point
-            return self.tf.transform(q, frame, timeout=Duration(seconds=0.2))
+            pass
+        t_bc = self.tf.lookup_transform('base_link', src, Time(), timeout=Duration(seconds=0.05))
+        out = []
+        for p in pts:
+            q = tf2_geometry_msgs.do_transform_point(p, t_bc)
+            q.header.stamp = stamp
+            out.append(q)
+        if frame == 'base_link':
+            return out
+        try:
+            t_fb = self.tf.lookup_transform(frame, 'base_link', Time.from_msg(stamp),
+                                            timeout=Duration(seconds=0.1))
+        except Exception:  # noqa: BLE001
+            t_fb = self.tf.lookup_transform(frame, 'base_link', Time(),
+                                            timeout=Duration(seconds=0.05))
+        return [tf2_geometry_msgs.do_transform_point(q, t_fb) for q in out]
 
     def publish_point(self, p, edge):
         for frame, pub in (('map', self.pub_map), ('odom', self.pub_odom),
                            ('base_link', self.pub_base)):
+            if not self.tf.can_transform(frame, p.header.frame_id, Time()):
+                continue                                  # e.g. no map frame without AMCL
             try:
-                q = self.tf_point(p, frame)
-                e0 = self.tf_point(edge[0], frame)
-                e1 = self.tf_point(edge[1], frame)
+                q, e0, e1 = self.to_frame([p, *edge], frame, p.header.frame_id, p.header.stamp)
             except Exception as e:  # noqa: BLE001
                 self.get_logger().warn(f'TF to {frame} failed: {e}', throttle_duration_sec=5.0)
                 continue
             yaw = math.atan2(e1.point.y - e0.point.y, e1.point.x - e0.point.x)
             yaw = (yaw + math.pi / 4) % (math.pi / 2) - math.pi / 4   # faces repeat every 90 deg
             ps = PoseStamped()
-            ps.header = q.header
+            ps.header.frame_id = frame
+            ps.header.stamp = p.header.stamp      # image time: consumers filter on it
             ps.pose.position = q.point
             ps.pose.orientation.z, ps.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
             pub.publish(ps)

@@ -12,7 +12,7 @@ source $WS/install/setup.bash
 cleanup() { pkill -9 -f "ros2 launch"; pkill -9 -f "gz sim"; pkill -9 -f parameter_bridge; pkill -9 -f robot_state_publisher; pkill -9 -f rviz2; pkill -9 -f spawner; pkill -9 -f move_group; pkill -9 -f red_object_detector; pkill -9 -f manipulation_server; sleep 2; }
 cleanup
 ros2 daemon stop > /dev/null 2>&1
-ros2 launch amr_demo gazebo.launch.py use_rviz:=false gz_args:="-s -r $WS/src/amr_demo/worlds/amr_building.sdf" x:=-6.3 y:=3.255 yaw:=1.5708 > $OUT/sim_$T.log 2>&1 &
+ros2 launch amr_demo gazebo.launch.py use_rviz:=false gz_args:="-s -r $WS/src/amr_demo/worlds/amr_building.sdf" x:=${X:--6.3} y:=${Y:-3.255} yaw:=${YAW:-1.5708} > $OUT/sim_$T.log 2>&1 &
 for i in $(seq 1 90); do ros2 service call /controller_manager/list_controllers controller_manager_msgs/srv/ListControllers 2>/dev/null | grep -q "name='gripper_controller'.*state='active'" && break; sleep 2; done
 echo "controllers: $(ros2 service call /controller_manager/list_controllers controller_manager_msgs/srv/ListControllers 2>/dev/null | grep -o "name='[a-z_]*', state='[a-z]*'" | tr '\n' ' ')"
 echo "box truth at start: $(gz model -m red_box -p | tail -2 | tr -s ' ' | tr '\n' ' ')"
@@ -23,7 +23,7 @@ grep -m1 -E "You can start planning now|FATAL" $OUT/move_group_$T.log
 ros2 run amr_demo red_object_detector --ros-args -p use_sim_time:=true > $OUT/det_$T.log 2>&1 &
 ros2 run amr_demo manipulation_server --ros-args -p use_sim_time:=true > $OUT/server_$T.log 2>&1 &
 sleep 8
-python3 $WS/src/amr_demo/scripts/manip_test.py 2>&1
+python3 $WS/src/amr_demo/scripts/${CLIENT:-manip_test.py} 2>&1
 echo "--- manipulation server log"; grep -vE "^\s*$" $OUT/server_$T.log | cut -c1-260 | tail -25
 echo "--- detector log"; grep -E "WARN|ERROR|Traceback" $OUT/det_$T.log | cut -c1-300 | head -6
 cleanup

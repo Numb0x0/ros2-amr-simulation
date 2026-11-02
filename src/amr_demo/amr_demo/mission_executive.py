@@ -23,6 +23,7 @@ Any failure stops the sequence and reports where and why (no silent success).
 import json
 import math
 import os
+import re
 import statistics
 import threading
 import time
@@ -36,6 +37,7 @@ from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Odometry
 from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
@@ -43,6 +45,7 @@ from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
+import tf2_geometry_msgs  # noqa: F401  (registers PoseStamped for Buffer.transform)
 from visualization_msgs.msg import Marker, MarkerArray
 
 from amr_demo.task_parser import ParseError, parse
@@ -55,7 +58,8 @@ except ImportError:  # interfaces not built yet
 
 GRASP_STANDOFF = 0.345    # base_footprint -> object centre for a grasp (J1 + 0.22 m)
 LOOK_RANGE = (0.70, 1.0)  # object distance band where the look-pose camera sees it well
-EDGE_STOP = 0.275         # base_footprint -> table edge when placing (chassis front 0.235)
+EDGE_STOP = 0.265         # base_footprint -> table edge when placing (chassis front 0.235);
+                          # +0.06 inset puts the box at J1 + 0.20 m, inside the top-down reach
 
 
 def wrap(a):
@@ -99,6 +103,11 @@ class MissionExecutive(Node):
         self.scan = None
         self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data,
                                  callback_group=self.cb)
+        self.manip_status = []
+        self.create_subscription(String, '/manipulation/status',
+                                 lambda m: self.manip_status.append((time.monotonic(), m.data)),
+                                 QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+                                 callback_group=self.cb)
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.status_pub = self.create_publisher(String, '/task_status', 10)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -125,7 +134,7 @@ class MissionExecutive(Node):
         with self.busy:
             ok, msg, task = self.run(gh.request.command, fb)
         res = ExecuteTask.Result()
-        res.success, res.message, res.task_json = ok, msg, json.dumps(task or {})
+        res.success, res.message, res.task_json = bool(ok), str(msg), json.dumps(task or {})
         gh.succeed() if ok else gh.abort()
         return res
 
@@ -162,7 +171,7 @@ class MissionExecutive(Node):
         if task['intent'] == 'navigate':
             r = task['destination_room']
             step('NAVIGATING', f'to Room {r}')
-            ok, why = self.navigate(*self.sem['rooms'][r]['nav_goal'])
+            ok, why = self.go(*self.sem['rooms'][r]['nav_goal'], step=step)
             step('DONE' if ok else 'FAILED', f'Room {r}: {why}')
             return ok, why, task
 
@@ -179,33 +188,49 @@ class MissionExecutive(Node):
         if not ok:
             return fail('ARM', f'tuck failed: {why}')
         step('NAV_TO_SOURCE', f'Room {src}')
-        ok, why = self.navigate(*self.sem['rooms'][src]['nav_goal'])
+        ok, why = self.go(*self.sem['rooms'][src]['nav_goal'], step=step)
         if not ok:
             return fail('NAV_TO_SOURCE', why)
 
-        for attempt in (1, 2):
-            step('SEARCH', f'looking for the {obj["colour"]} {obj["type"]} in Room {src}')
-            det = self.search(src)
-            if det is None:
-                return fail('SEARCH', f'no {obj["colour"]} object seen in Room {src}')
-            step('FOUND', f'camera: {oid} at ({det[0]:.2f}, {det[1]:.2f}) odom, '
-                          f'{self.distance_to(det):.2f} m away')
-            step('APPROACH_OBJECT', 'face it, close in, line up for the grasp')
-            ok, why, det = self.approach_object(det, obj['size'][0])
-            if not ok:
-                return fail('APPROACH_OBJECT', why)
-            step('PICK', f'{oid} at ({det[0]:.3f}, {det[1]:.3f}) odom ({why})')
+        need_search, attempts = True, 0
+        while True:
+            if need_search:
+                step('SEARCH', f'looking for the {obj["colour"]} {obj["type"]} in Room {src}')
+                det = self.search(src)
+                if det is None:
+                    return fail('SEARCH', f'no {obj["colour"]} object seen in Room {src}')
+                step('FOUND', f'camera: {oid} at ({det[0]:.2f}, {det[1]:.2f}) odom, '
+                              f'{self.distance_to(det):.2f} m away')
+                step('APPROACH_OBJECT', 'face it, close in, line up for the grasp')
+                ok, why, det = self.approach_object(det, obj['size'][0])
+                if not ok:
+                    return fail('APPROACH_OBJECT', why)
+            attempts += 1
+            step('PICK', f'{oid} at ({det[0]:.3f}, {det[1]:.3f}) odom (attempt {attempts})')
             ok, why = self.call_pick(oid, det, obj['size'])
             if ok:
                 step('PICKED', why)
                 break
-            step('PICK_RETRY' if attempt == 1 else 'FAILED', why)
-            if attempt == 2:
-                return False, f'PICK: {why}', task
-            self.move_rel(-0.30, 0.0)
+            if attempts >= 4:
+                return fail('PICK', why)
+            step('PICK_RETRY', why)
+            m = re.search(r'refined object at base \((-?[\d.]+), (-?[\d.]+)\)', why)
+            if m:
+                # the wrist camera saw the box from above: shift the base by the error
+                bx, by = float(m.group(1)), float(m.group(2))
+                x, y, yaw = self.odom_pose()
+                det = (x + bx * math.cos(yaw) - by * math.sin(yaw),
+                       y + bx * math.sin(yaw) + by * math.cos(yaw), det[2])
+                step('APPROACH_OBJECT', f'camera correction: move {bx - GRASP_STANDOFF:+.3f} m '
+                                        f'forward, {by:+.3f} m sideways')
+                self.move_rel(bx - GRASP_STANDOFF, by)
+                need_search = False
+            else:
+                self.move_rel(-0.30, 0.0)
+                need_search = True
 
         step('NAV_TO_DESTINATION', f'Room {task["destination_room"]}, {task["surface"]}')
-        ok, why = self.navigate(*surf['pre_approach_pose'])
+        ok, why = self.go(*surf['pre_approach_pose'], step=step)
         if not ok:
             return fail('NAV_TO_DESTINATION', why)
         step('APPROACH_SURFACE', 'lidar fit of the table edge')
@@ -238,16 +263,17 @@ class MissionExecutive(Node):
         self.dets.append((time.monotonic(), msg))
         self.dets = self.dets[-60:]
 
-    def detect(self, settle=1.0, wait=3.0, n=5):
-        """Median of fresh camera detections (odom frame) or None."""
-        t0 = time.monotonic() + settle
-        time.sleep(settle)
-        while time.monotonic() - t0 < wait:
-            if len([1 for t, _ in self.dets if t > t0]) >= n:
-                break
+    def detect(self, settle=0.5, wait=10.0, n=5):
+        """Median of camera detections (odom frame) from images taken after the robot
+        stopped (image stamp, sim time), or None."""
+        since = self.get_clock().now() + Duration(seconds=settle)
+        t0 = time.monotonic()
+
+        def fresh():
+            return [m for _, m in self.dets if Time.from_msg(m.header.stamp) >= since]
+        while time.monotonic() - t0 < wait and len(fresh()) < n:
             time.sleep(0.1)
-        pts = [(m.pose.position.x, m.pose.position.y, m.pose.position.z)
-               for t, m in self.dets if t > t0][-n:]
+        pts = [(m.pose.position.x, m.pose.position.y, m.pose.position.z) for m in fresh()][-n:]
         if len(pts) < 3:
             return None
         return tuple(statistics.median(p[i] for p in pts) for i in range(3))
@@ -433,6 +459,36 @@ class MissionExecutive(Node):
         return (t.transform.translation.x, t.transform.translation.y,
                 quat_yaw(t.transform.rotation))
 
+    def room_of(self, x, y):
+        for r, info in self.sem['rooms'].items():
+            x0, x1, y0, y1 = info['bounds']
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                return r
+        return None
+
+    def go(self, x, y, yaw, step=None):
+        """Navigate via doorways: leave the current room straight out through its door,
+        enter the target room straight in through its door (MPPI cut a door corner and
+        wedged the robot against the jamb in e2e run 3)."""
+        p = self.robot_pose()
+        here = self.room_of(p[0], p[1]) if p else None
+        there = self.room_of(x, y)
+        legs = []
+        if here and here != there:
+            dx, dy = self.sem['rooms'][here]['doorway']
+            legs.append((dx, 0.0, -math.copysign(math.pi / 2, dy), f'out of Room {here}'))
+        if there and there != here:
+            dx, dy = self.sem['rooms'][there]['doorway']
+            legs.append((dx, 0.0, math.copysign(math.pi / 2, dy), f'to the Room {there} door'))
+        legs.append((x, y, yaw, 'goal'))
+        for lx, ly, lyaw, what in legs:
+            if step:
+                step('NAVIGATING', f'{what} ({lx:.1f}, {ly:.1f})')
+            ok, why = self.navigate(lx, ly, lyaw)
+            if not ok:
+                return False, f'{what}: {why}'
+        return True, why
+
     def navigate(self, x, y, yaw):
         if not self.nav.wait_for_server(timeout_sec=10.0):
             return False, 'Nav2 navigate_to_pose server not available'
@@ -469,13 +525,27 @@ class MissionExecutive(Node):
         return True
 
     # ------------------------------------------------------------------ manipulation
+    def call(self, cli, req, op, timeout):
+        """Service call that also accepts the result from /manipulation/status, because a
+        service response was lost once (place succeeded, response never arrived)."""
+        t0 = time.monotonic()
+        fut = cli.call_async(req)
+        while time.monotonic() - t0 < timeout:
+            if fut.done():
+                r = fut.result()
+                return r.success, r.message
+            for t, data in self.manip_status:
+                if t > t0:
+                    d = json.loads(data)
+                    if d.get('op') == op:
+                        return d['success'], d['message'] + ' (result via /manipulation/status)'
+            time.sleep(0.05)
+        return False, f'{op} timed out'
+
     def arm_pose(self, name):
         if self.arm_cli is None or not self.arm_cli.wait_for_service(timeout_sec=10.0):
             return False, 'manipulation server (/manipulation/arm_pose) not running'
-        fut = self.arm_cli.call_async(SetArmPose.Request(name=name))
-        if not self.wait(fut, 60.0):
-            return False, 'arm pose timed out'
-        return fut.result().success, fut.result().message
+        return self.call(self.arm_cli, SetArmPose.Request(name=name), 'arm_pose', 60.0)
 
     def call_pick(self, oid, p, size):
         if self.pick_cli is None or not self.pick_cli.wait_for_service(timeout_sec=5.0):
@@ -484,10 +554,7 @@ class MissionExecutive(Node):
         req.object_id = oid
         req.object_pose = self.pose_stamped('odom', *p)
         req.object_size = Vector3(x=float(size[0]), y=float(size[1]), z=float(size[2]))
-        fut = self.pick_cli.call_async(req)
-        if not self.wait(fut, 240.0):
-            return False, 'pick timed out'
-        return fut.result().success, fut.result().message
+        return self.call(self.pick_cli, req, 'pick', 240.0)
 
     def call_place(self, oid, pose):
         if self.place_cli is None or not self.place_cli.wait_for_service(timeout_sec=5.0):
@@ -495,10 +562,7 @@ class MissionExecutive(Node):
         req = PlaceObject.Request()
         req.object_id = oid
         req.place_pose = pose
-        fut = self.place_cli.call_async(req)
-        if not self.wait(fut, 240.0):
-            return False, 'place timed out'
-        return fut.result().success, fut.result().message
+        return self.call(self.place_cli, req, 'place', 240.0)
 
     def pose_stamped(self, frame, x, y, z):
         p = PoseStamped()

@@ -51,6 +51,9 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(nav2, 'launch', 'bringup_launch.py')),
         launch_arguments={'use_sim_time': 'true', 'autostart': 'true',
                           'map': LaunchConfiguration('map'),
+                          # separate processes: under load the composed container's
+                          # load_node service timed out and Nav2 never came up (e2e run 1)
+                          'use_composition': 'False',
                           'params_file': LaunchConfiguration('params_file')}.items())
 
     rviz = Node(package='rviz2', executable='rviz2', output='screen',
@@ -72,6 +75,7 @@ def generate_launch_description():
 
     return LaunchDescription(args + [
         sim,
-        TimerAction(period=15.0, actions=[nav, rviz, moveit]),
-        TimerAction(period=30.0, actions=[executive, detector, manipulation]),
+        TimerAction(period=15.0, actions=[nav, rviz]),
+        TimerAction(period=30.0, actions=[moveit]),
+        TimerAction(period=45.0, actions=[executive, detector, manipulation]),
     ])

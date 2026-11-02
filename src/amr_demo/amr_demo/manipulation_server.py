@@ -29,6 +29,8 @@ import subprocess
 import threading
 import time
 
+import json
+
 import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
@@ -37,7 +39,9 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
+from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 import tf2_geometry_msgs  # noqa: F401  (registers PoseStamped transforms)
 
@@ -83,6 +87,11 @@ class ManipulationServer(Node):
         self.lock = threading.Lock()
         self.held = None                    # (object_id, detach_topic)
         self.n_grasps = 0
+        # Every result is also published here: in e2e run 4 a 23 s place succeeded but its
+        # service response never reached the executive (lost by the middleware).
+        self.status_pub = self.create_publisher(
+            String, '/manipulation/status',
+            QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_service(PickObject, '/manipulation/pick', self.pick_cb, callback_group=cb)
         self.create_service(PlaceObject, '/manipulation/place', self.place_cb,
                             callback_group=cb)
@@ -103,15 +112,17 @@ class ManipulationServer(Node):
         ps.header.stamp = Time().to_msg()           # latest available transform
         return self.tf.transform(ps, PLANNING_FRAME, timeout=Duration(seconds=1.0))
 
-    def camera_fix(self, since, wait=3.0, n=5):
-        """Median of fresh wrist-camera detections, in base_footprint: (x, y, z, yaw)."""
+    def camera_fix(self, settle=0.5, wait=10.0, n=5):
+        """Median of wrist-camera detections from images taken after the arm stopped
+        (image stamp, sim time), in base_footprint: (x, y, z, yaw)."""
+        since = self.get_clock().now() + Duration(seconds=settle)
         t0 = time.monotonic()
-        while time.monotonic() - t0 < wait:
-            fresh = [m for (t, m) in self.dets if t > since]
-            if len(fresh) >= n:
-                break
+
+        def fresh():
+            return [m for (_, m) in self.dets if Time.from_msg(m.header.stamp) >= since]
+        while time.monotonic() - t0 < wait and len(fresh()) < n:
             time.sleep(0.1)
-        fresh = [m for (t, m) in self.dets if t > since][-n:]
+        fresh = fresh()[-n:]
         pts = []
         for m in fresh:
             try:
@@ -120,12 +131,16 @@ class ManipulationServer(Node):
                 continue
             pts.append((b.pose.position.x, b.pose.position.y, b.pose.position.z,
                         yaw_of(b.pose.orientation)))
-        if len(pts) < 3:
+        if len(pts) < 2:        # with the Gazebo GUI on, the detector runs at ~1-2 Hz
             return None
         return tuple(statistics.median(p[i] for p in pts) for i in range(4))
 
     def gz(self, *args, timeout=10):
-        r = subprocess.run(['gz', *args], capture_output=True, text=True, timeout=timeout)
+        try:
+            r = subprocess.run(['gz', *args], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            self.get_logger().warn(f'gz {" ".join(args[:3])} timed out')
+            return ''
         return r.stdout + r.stderr
 
     def gz_pose(self, model):
@@ -158,8 +173,12 @@ class ManipulationServer(Node):
             return None, f'system/add failed: {out.strip()[:160]}'
         return f'{base}/detach', 'locked'
 
-    def gz_unlock(self, topic):
-        self.gz('topic', '-t', topic, '-m', 'gz.msgs.Empty', '-p', 'unused: true')
+    def gz_unlock(self, topic, repeats=3):
+        # a one-shot `gz topic -p` can be lost when the machine is loaded (Gazebo GUI on:
+        # e2e run 9 carried the box back to the tuck pose), so publish it a few times
+        for _ in range(repeats):
+            self.gz('topic', '-t', topic, '-m', 'gz.msgs.Empty', '-p', 'unused: true')
+            time.sleep(0.3)
 
     def fingers(self):
         return [self.arm.joints.get(f, float('nan')) for f in FINGERS]
@@ -171,20 +190,32 @@ class ManipulationServer(Node):
             if q is None:
                 res.success, res.message = False, f'unknown pose {req.name!r}; {list(NAMED)}'
                 return res
-            res.success, res.message = self.arm.move_joints(q, vel=0.5)
+            ok, msg = self.arm.move_joints(q, vel=0.5)
+            res.success, res.message = bool(ok), str(msg)
+            self.report('arm_pose', res)
             return res
 
     def pick_cb(self, req, res):
         with self.lock:
-            res.success, res.message = self.pick(req)
+            ok, msg = self.pick(req)
+        # bool()/str(): numpy.bool_ (from tf2 numpy maths) passes the Python setter but
+        # aborts the C conversion of the response (this killed the server in e2e run 5)
+        res.success, res.message = bool(ok), str(msg)
         self.log(f'PICK -> {res.success}: {res.message}')
+        self.report('pick', res)
         return res
 
     def place_cb(self, req, res):
         with self.lock:
-            res.success, res.message = self.place(req)
+            ok, msg = self.place(req)
+        res.success, res.message = bool(ok), str(msg)
         self.log(f'PLACE -> {res.success}: {res.message}')
+        self.report('place', res)
         return res
+
+    def report(self, op, res):
+        self.status_pub.publish(String(data=json.dumps(
+            {'op': op, 'success': bool(res.success), 'message': res.message})))
 
     # ------------------------------------------------------------------ pick
     def grasp_yaw(self, x, y, box_yaw):
@@ -218,12 +249,12 @@ class ManipulationServer(Node):
         if not ok:
             return False, f'pre-grasp motion failed: {why}'
         # 2 camera refinement from directly above
-        fix = self.camera_fix(time.monotonic() + 0.8)
+        fix = self.camera_fix()
         note = 'no camera fix (using the estimate)'
         if fix is not None:
             fx, fy, fz, fyaw = fix
             d = math.hypot(fx - x, fy - y)
-            if d < 0.10:
+            if d < 0.25:     # the view from above is the best measurement we have
                 x, y = fx, fy
                 zc = max(fz - size[2] / 2, size[2] / 2)
                 yaw = self.grasp_yaw(x, y, fyaw)
@@ -233,7 +264,9 @@ class ManipulationServer(Node):
         self.log(note)
         r = math.hypot(x - J1_XY[0], y - J1_XY[1])
         if not REACH[0] <= r <= REACH[1]:
-            return False, f'refined object R={r:.3f} outside reach {REACH}; move the base'
+            self.arm.move_joints(NAMED['look'], vel=0.5)
+            return False, (f'refined object at base ({x:.3f}, {y:.3f}) R={r:.3f} outside reach '
+                           f'{REACH}; move the base')
         ok, why = self.arm.move_pose(make_pose(x, y, h, top_down_quat(yaw)))
         if not ok:
             return False, f'aligned pre-grasp failed: {why}'
@@ -269,6 +302,20 @@ class ManipulationServer(Node):
         self.held = (oid, topic)
         self.arm.attach_box(oid, size)
         ok, frac = self.arm.move_line([make_pose(x, y, h, q)], vel=0.1)
+        # the lock must make the box follow the gripper exactly (box centre 8 mm below TCP)
+        time.sleep(0.5)
+        gz_l = self.gz_pose(oid)
+        follow = (gz_l[2] - gz1[2]) if (gz_l and gz1) else float('nan')
+        want = h - (zg + self.get_parameter('lift_check').value)
+        self.log(f'lock check: box rose {follow*1000:.0f} mm while the TCP rose {want*1000:.0f} mm')
+        if not abs(follow - want) < 0.01:
+            self.gz_unlock(topic)
+            self.held = None
+            self.arm.detach_box(oid)
+            self.arm.remove(oid)
+            self.arm.gripper(OPEN, settle=1.0)
+            return False, (f'grasp lock not holding: box rose {follow*1000:.0f} mm for a '
+                           f'{want*1000:.0f} mm lift')
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
         gz2 = self.gz_pose(oid)
         carried = f'{gz2[2]:.3f}' if gz2 else '?'
@@ -311,7 +358,8 @@ class ManipulationServer(Node):
             return False, f'place point {r:.3f} m from J1; reachable 0.15-0.24 at table height'
         surfaces = self.add_surfaces()
         q = top_down_quat(self.grasp_yaw(x, y, 0.0))
-        ok, why = self.arm.move_pose(make_pose(x, y, zc + 0.045, q))
+        # top-down reach at table height ends near TCP z 0.21 (J4 limit): stay just below
+        ok, why = self.arm.move_pose(make_pose(x, y, min(zc + 0.045, 0.21), q))
         if not ok:
             for s in surfaces:
                 self.arm.remove(s)
@@ -320,12 +368,26 @@ class ManipulationServer(Node):
         if not ok:
             return False, f'place descent blocked (fraction {frac:.2f})'
         self.gz_unlock(topic)
-        time.sleep(0.5)
         self.arm.gripper(OPEN, settle=1.5)
+        # released? lift 15 mm and check the box stayed down; if not, detach again
+        released = False
+        for k in range(4):
+            gz_a = self.gz_pose(oid)
+            self.arm.move_line([make_pose(x, y, zc + 0.022, q)], vel=0.05)
+            time.sleep(0.3)
+            gz_b = self.gz_pose(oid)
+            if gz_a and gz_b and gz_b[2] - gz_a[2] < 0.005:
+                released = True
+                break
+            self.log(f'box still locked to the gripper (try {k + 1}); detaching again')
+            self.arm.move_line([make_pose(x, y, zc + 0.007, q)], vel=0.05)
+            self.gz_unlock(topic)
+        if not released:
+            return False, 'could not release the box (detach not acknowledged by Gazebo)'
         self.held = None
         self.arm.detach_box(oid)
         self.arm.remove(oid)
-        self.arm.move_line([make_pose(x, y, zc + 0.04, q)], vel=0.1)
+        self.arm.move_line([make_pose(x, y, min(zc + 0.04, 0.205), q)], vel=0.1)
         for s in surfaces:
             self.arm.remove(s)
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
@@ -340,7 +402,7 @@ class ManipulationServer(Node):
             want = self.tf.transform(want, 'map', timeout=Duration(seconds=1.0))
             err = math.hypot(gzp[0] - want.pose.position.x, gzp[1] - want.pose.position.y)
             err_s = f', {err*1000:.0f} mm from the requested point'
-            resting = abs(gzp[2] - want.pose.position.z) < 0.015
+            resting = bool(abs(gzp[2] - want.pose.position.z) < 0.015)
         except Exception:  # noqa: BLE001
             err_s, resting = ' (no map TF to compare)', True
         return resting, (f'{oid} released; simulator pose ({gzp[0]:.3f}, {gzp[1]:.3f}, '
