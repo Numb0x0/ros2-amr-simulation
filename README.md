@@ -82,7 +82,12 @@ VERIFY -> DONE. Any failure stops and reports where and why.
 | MoveIt arm sequence (`arm_moveit_test.sh`) | 13/13 steps, TCP within 2 mm |
 | SLAM tour of the building, CAD robot | 17/17 goals, map `maps/building_map_cad` |
 | Physical pick / carry / place (`manip_test.sh`) | 4/4; 30 mm friction lift; placed within 1 mm |
-| End-to-end command (`demo_test.sh`) | see `2026-11-02_e2e_*.log` |
+| End-to-end, GUI + RViz on, start (0, 0, 0) | SUCCESS in 238 s; box on the Room E table at (0.005, -4.545, 0.170) |
+| End-to-end, start (3, 0, 180 deg), "Take the red box from room A to the table in room E" | SUCCESS in 179 s; box at (-0.003, -4.545, 0.170) |
+
+The end-to-end logs (`2026-11-02_e2e_*.log`) list every state with timings, the camera
+corrections, the grasp checks and Gazebo ground truth. Earlier failed runs and their root
+causes are in the commit messages (`git log`).
 
 ## Design decisions and known limitations (say these at the expo)
 

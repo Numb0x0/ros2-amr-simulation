@@ -1,0 +1,36 @@
+# demo_test.sh, server-only Gazebo, start (3.0, 0.0, 180 deg) in the corridor, different wording, 2026-11-02
+[PARSING] Take the red box from room A to the table in room E  (t+0s)
+[PARSED] {"intent": "pick_and_place", "object": "red_box", "object_colour": "red", "object_type": "box", "source_room": "A", "destination_room": "E", "surface": "table_E"}  (t+0s)
+[NAV_TO_SOURCE] Room A  (t+4s)
+[NAVIGATING] to the Room A door (-6.0, 0.0)  (t+4s)
+[NAVIGATING] goal (-6.0, 2.2)  (t+26s)
+[SEARCH] looking for the red box in Room A  (t+32s)
+[FOUND] camera: red_box at (9.69, -3.54) odom, 1.51 m away  (t+37s)
+[APPROACH_OBJECT] face it, close in, line up for the grasp  (t+37s)
+[PICK] red_box at (9.676, -3.568) odom (attempt 1)  (t+50s)
+[PICKED] red_box grasped (camera fix moved the target 4 mm, face yaw -9 deg); finger gap 39.9 mm, friction lift 30 mm, locked; carried at z=0.214 m  (t+81s)
+[NAV_TO_DESTINATION] Room E, table_E  (t+81s)
+[NAVIGATING] out of Room A (-6.0, 0.0)  (t+81s)
+[NAVIGATING] to the Room E door (0.0, 0.0)  (t+95s)
+[NAVIGATING] goal (0.0, -3.6)  (t+118s)
+[APPROACH_SURFACE] lidar fit of the table edge  (t+127s)
+[ALIGNED] edge 1.093 m ahead, slope -0.1 deg, width 0.79 m (48 points); moved 0.828 m forward, -0.020 m sideways  (t+136s)
+[PLACE] red_box on table_E, 6 cm inside the edge  (t+136s)
+[PLACED] red_box released; simulator pose (-0.003, -4.545, 0.170), 31 mm from the requested point  (t+165s)
+[VERIFY] backing off and looking at the table  (t+165s)
+[DONE] red_box placed on table_E in Room E; camera sees it at (-0.01, -4.50, 0.18) map; total 179 s  (t+179s)
+# manipulation server
+pick red_box: estimate (0.354, -0.000, 0.020) base, R=0.229
+camera fix moved the target 4 mm, face yaw -9 deg
+lock check: box rose 62 mm while the TCP rose 62 mm
+PICK -> True: red_box grasped (camera fix moved the target 4 mm, face yaw -9 deg); finger gap 39.9 mm, friction lift 30 mm, locked; carried at z=0.214 m
+place red_box: (0.325, 0.000, 0.170) base, R=0.200
+PLACE -> True: red_box released; simulator pose (-0.003, -4.545, 0.170), 31 mm from the requested point
+# send_task / ground truth
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (3.0, 0.0, 3.1416) sent to 1 subscriber(s)
+AMCL initial pose: (3.0, 0.0, 3.1416)
+truth at start: robot  [3.000000 -0.000000 -0.000001]  [-0.000000 -0.000000 -3.141590]  box  [-6.300000 3.600000 0.019999]
+SUCCESS: red_box placed on table_E in Room E; camera sees it at (-0.01, -4.50, 0.18) map; total 179 s
+truth now: robot  [0.000933 -3.884960 -0.000000]  [-0.000000 0.000000 -1.573420]  box  [-0.002682 -4.545410 0.170000]
