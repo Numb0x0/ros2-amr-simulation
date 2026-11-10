@@ -1,25 +1,45 @@
-"""Rule-based natural-language task parser (no ROS dependency, unit-testable).
+"""Rule-based natural-language command parser (no ROS dependency, unit-testable).
 
-Turns a command such as
-    "Pick the red box from Room A and place it on the table in Room E"
-into a structured task:
-    {'intent': 'pick_and_place', 'object': 'red_box', 'source_room': 'A',
-     'destination_room': 'E', 'surface': 'table_E'}
+Turns a command into a structured task, e.g.
+    "Go to Room B, pick up the blue object and deliver it to Room F."
+    -> {'intent': 'pick_and_place', 'object_colour': 'blue', 'object_type': 'object',
+        'source_room': 'B', 'destination_room': 'F', 'surface': None}
 
-The vocabulary (rooms, objects, surfaces) comes from config/rooms.yaml, so adding an
-object to the world and to rooms.yaml is enough for the parser to understand it.
-This is deliberately rule-based: a fixed grammar is predictable and explainable for a
-demo; an LLM/ML parser can replace parse() later behind the same output contract.
+Intents
+    pick_and_place  colour + source room + destination room (+ surface if a table is named
+                    or the destination room has one)
+    find            "find the red object in Room C"         (navigate, look, report)
+    inspect         "go to Room D and inspect for animals"  (navigate, scan, report hazards)
+    navigate        "go to Room A"
+    home            "return to the home position"
+    status          "tell me your current location"
+    camera          "show me what your camera sees"
+    stop            "stop the robot"
+    resume          "resume" / "clear the emergency stop"
+    greet           "hi"
+
+The parser knows the building (rooms and furniture, config/rooms.yaml) but NOT where the
+objects are: that comes from the camera at run time. If a command is ambiguous (no colour,
+no source room, no destination, two different sources ...) it raises ParseError with the
+reason, and the robot reports it instead of guessing.
+
+Deliberately rule-based: a fixed grammar is predictable and explainable. An LLM parser
+can replace parse() later behind the same output contract (see docs/ARCHITECTURE.md).
 """
 import re
 
-PICK_VERBS = r'(?:pick(?:\s+up)?|grab|fetch|take|get|bring|carry|move|collect|deliver)'
-PLACE_VERBS = r'(?:place|put|drop|leave|set|deliver|bring|take|move|carry)'
-GO_VERBS = r'(?:go|navigate|drive|move|head)'
-ROOM = r'room\s+([a-f])\b'
-COLOURS = ['red', 'green', 'blue', 'yellow', 'white', 'black', 'orange']
-TYPES = {'box': 'box', 'cube': 'box', 'block': 'box'}
-SURFACE_WORDS = {'table': 'table', 'desk': 'table', 'stand': 'stand', 'shelf': 'shelf'}
+COLOURS = ['red', 'green', 'blue']
+UNSUPPORTED_COLOURS = ['yellow', 'white', 'black', 'orange', 'purple', 'pink', 'brown']
+TYPES = {'box': 'box', 'cube': 'box', 'block': 'box', 'object': 'object', 'item': 'object',
+         'thing': 'object', 'one': 'object'}
+SURFACE_WORDS = {'table': 'table', 'desk': 'table'}
+
+ROOM = r'room\s+([a-z])\b'
+GO = r'(?:go|navigate|drive|head|move|travel|proceed)'
+DELIVER = r'(?:place|put|drop|leave|set|deliver|bring|take|move|carry|transport)'
+PICK = r'(?:pick|grab|fetch|take|get|bring|carry|collect|deliver|transport|move)'
+FIND = r'(?:find|locate|search|look\s+for|identify|detect|where\s+is)'
+INSPECT = r'(?:inspect|scan|survey|check|examine|patrol)'
 
 
 class ParseError(ValueError):
@@ -29,74 +49,155 @@ class ParseError(ValueError):
 def _norm(text):
     t = text.lower().strip()
     t = re.sub(r'[^a-z0-9\s]', ' ', t)
-    return re.sub(r'\s+', ' ', t)
+    return re.sub(r'\s+', ' ', t).strip()
 
 
-def _find_object(t, objects):
-    colour = next((c for c in COLOURS if re.search(rf'\b{c}\b', t)), None)
-    otype = next((TYPES[w] for w in TYPES if re.search(rf'\b{w}s?\b', t)), None)
-    if otype is None:
-        return None, colour, otype
-    matches = [k for k, o in objects.items()
-               if o.get('type') == otype and (colour is None or o.get('colour') == colour)]
-    if len(matches) > 1:
-        raise ParseError(f'ambiguous object: {colour or ""} {otype} matches {matches}')
-    return (matches[0] if matches else None), colour, otype
+def _rooms(t, known):
+    """Room mentions with a role guess: [(position, room, role)],
+    role in source | visit | dest | loc."""
+    out = []
+    for m in re.finditer(ROOM, t):
+        r = m.group(1).upper()
+        if r not in known:
+            raise ParseError(f'unknown room "Room {r}" (known rooms: {", ".join(sorted(known))})')
+        before = t[:m.start()].split()[-4:]
+        prev = before[-1] if before else ''
+        if prev == 'the' and len(before) > 1:
+            prev = before[-2]
+        prev2 = ' '.join(before[-3:])
+        if prev in ('from', 'of'):
+            role = 'source'
+        elif prev in ('to', 'into', 'towards', 'toward') and re.search(rf'\b{GO}\s+(?:\w+\s+)?$',
+                                                                        prev2 + ' '):
+            role = 'visit'
+        elif prev in ('to', 'into', 'towards', 'toward'):
+            role = 'dest'
+        else:
+            role = 'loc'
+        out.append((m.start(), r, role))
+    return out
+
+
+def _one(rooms, what):
+    rooms = list(dict.fromkeys(rooms))
+    if len(rooms) > 1:
+        raise ParseError(f'ambiguous {what}: Room {" and Room ".join(rooms)} are both mentioned')
+    return rooms[0] if rooms else None
 
 
 def parse(text, semantics):
     """Parse a command. `semantics` is the dict loaded from rooms.yaml."""
     rooms = semantics.get('rooms', {})
-    objects = semantics.get('objects', {})
     surfaces = semantics.get('surfaces', {})
     t = _norm(text)
     if not t:
         raise ParseError('empty command')
+    base = {'text': text}
 
-    obj, colour, otype = _find_object(t, objects)
-    room_mentions = [(m.start(), m.group(1).upper()) for m in re.finditer(ROOM, t)]
-    for _, r in room_mentions:
-        if r not in rooms:
-            raise ParseError(f'unknown room {r}')
+    # ---- commands without an object or a room
+    if re.search(r'\b(?:resume|continue|clear (?:the )?(?:emergency )?stop|release (?:the )?stop)\b', t):
+        return {'intent': 'resume', **base}
+    if re.search(r'\b(?:stop|halt|freeze|abort|cancel|e stop|estop)\b', t):
+        return {'intent': 'stop', **base}
+    if re.fullmatch(r'(?:hi|hello|hey|good (?:morning|afternoon|evening))(?: robot| there)?', t):
+        return {'intent': 'greet', **base}
+    if re.search(r'\b(?:where are you|your (?:current )?(?:location|position|status)|'
+                 r'which room are you|status|what are you doing)\b', t):
+        return {'intent': 'status', **base}
+    if re.search(r'\bcamera\b', t) and re.search(r'\b(?:show|see|sees|view|display|open)\b', t):
+        return {'intent': 'camera', **base}
+    if re.search(r'\bhome\b', t) and re.search(rf'\b(?:{GO}|return|back|come)\b', t):
+        return {'intent': 'home', **base}
 
-    # --- pick-and-place: an object plus a destination clause
-    place_m = re.search(rf'\b(?:and\s+)?(?:then\s+)?{PLACE_VERBS}\b.*?\b(?:on|onto|to|into|in|at)\b', t)
-    if otype is not None:
-        if obj is None:
-            raise ParseError(f'no known {colour or ""} {otype} in the world'.replace('  ', ' '))
-        split = place_m.start() if place_m and place_m.start() > 0 else None
-        if split is None:   # "bring the red box to room e"
-            to_m = re.search(rf'\b(?:to|into)\b\s+(?:the\s+)?(?:\w+\s+)?(?:in\s+)?{ROOM}', t)
-            split = to_m.start() if to_m else len(t)
-        before = [r for pos, r in room_mentions if pos < split]
-        after = [r for pos, r in room_mentions if pos >= split]
-        source = before[-1] if before else objects[obj].get('room')
-        if source != objects[obj].get('room'):
-            raise ParseError(f'{obj} is known to be in Room {objects[obj].get("room")}, '
-                             f'not Room {source}')
-        if not after:
-            raise ParseError('no destination room given (e.g. "... in Room E")')
-        dest = after[-1]
-        surface = None
-        sw = next((SURFACE_WORDS[w] for w in SURFACE_WORDS if re.search(rf'\b{w}\b', t[split:])),
+    mentions = _rooms(t, rooms)
+    colours = [c for c in COLOURS if re.search(rf'\b{c}\b', t)]
+    bad = [c for c in UNSUPPORTED_COLOURS if re.search(rf'\b{c}\b', t)]
+    otype = next((TYPES[w] for w in TYPES if re.search(rf'\b{w}s?\b', t)), None)
+    has_pick = re.search(rf'\b{PICK}\b', t) is not None
+    has_deliver = re.search(rf'\b{DELIVER}\b', t) is not None
+    has_find = re.search(rf'\b{FIND}\b', t) is not None
+    has_inspect = re.search(rf'\b{INSPECT}\b', t) is not None
+
+    # ---- inspect a room for hazards
+    if has_inspect and not (colours and (has_pick or has_deliver)):
+        r = _one([r for _, r, _ in mentions], 'room to inspect')
+        if r is None:
+            raise ParseError('which room should I inspect? (e.g. "inspect Room D")')
+        return {'intent': 'inspect', 'room': r, **base}
+
+    wants_object = bool(colours or bad or otype) and (has_pick or has_deliver or has_find)
+    if wants_object:
+        if bad and not colours:
+            raise ParseError(f'I cannot recognise {bad[0]} objects (known colours: '
+                             f'{", ".join(COLOURS)})')
+        if not colours:
+            raise ParseError('which colour? (I recognise ' + ', '.join(COLOURS) + ' objects)')
+        if len(colours) > 1:
+            raise ParseError(f'ambiguous object: {" and ".join(colours)} are both mentioned; '
+                             'give one object per command')
+        colour = colours[0]
+        otype = otype or 'object'
+
+        # split the sentence at the delivery clause: "... and deliver it to Room F"
+        deliver_m = None
+        for m in re.finditer(rf'\b{DELIVER}\b', t):
+            tail = t[m.end():]
+            if re.match(r'\s+(?:it|them|that|this)\b', tail) or \
+                    re.match(r'\s+(?:\w+\s+){0,5}?(?:on|onto|to|into)\b', tail):
+                deliver_m = m
+                if re.match(r'\s+(?:it|them|that|this)\b', tail):
+                    break
+        split = deliver_m.start() if deliver_m and deliver_m.start() > 0 else None
+        if split is None:
+            to_m = re.search(rf'\b(?:to|into|onto|on)\b\s+(?:the\s+)?(?:\w+\s+)?(?:in\s+)?{ROOM}', t)
+            # "take the red box from room a to room e": the 'to' after the source
+            cands = [m for m in re.finditer(r'\b(?:to|into|onto)\b', t)
+                     if not re.search(rf'\b{GO}\s+$', t[:m.start()] + ' ')]
+            split = cands[-1].start() if cands else (to_m.start() if to_m else len(t))
+
+        src = [r for pos, r, role in mentions if role == 'source']
+        visit = [r for pos, r, role in mentions if role == 'visit' and pos < split]
+        loc_before = [r for pos, r, role in mentions if role == 'loc' and pos < split]
+        dst = [r for pos, r, role in mentions if role == 'dest' and pos >= split]
+        loc_after = [r for pos, r, role in mentions if role == 'loc' and pos >= split]
+        source = _one(src or visit or loc_before, 'source room')
+
+        if has_find and not has_pick and not has_deliver or \
+                (has_find and not (dst or loc_after) and not re.search(r'\bpick\b', t)):
+            if source is None:
+                source = _one([r for _, r, _ in mentions], 'room')
+            if source is None:
+                raise ParseError(f'which room should I search for the {colour} {otype}?')
+            return {'intent': 'find', 'object_colour': colour, 'object_type': otype,
+                    'room': source, **base}
+
+        dest = _one(dst or loc_after, 'destination room')
+        if source is None:
+            raise ParseError(f'which room is the {colour} {otype} in? '
+                             f'(e.g. "pick up the {colour} object from Room B and ...")')
+        if dest is None:
+            raise ParseError('where should I deliver it? (e.g. "... and deliver it to Room E")')
+        if dest == source:
+            raise ParseError(f'source and destination are both Room {source}')
+        after = t[split:]
+        sw = next((SURFACE_WORDS[w] for w in SURFACE_WORDS if re.search(rf'\b{w}\b', after)),
                   None)
+        in_room = [k for k, s in surfaces.items() if s.get('room') == dest]
         if sw:
-            cands = [k for k, s in surfaces.items() if s.get('room') == dest and sw in k]
+            cands = [k for k in in_room if sw in k]
             if not cands:
-                raise ParseError(f'no {sw} known in Room {dest}')
+                raise ParseError(f'no {sw} known in Room {dest}; say "deliver it to Room '
+                                 f'{dest}" to put it in the drop zone on the floor')
             surface = cands[0]
         else:
-            cands = [k for k, s in surfaces.items() if s.get('room') == dest]
-            surface = cands[0] if cands else None
-        if surface is None:
-            raise ParseError(f'no placement surface known in Room {dest}')
-        return {'intent': 'pick_and_place', 'object': obj, 'object_colour': colour,
-                'object_type': otype, 'source_room': source, 'destination_room': dest,
-                'surface': surface, 'text': text}
+            surface = in_room[0] if in_room else None     # None = floor drop zone
+        return {'intent': 'pick_and_place', 'object_colour': colour, 'object_type': otype,
+                'source_room': source, 'destination_room': dest, 'surface': surface, **base}
 
-    # --- navigation only: "go to room c"
-    if re.search(rf'\b{GO_VERBS}\b', t) and room_mentions:
-        return {'intent': 'navigate', 'destination_room': room_mentions[-1][1], 'text': text}
+    # ---- navigation only
+    if mentions and (re.search(rf'\b{GO}\b', t) or re.fullmatch(rf'(?:to\s+)?{ROOM}', t)):
+        return {'intent': 'navigate', 'destination_room': mentions[-1][1], **base}
 
-    raise ParseError('could not understand the command; try e.g. '
-                     '"Pick the red box from Room A and place it on the table in Room E"')
+    raise ParseError('I did not understand that. Examples: "go to Room C", "pick up the red '
+                     'object from Room B and deliver it to Room E", "inspect Room D", '
+                     '"where are you", "stop"')

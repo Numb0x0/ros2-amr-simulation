@@ -1,0 +1,49 @@
+39/39 passed
+build: Summary: 3 packages finished [1.88s]
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Navigate to Room B, pick up the red object and deliver it to Room E
+Command: "Navigate to Room B, pick up the red object and deliver it to Room E"
+  [PARSING] Navigate to Room B, pick up the red object and deliver it to Room E
+  [PARSED] {"intent": "pick_and_place", "object_colour": "red", "object_type": "object", "source_room": "B", "destination_room": "E", "surface": "table_E"}
+  [NAV_TO_SOURCE] Room B
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [SEARCH] looking for the red object in Room B
+  [FOUND] camera: red object at (-0.08, 3.62) odom, 1.65 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] red_object at (-0.049, 3.655) odom (attempt 1)
+  [PICKED] red_object [red_box_b] grasped (camera fix moved the target 5 mm, face yaw -20 deg); finger gap 39.9 mm, friction lift 30 mm, locked; carried at z=0.214 m
+  [NAV_TO_DESTINATION] Room E, table_E
+  [NAVIGATING] out of Room B (0.0, 0.0)
+  [NAVIGATING] to the Room E door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, -3.6)
+  [APPROACH_SURFACE] lidar fit of the table edge
+  [ALIGNED] edge 1.093 m ahead, slope 0.1 deg, width 0.79 m (48 points); moved 0.828 m forward, +0.038 m sideways
+  [PLACE] red object on table_E, 6 cm inside the edge
+  [PLACED] red_object [red_box_b] released; simulator pose (0.002, -4.546, 0.170), 58 mm from the requested point
+  [VERIFY] backing off and looking at the table
+  [DONE] red object placed on table_E in Room E; camera sees it at (-0.02, -4.48, 0.18) map; total 150 s
+SUCCESS: red object placed on table_E in Room E; camera sees it at (-0.02, -4.48, 0.18) map; total 150 s
+truth now:
+  amr          ( -0.002,  -3.885, -0.000)  Room E
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    (  0.002,  -4.546,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+src/amr_demo/scripts/demo_test.sh: line 12:  2966 Killed                  ros2 launch amr_demo demo.launch.py use_rviz:=${USE_RVIZ:-false} gui:=${GUI:-false} x:=$X y:=$Y yaw:=$YAW > $OUT/demo_launch.log 2>&1
+DEMO_TEST_DONE
+371:[controller_server-11] [INFO] [1794294876.250247836] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "base_link" passed to canTransform argument source_frame - frame does not exist
+EXIT=0

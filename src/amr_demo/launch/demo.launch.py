@@ -64,7 +64,7 @@ def generate_launch_description():
     executive = Node(package='amr_demo', executable='mission_executive', output='screen',
                      parameters=[{'use_sim_time': True}])
 
-    detector = Node(package='amr_demo', executable='red_object_detector', output='screen',
+    detector = Node(package='amr_demo', executable='colour_object_detector', output='screen',
                     parameters=[{'use_sim_time': True}])
 
     moveit = IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(

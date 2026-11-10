@@ -38,6 +38,7 @@ setup(
                 'mission_executive = amr_demo.mission_executive:main',
                 'send_task = amr_demo.send_task:main',
                 'red_object_detector = amr_demo.red_object_detector:main',
+                'colour_object_detector = amr_demo.colour_object_detector:main',
                 'manipulation_server = amr_demo.manipulation_server:main',
         ],
     },

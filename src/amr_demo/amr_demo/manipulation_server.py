@@ -152,6 +152,52 @@ class ManipulationServer(Node):
         x, y, z = map(float, nums[-2].split())
         return x, y, z
 
+    def gz_pose_full(self, model):
+        """Simulator pose (x, y, z, yaw) of a model, or None."""
+        out = self.gz('model', '-m', model, '-p')
+        nums = re.findall(r'\[([-\d.e ]+)\]', out)
+        if len(nums) < 2:
+            return None
+        x, y, z = map(float, nums[-2].split())
+        yaw = float(nums[-1].split()[2])
+        return x, y, z, yaw
+
+    def resolve_held_model(self, oid):
+        """Which Gazebo model is between the fingers? SIMULATION PLUMBING, not perception:
+        the grasp lock (DetachableJoint) and the lift check need the simulator's name for
+        the thing the gripper already closed on. The object was found, approached and
+        grasped from camera data alone; here the TCP position (simulator robot pose + TF)
+        is matched to the nearest graspable model. On hardware this step does not exist."""
+        robot = self.gz_pose_full(self.robot)
+        if robot is None:
+            return None, 'no simulator pose for the robot'
+        try:
+            t = self.tf.lookup_transform(PLANNING_FRAME, 'tcp', Time(),
+                                         timeout=Duration(seconds=1.0))
+        except Exception as e:  # noqa: BLE001
+            return None, f'no TF {PLANNING_FRAME}->tcp: {e}'
+        bx, by = t.transform.translation.x, t.transform.translation.y
+        rx, ry, _, ryaw = robot
+        wx = rx + bx * math.cos(ryaw) - by * math.sin(ryaw)
+        wy = ry + bx * math.sin(ryaw) + by * math.cos(ryaw)
+        colour = oid.split('_')[0]
+        objs = self.sem.get('objects', {})
+        cands = [o['gz_name'] for o in objs.values() if o.get('colour') == colour] or \
+                [o['gz_name'] for o in objs.values()]
+        best = None
+        for name in cands:
+            p = self.gz_pose(name)
+            if p is None:
+                continue
+            d = math.hypot(p[0] - wx, p[1] - wy)
+            if best is None or d < best[1]:
+                best = (name, d)
+        if best is None or best[1] > 0.05:
+            return None, (f'no graspable model within 5 cm of the TCP '
+                          f'(nearest: {best[0]} at {best[1]:.3f} m)' if best else
+                          'no graspable models in the simulator')
+        return best[0], f'{best[0]} is {best[1]*1000:.0f} mm from the TCP'
+
     def gz_lock(self, model):
         out = self.gz('model', '-m', self.robot)
         m = re.search(r'Model: \[(\d+)\]', out)
@@ -283,28 +329,34 @@ class ManipulationServer(Node):
             self.arm.move_line([make_pose(x, y, h, q)])
             return False, f'grasp missed: fingers closed to {f[0]*1000:.1f}/{f[1]*1000:.1f} mm'
         width = 40.0 + 1000 * (f[0] + f[1])
+        model, why = self.resolve_held_model(oid)
+        if model is None:
+            self.arm.gripper(OPEN, settle=1.0)
+            self.arm.move_line([make_pose(x, y, h, q)])
+            return False, f'grasp check failed: {why}'
+        self.log(f'simulator model in the gripper: {why}')
         # 5 friction lift
-        gz0 = self.gz_pose(oid)
+        gz0 = self.gz_pose(model)
         ok, frac = self.arm.move_line([make_pose(x, y, zg + self.get_parameter('lift_check').value, q)],
                                       vel=0.05)
         time.sleep(0.5)
-        gz1 = self.gz_pose(oid)
+        gz1 = self.gz_pose(model)
         rise = (gz1[2] - gz0[2]) if (gz0 and gz1) else float('nan')
         if not ok or not rise > 0.02:
             self.arm.gripper(OPEN, settle=1.0)
             self.arm.move_line([make_pose(x, y, h, q)])
             return False, f'friction lift failed: box rose {rise*1000:.0f} mm (lift ok={ok})'
         # 6 lock the grasp only now
-        topic, why = self.gz_lock(oid)
+        topic, why = self.gz_lock(model)
         if topic is None:
             self.arm.gripper(OPEN, settle=1.0)
             return False, f'grasp lock failed: {why}'
-        self.held = (oid, topic)
+        self.held = (oid, topic, model)
         self.arm.attach_box(oid, size)
         ok, frac = self.arm.move_line([make_pose(x, y, h, q)], vel=0.1)
         # the lock must make the box follow the gripper exactly (box centre 8 mm below TCP)
         time.sleep(0.5)
-        gz_l = self.gz_pose(oid)
+        gz_l = self.gz_pose(model)
         follow = (gz_l[2] - gz1[2]) if (gz_l and gz1) else float('nan')
         want = h - (zg + self.get_parameter('lift_check').value)
         self.log(f'lock check: box rose {follow*1000:.0f} mm while the TCP rose {want*1000:.0f} mm')
@@ -317,9 +369,9 @@ class ManipulationServer(Node):
             return False, (f'grasp lock not holding: box rose {follow*1000:.0f} mm for a '
                            f'{want*1000:.0f} mm lift')
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
-        gz2 = self.gz_pose(oid)
+        gz2 = self.gz_pose(model)
         carried = f'{gz2[2]:.3f}' if gz2 else '?'
-        return ok2, (f'{oid} grasped ({note}); finger gap {width:.1f} mm, friction lift '
+        return ok2, (f'{oid} [{model}] grasped ({note}); finger gap {width:.1f} mm, friction lift '
                      f'{rise*1000:.0f} mm, locked; carried at z={carried} m'
                      + ('' if ok2 else f'; tuck failed: {why2}'))
 
@@ -345,7 +397,7 @@ class ManipulationServer(Node):
     def place(self, req):
         if not self.held or self.held[0] != req.object_id:
             return False, f'not holding {req.object_id}'
-        oid, topic = self.held
+        oid, topic, model = self.held
         try:
             b = self.to_base(req.place_pose)
         except Exception as e:  # noqa: BLE001
@@ -354,8 +406,9 @@ class ManipulationServer(Node):
         x, y, zc = b.pose.position.x, b.pose.position.y, b.pose.position.z
         r = math.hypot(x - J1_XY[0], y - J1_XY[1])
         self.log(f'place {oid}: ({x:.3f}, {y:.3f}, {zc:.3f}) base, R={r:.3f}')
-        if not 0.15 <= r <= 0.24:
-            return False, f'place point {r:.3f} m from J1; reachable 0.15-0.24 at table height'
+        lo, hi = (0.15, 0.24) if zc > 0.08 else REACH      # table height / floor
+        if not lo <= r <= hi:
+            return False, f'place point {r:.3f} m from J1; reachable {lo}-{hi} at z={zc:.2f}'
         surfaces = self.add_surfaces()
         q = top_down_quat(self.grasp_yaw(x, y, 0.0))
         # top-down reach at table height ends near TCP z 0.21 (J4 limit): stay just below
@@ -372,10 +425,10 @@ class ManipulationServer(Node):
         # released? lift 15 mm and check the box stayed down; if not, detach again
         released = False
         for k in range(4):
-            gz_a = self.gz_pose(oid)
+            gz_a = self.gz_pose(model)
             self.arm.move_line([make_pose(x, y, zc + 0.022, q)], vel=0.05)
             time.sleep(0.3)
-            gz_b = self.gz_pose(oid)
+            gz_b = self.gz_pose(model)
             if gz_a and gz_b and gz_b[2] - gz_a[2] < 0.005:
                 released = True
                 break
@@ -392,7 +445,7 @@ class ManipulationServer(Node):
             self.arm.remove(s)
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
         time.sleep(1.0)
-        gzp = self.gz_pose(oid)
+        gzp = self.gz_pose(model)
         if gzp is None:
             return False, 'released, but no simulator pose to verify'
         want = PoseStamped()
@@ -405,7 +458,7 @@ class ManipulationServer(Node):
             resting = bool(abs(gzp[2] - want.pose.position.z) < 0.015)
         except Exception:  # noqa: BLE001
             err_s, resting = ' (no map TF to compare)', True
-        return resting, (f'{oid} released; simulator pose ({gzp[0]:.3f}, {gzp[1]:.3f}, '
+        return resting, (f'{oid} [{model}] released; simulator pose ({gzp[0]:.3f}, {gzp[1]:.3f}, '
                          f'{gzp[2]:.3f}){err_s}' + ('' if ok2 else f'; tuck failed: {why2}'))
 
 

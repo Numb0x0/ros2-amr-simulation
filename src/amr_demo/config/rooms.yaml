@@ -6,44 +6,90 @@ rooms:
     centre: [-6.0, 3.5]
     doorway: [-6, 1]
     nav_goal: [-6, 2.2, 1.5708]   # x, y, yaw inside the room
+    drop_zone: [-6, 2.525]   # floor point for deliveries (no table)
   B:
     label: "Room B"
     bounds: [-3, 3, 1, 6]   # x0, x1, y0, y1
     centre: [0.0, 3.5]
     doorway: [0, 1]
     nav_goal: [0, 2.2, 1.5708]   # x, y, yaw inside the room
+    drop_zone: [0, 2.525]   # floor point for deliveries (no table)
   C:
     label: "Room C"
     bounds: [3, 9, 1, 6]   # x0, x1, y0, y1
     centre: [6.0, 3.5]
     doorway: [6, 1]
     nav_goal: [6, 2.2, 1.5708]   # x, y, yaw inside the room
+    drop_zone: [6, 2.525]   # floor point for deliveries (no table)
   D:
     label: "Room D"
     bounds: [-9, -3, -6, -1]   # x0, x1, y0, y1
     centre: [-6.0, -3.5]
     doorway: [-6, -1]
     nav_goal: [-6, -2.2, -1.5708]   # x, y, yaw inside the room
+    drop_zone: [-6, -2.525]   # floor point for deliveries (no table)
   E:
     label: "Room E"
     bounds: [-3, 3, -6, -1]   # x0, x1, y0, y1
     centre: [0.0, -3.5]
     doorway: [0, -1]
     nav_goal: [0, -2.2, -1.5708]   # x, y, yaw inside the room
+    drop_zone: [0, -2.525]   # floor point for deliveries (no table)
   F:
     label: "Room F"
     bounds: [3, 9, -6, -1]   # x0, x1, y0, y1
     centre: [6.0, -3.5]
     doorway: [6, -1]
     nav_goal: [6, -2.2, -1.5708]   # x, y, yaw inside the room
-objects:          # the executive finds objects with the camera; initial_pose is
-  red_box:        # ground truth for the verifier only, never used for planning
+    drop_zone: [6, -2.525]   # floor point for deliveries (no table)
+object_defaults:  # what the robot assumes about a graspable object
+  size: [0.04, 0.04, 0.04]
+objects:          # SIMULATION GROUND TRUTH. Used only (a) by the test verifier and
+                  # (b) by the grasp lock, which must name the Gazebo model the
+                  # fingers already hold. Never used to find or approach an object:
+                  # the mission executive does not read this section.
+  red_box:
     gz_name: red_box
     colour: red
     type: box
     room: A
     size: [0.04, 0.04, 0.04]
     initial_pose: [-6.3, 3.6, 0.020]
+  red_box_b:
+    gz_name: red_box_b
+    colour: red
+    type: box
+    room: B
+    size: [0.04, 0.04, 0.04]
+    initial_pose: [-0.5, 3.6, 0.020]
+  green_box_b:
+    gz_name: green_box_b
+    colour: green
+    type: box
+    room: B
+    size: [0.04, 0.04, 0.04]
+    initial_pose: [0.5, 3.6, 0.020]
+  blue_box_b:
+    gz_name: blue_box_b
+    colour: blue
+    type: box
+    room: B
+    size: [0.04, 0.04, 0.04]
+    initial_pose: [0.0, 4.2, 0.020]
+  blue_box_c:
+    gz_name: blue_box_c
+    colour: blue
+    type: box
+    room: C
+    size: [0.04, 0.04, 0.04]
+    initial_pose: [6.2, 3.0, 0.020]
+  green_box_f:
+    gz_name: green_box_f
+    colour: green
+    type: box
+    room: F
+    size: [0.04, 0.04, 0.04]
+    initial_pose: [6.3, -3.5, 0.020]
 surfaces:         # static furniture from the building plan (like the map)
   table_E:
     gz_name: target_table

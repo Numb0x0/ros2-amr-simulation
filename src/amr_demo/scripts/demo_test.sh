@@ -9,7 +9,7 @@ cd $WS && colcon build --symlink-install --packages-select amr_interfaces amr_de
   || { echo BUILD FAILED; tail -30 $OUT/build_demo.log; exit 1; }
 echo "build: $(grep -E 'Summary' $OUT/build_demo.log)"
 source $WS/install/setup.bash
-cleanup() { pkill -9 -f "ros2 launch"; pkill -9 -f "gz sim"; pkill -9 -f component_container; pkill -9 -f nav2; pkill -9 -f amcl; pkill -9 -f parameter_bridge; pkill -9 -f robot_state_publisher; pkill -9 -f rviz2; pkill -9 -f mission_executive; pkill -9 -f move_group; pkill -9 -f manipulation_server; pkill -9 -f red_object_detector; pkill -9 -f spawner; pkill -9 -f opennav; sleep 2; }
+cleanup() { pkill -9 -f "ros2 launch"; pkill -9 -f "gz sim"; pkill -9 -f component_container; pkill -9 -f nav2; pkill -9 -f amcl; pkill -9 -f parameter_bridge; pkill -9 -f robot_state_publisher; pkill -9 -f rviz2; pkill -9 -f mission_executive; pkill -9 -f move_group; pkill -9 -f manipulation_server; pkill -9 -f red_object_detector; pkill -9 -f colour_object_detector; pkill -9 -f animal_detector; pkill -9 -f gripper_force; pkill -9 -f safety_supervisor; pkill -9 -f spawner; pkill -9 -f opennav; sleep 2; }
 cleanup
 ros2 daemon stop > /dev/null 2>&1
 X=${X:-0.0}; Y=${Y:-0.0}; YAW=${YAW:-0.0}
@@ -22,11 +22,11 @@ for i in $(seq 1 90); do grep -q "manipulation server ready" $OUT/demo_launch.lo
 echo "move_group: $(grep -c 'You can start planning now' $OUT/demo_launch.log); manipulation server: $(grep -c 'manipulation server ready' $OUT/demo_launch.log)"
 python3 $WS/src/amr_demo/scripts/set_initial_pose.py $X $Y $YAW 2>&1 | tail -1
 echo "AMCL initial pose: ($X, $Y, $YAW)"
-echo "truth at start: robot $(gz model -m amr -p | tail -2 | tr -s ' ' | tr '\n' ' ') box $(gz model -m red_box -p | tail -2 | head -1 | tr -s ' ')"
+echo "truth at start:"; python3 $WS/src/amr_demo/scripts/truth.py
 for task in "$@"; do
   echo "=================== TASK: $task"
   timeout 600 ros2 run amr_demo send_task "$task"
-  echo "truth now: robot $(gz model -m amr -p | tail -2 | tr -s ' ' | tr '\n' ' ') box $(gz model -m red_box -p | tail -2 | head -1 | tr -s ' ')"
+  echo "truth now:"; python3 $WS/src/amr_demo/scripts/truth.py
 done
 if [ -n "$SNAP" ]; then
   python3 $WS/src/amr_demo/scripts/save_image.py /detector/debug_image $OUT/detector_debug.png

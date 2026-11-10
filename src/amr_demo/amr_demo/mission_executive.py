@@ -10,14 +10,29 @@ Interfaces
           /detected_object_odom (wrist camera), /scan (table edge), /odom + /cmd_vel
           (short holonomic moves Nav2 is not precise enough for)
 
+Other interfaces added for the intelligent-robot upgrade
+  topic   /estop                  (std_msgs/Bool, latched)   True = emergency stop: cancel
+                                  navigation, zero velocity, abort the mission. Has priority
+                                  over everything; cleared with False ("resume").
+  topic   /robot_state            (std_msgs/String JSON, latched, 1 Hz) room, pose, state,
+                                  held object, e-stop flag: for the CLI and a future app
+  topic   /perception/target_colour (std_msgs/String, latched) colour the detector reports
+  topic   /safety/alerts          (std_msgs/String JSON) hazard alerts raised by a mission
+
+Intents (see task_parser.py): pick_and_place, find, inspect, navigate, home, status,
+camera, stop, resume, greet. stop/resume/status/greet/camera are answered at once, even
+while a mission is running.
+
 pick_and_place:
   PARSING -> NAV_TO_SOURCE -> SEARCH (wrist camera, look pose, base turns)
   -> APPROACH_OBJECT (face it, close in, translate so it sits 0.345 m ahead)
   -> PICK (camera-refined top-down grasp) -> NAV_TO_DESTINATION
   -> APPROACH_SURFACE (lidar fit of the table edge: align, centre, close in)
   -> PLACE -> VERIFY (back off, camera sees the box on the table) -> DONE
+If the destination room has no table the object is put on the floor drop zone in
+front of the room's entry pose and the camera confirms it is there.
 The object's true pose is never used: the room comes from the command, the position
-from the camera. Furniture (the table) comes from the building plan, like the map.
+from the camera (detections outside the commanded room are ignored). Furniture (the table) comes from the building plan, like the map.
 Any failure stops the sequence and reports where and why (no silent success).
 """
 import json
@@ -43,7 +58,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import String
+from std_msgs.msg import Bool, String
 from tf2_ros import Buffer, TransformListener
 import tf2_geometry_msgs  # noqa: F401  (registers PoseStamped for Buffer.transform)
 from visualization_msgs.msg import Marker, MarkerArray
@@ -58,8 +73,14 @@ except ImportError:  # interfaces not built yet
 
 GRASP_STANDOFF = 0.345    # base_footprint -> object centre for a grasp (J1 + 0.22 m)
 LOOK_RANGE = (0.70, 1.0)  # object distance band where the look-pose camera sees it well
+DROP_AHEAD = 0.325        # floor drop: base_footprint -> object centre (J1 + 0.20 m)
+QUICK = ('stop', 'resume', 'status', 'greet', 'camera')   # answered even while busy
 EDGE_STOP = 0.265         # base_footprint -> table edge when placing (chassis front 0.235);
                           # +0.06 inset puts the box at J1 + 0.20 m, inside the top-down reach
+
+
+class EStop(Exception):
+    """Raised inside a mission when the emergency stop is active."""
 
 
 def wrap(a):
@@ -111,6 +132,18 @@ class MissionExecutive(Node):
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.status_pub = self.create_publisher(String, '/task_status', 10)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.estop = False
+        self.nav_goal_handle = None
+        self.state, self.detail = 'IDLE', 'ready'
+        self.holding = None                 # e.g. 'red object'
+        self.deliveries = {}                # room -> objects put on its floor drop zone
+        self.hazards = []                   # filled by an inspection (animal detector)
+        self.target_pub = self.create_publisher(String, '/perception/target_colour', latched)
+        self.state_pub = self.create_publisher(String, '/robot_state', latched)
+        self.alert_pub = self.create_publisher(String, '/safety/alerts', 10)
+        self.create_subscription(Bool, '/estop', self.on_estop, latched,
+                                 callback_group=self.cb)
+        self.create_timer(1.0, self.publish_state, callback_group=self.cb)
         self.marker_pub = self.create_publisher(MarkerArray, '/room_labels', latched)
         self.create_subscription(String, '/task_command', self.on_text, 10,
                                  callback_group=self.cb)
@@ -123,22 +156,37 @@ class MissionExecutive(Node):
         self.get_logger().info('Mission executive ready: /execute_task, /task_command')
 
     # ------------------------------------------------------------------ entry points
-    def goal_cb(self, _goal):
-        return GoalResponse.REJECT if self.busy.locked() else GoalResponse.ACCEPT
+    def is_quick(self, text):
+        try:
+            return parse(text, self.sem)['intent'] in QUICK
+        except ParseError:
+            return False
+
+    def goal_cb(self, goal):
+        if self.busy.locked() and not self.is_quick(goal.command):
+            return GoalResponse.REJECT
+        return GoalResponse.ACCEPT
 
     def execute_cb(self, gh):
         def fb(state, detail):
             m = ExecuteTask.Feedback()
             m.state, m.detail = state, detail
             gh.publish_feedback(m)
-        with self.busy:
+        if self.is_quick(gh.request.command):       # never waits for a running mission
             ok, msg, task = self.run(gh.request.command, fb)
+        else:
+            with self.busy:
+                ok, msg, task = self.run(gh.request.command, fb)
         res = ExecuteTask.Result()
         res.success, res.message, res.task_json = bool(ok), str(msg), json.dumps(task or {})
         gh.succeed() if ok else gh.abort()
         return res
 
     def on_text(self, msg):
+        if self.is_quick(msg.data):
+            threading.Thread(target=self.run, args=(msg.data, lambda s, d: None),
+                             daemon=True).start()
+            return
         if self.busy.locked():
             self.status('REJECTED', 'busy with another task')
             return
@@ -153,53 +201,173 @@ class MissionExecutive(Node):
         self.get_logger().info(f'[{state}] {detail}')
         self.status_pub.publish(String(data=f'{state}: {detail}'))
 
+    # ------------------------------------------------------------------ safety / state
+    def on_estop(self, msg):
+        if msg.data and not self.estop:
+            self.estop = True
+            self.get_logger().warn('EMERGENCY STOP active')
+            gh = self.nav_goal_handle
+            if gh is not None:
+                gh.cancel_goal_async()
+            self.stop()
+            self.status('ESTOP', 'emergency stop activated: navigation cancelled, base stopped')
+        elif not msg.data and self.estop:
+            self.estop = False
+            self.status('ESTOP_CLEARED', 'emergency stop released; ready for commands')
+        self.publish_state()
+
+    def check_estop(self):
+        if self.estop:
+            raise EStop()
+
+    def where(self):
+        """(room or 'the corridor' or None, pose) from the localisation estimate."""
+        p = self.robot_pose()
+        if p is None:
+            return None, None
+        r = self.room_of(p[0], p[1])
+        return (f'Room {r}' if r else 'the corridor'), p
+
+    def publish_state(self):
+        place, p = self.where()
+        self.state_pub.publish(String(data=json.dumps({
+            'location': place, 'pose': [round(v, 3) for v in p] if p else None,
+            'state': self.state, 'detail': self.detail, 'busy': self.busy.locked(),
+            'holding': self.holding, 'estop': self.estop,
+            'hazards': self.hazards[-5:]})))
+
+    def set_target(self, colour):
+        self.target_pub.publish(String(data=colour))
+        self.dets = []
+        time.sleep(0.4)                      # let the detector switch before using it
+
     def run(self, text, fb):
         t_start = time.monotonic()
 
         def step(state, detail):
+            self.state, self.detail = state, detail
             self.status(state, f'{detail}  (t+{time.monotonic() - t_start:.0f}s)')
             fb(state, detail)
 
-        step('PARSING', text)
         try:
             task = parse(text, self.sem)
         except ParseError as e:
+            step('PARSING', text)
             step('FAILED', f'could not parse command: {e}')
             return False, str(e), None
+        intent = task['intent']
+        if intent in QUICK:
+            ok, msg = self.quick(intent)
+            self.status('REPLY', msg)
+            fb('REPLY', msg)
+            return ok, msg, task
+        step('PARSING', text)
         step('PARSED', json.dumps({k: v for k, v in task.items() if k != 'text'}))
+        if self.estop:
+            msg = 'emergency stop is active; say "resume" to release it'
+            step('FAILED', msg)
+            return False, msg, task
+        try:
+            ok, msg = self.mission(task, step, t_start)
+        except EStop:
+            self.stop()
+            ok, msg = False, 'stopped by the emergency stop'
+            step('STOPPED', msg)
+        if self.state not in ('FAILED', 'STOPPED'):
+            self.state, self.detail = 'IDLE', msg
+        return ok, msg, task
 
-        if task['intent'] == 'navigate':
-            r = task['destination_room']
-            step('NAVIGATING', f'to Room {r}')
-            ok, why = self.go(*self.sem['rooms'][r]['nav_goal'], step=step)
-            step('DONE' if ok else 'FAILED', f'Room {r}: {why}')
-            return ok, why, task
+    def quick(self, intent):
+        if intent == 'stop':
+            self.on_estop(Bool(data=True))
+            return True, 'Emergency stop activated. Say "resume" to release it.'
+        if intent == 'resume':
+            self.on_estop(Bool(data=False))
+            return True, 'Emergency stop released. Ready for commands.'
+        if intent == 'greet':
+            return True, 'Hello! I am online and ready for your commands.'
+        if intent == 'camera':
+            return True, ('Camera topics: /camera/image (raw), /detector/debug_image '
+                          '(detections), /camera/depth_image. View: ros2 run rqt_image_view '
+                          'rqt_image_view /detector/debug_image')
+        place, p = self.where()
+        if p is None:
+            return False, 'I do not have a localisation estimate yet (no map->base TF).'
+        extra = f'; holding the {self.holding}' if self.holding else ''
+        extra += '; EMERGENCY STOP ACTIVE' if self.estop else ''
+        return True, (f'I am in {place} at ({p[0]:.2f}, {p[1]:.2f}), heading '
+                      f'{math.degrees(p[2]):.0f} deg; state {self.state}: {self.detail}{extra}')
+
+    def mission(self, task, step, t_start):
+        intent = task['intent']
+        rooms = self.sem['rooms']
 
         def fail(where, why):
             step('FAILED', f'{where}: {why}')
-            return False, f'{where}: {why}', task
+            return False, f'{where}: {why}'
 
-        oid = task['object']
-        obj = self.sem['objects'][oid]
-        surf = self.sem['surfaces'][task['surface']]
-        src = task['source_room']
+        if intent == 'navigate':
+            r = task['destination_room']
+            step('NAVIGATING', f'to Room {r}')
+            ok, why = self.go(*rooms[r]['nav_goal'], step=step)
+            step('DONE' if ok else 'FAILED', f'Room {r}: {why}')
+            return ok, f'Room {r}: {why}'
+
+        if intent == 'home':
+            step('NAVIGATING', 'to the home position')
+            ok, why = self.go(*self.sem.get('spawn', [0.0, 0.0, 0.0]), step=step)
+            step('DONE' if ok else 'FAILED', f'home: {why}')
+            return ok, f'home: {why}'
+
+        if intent == 'inspect':
+            return self.inspect(task['room'], step, fail)
+
+        colour, otype = task['object_colour'], task['object_type']
+        name = f'{colour} {otype}'
+        oid = f'{colour}_object'
+        obj = {'colour': colour, 'type': otype,
+               'size': self.sem.get('object_defaults', {}).get('size', [0.04, 0.04, 0.04])}
+
+        if intent == 'find':
+            r = task['room']
+            step('NAV_TO_SOURCE', f'Room {r}')
+            ok, why = self.go(*rooms[r]['nav_goal'], step=step)
+            if not ok:
+                return fail('NAV_TO_SOURCE', why)
+            step('SEARCH', f'looking for the {name} in Room {r}')
+            det = self.search(r, colour)
+            self.arm_pose('tuck')
+            if det is None:
+                return fail('SEARCH', f'no {colour} object seen in Room {r}')
+            m = self.to_map(det)
+            msg = (f'{name} found in Room {r} at ({m[0]:.2f}, {m[1]:.2f}) map, '
+                   f'{self.distance_to(det):.2f} m from me')
+            step('DONE', msg)
+            return True, msg
+
+        if self.holding:
+            return fail('PICK', f'I am already holding the {self.holding}')
+        surf = self.sem['surfaces'][task['surface']] if task.get('surface') else None
+        src, dst = task['source_room'], task['destination_room']
 
         ok, why = self.arm_pose('tuck')
         if not ok:
             return fail('ARM', f'tuck failed: {why}')
         step('NAV_TO_SOURCE', f'Room {src}')
-        ok, why = self.go(*self.sem['rooms'][src]['nav_goal'], step=step)
+        ok, why = self.go(*rooms[src]['nav_goal'], step=step)
         if not ok:
             return fail('NAV_TO_SOURCE', why)
 
         need_search, attempts = True, 0
         while True:
+            self.check_estop()
             if need_search:
-                step('SEARCH', f'looking for the {obj["colour"]} {obj["type"]} in Room {src}')
-                det = self.search(src)
+                step('SEARCH', f'looking for the {name} in Room {src}')
+                det = self.search(src, colour)
                 if det is None:
-                    return fail('SEARCH', f'no {obj["colour"]} object seen in Room {src}')
-                step('FOUND', f'camera: {oid} at ({det[0]:.2f}, {det[1]:.2f}) odom, '
+                    self.arm_pose('tuck')
+                    return fail('SEARCH', f'no {colour} object seen in Room {src}')
+                step('FOUND', f'camera: {name} at ({det[0]:.2f}, {det[1]:.2f}) odom, '
                               f'{self.distance_to(det):.2f} m away')
                 step('APPROACH_OBJECT', 'face it, close in, line up for the grasp')
                 ok, why, det = self.approach_object(det, obj['size'][0])
@@ -209,9 +377,11 @@ class MissionExecutive(Node):
             step('PICK', f'{oid} at ({det[0]:.3f}, {det[1]:.3f}) odom (attempt {attempts})')
             ok, why = self.call_pick(oid, det, obj['size'])
             if ok:
+                self.holding = name
                 step('PICKED', why)
                 break
             if attempts >= 4:
+                self.arm_pose('tuck')
                 return fail('PICK', why)
             step('PICK_RETRY', why)
             m = re.search(r'refined object at base \((-?[\d.]+), (-?[\d.]+)\)', why)
@@ -229,7 +399,9 @@ class MissionExecutive(Node):
                 self.move_rel(-0.30, 0.0)
                 need_search = True
 
-        step('NAV_TO_DESTINATION', f'Room {task["destination_room"]}, {task["surface"]}')
+        if surf is None:
+            return self.deliver_to_floor(task, obj, oid, name, step, fail, t_start)
+        step('NAV_TO_DESTINATION', f'Room {dst}, {task["surface"]}')
         ok, why = self.go(*surf['pre_approach_pose'], step=step)
         if not ok:
             return fail('NAV_TO_DESTINATION', why)
@@ -241,22 +413,80 @@ class MissionExecutive(Node):
         top = surf['top_centre'][2]
         place = self.pose_stamped('base_footprint', EDGE_STOP + 0.06, 0.0,
                                   top + obj['size'][2] / 2)
-        step('PLACE', f'{oid} on {task["surface"]}, 6 cm inside the edge')
+        step('PLACE', f'{name} on {task["surface"]}, 6 cm inside the edge')
         ok, why = self.call_place(oid, place)
         if not ok:
             return fail('PLACE', why)
+        self.holding = None
         step('PLACED', why)
 
         step('VERIFY', 'backing off and looking at the table')
         self.move_rel(-0.35, 0.0)
+        self.set_target(colour)
         ok_v, why_v = self.verify_on_surface(surf, obj)
         self.arm_pose('tuck')
         if not ok_v:
             return fail('VERIFY', why_v)
-        msg = (f'{oid} placed on {task["surface"]} in Room {task["destination_room"]}; '
+        msg = (f'{name} placed on {task["surface"]} in Room {dst}; '
                f'{why_v}; total {time.monotonic() - t_start:.0f} s')
         step('DONE', msg)
-        return True, msg, task
+        return True, msg
+
+    def deliver_to_floor(self, task, obj, oid, name, step, fail, t_start):
+        """Destination without a table: put the object on the floor drop zone in front of
+        the room's entry pose, then confirm with the camera."""
+        dst = task['destination_room']
+        step('NAV_TO_DESTINATION', f'Room {dst}, floor drop zone')
+        ok, why = self.go(*self.sem['rooms'][dst]['nav_goal'], step=step)
+        if not ok:
+            return fail('NAV_TO_DESTINATION', why)
+        n = self.deliveries.get(dst, 0)          # earlier deliveries: shift sideways
+        side = (0.0, 0.15, -0.15, 0.30, -0.30)[n % 5]
+        if side:
+            self.move_rel(0.0, side)
+        x, y, yaw = self.odom_pose()
+        want = (x + DROP_AHEAD * math.cos(yaw), y + DROP_AHEAD * math.sin(yaw))
+        place = self.pose_stamped('base_footprint', DROP_AHEAD, 0.0, obj['size'][2] / 2)
+        step('PLACE', f'{name} on the floor drop zone of Room {dst}')
+        ok, why = self.call_place(oid, place)
+        if not ok:
+            return fail('PLACE', why)
+        self.holding = None
+        self.deliveries[dst] = n + 1
+        step('PLACED', why)
+        step('VERIFY', 'backing off and looking at the drop zone')
+        self.move_rel(-0.35, 0.0)
+        ok_v, why_v = False, 'look pose failed'
+        if self.arm_pose('look')[0]:
+            self.set_target(obj['colour'])
+            d = self.detect(settle=1.5)
+            if d is None:
+                why_v = 'camera does not see the object after placing'
+            else:
+                err = math.hypot(d[0] - want[0], d[1] - want[1])
+                ok_v = err < 0.12 and d[2] < 0.10
+                m = self.to_map(d)
+                why_v = (f'camera sees it at ({m[0]:.2f}, {m[1]:.2f}, {m[2]:.2f}) map, '
+                         f'{err*100:.0f} cm from the intended point'
+                         + ('' if ok_v else ' - not where it was placed'))
+        self.arm_pose('tuck')
+        if not ok_v:
+            return fail('VERIFY', why_v)
+        msg = (f'{name} delivered to Room {dst} (floor drop zone); {why_v}; '
+               f'total {time.monotonic() - t_start:.0f} s')
+        step('DONE', msg)
+        return True, msg
+
+    def inspect(self, room, step, fail):
+        return fail('INSPECT', 'the hazard inspection module is not installed')
+
+    def to_map(self, p):
+        """odom point -> map point (falls back to the odom values without a map TF)."""
+        try:
+            ps = self.tf.transform(self.pose_stamped('odom', *p), 'map')
+            return ps.pose.position.x, ps.pose.position.y, ps.pose.position.z
+        except Exception:  # noqa: BLE001
+            return p
 
     # ------------------------------------------------------------------ perception
     def on_detection(self, msg):
@@ -278,19 +508,49 @@ class MissionExecutive(Node):
             return None
         return tuple(statistics.median(p[i] for p in pts) for i in range(3))
 
-    def search(self, room):
+    def in_room(self, d, room):
+        m = self.to_map(d)
+        return self.room_of(m[0], m[1]) == room
+
+    def sweep(self, room, offsets):
+        x0, y0, yaw0 = self.odom_pose()
+        for off in offsets:
+            self.check_estop()
+            if off:
+                self.drive_to(x0, y0, wrap(yaw0 + off), tol_xy=0.03, tol_yaw=0.03)
+            d = self.detect(wait=5.0)
+            if d is None:
+                continue
+            if self.in_room(d, room):
+                return d
+            m = self.to_map(d)
+            self.status('SEARCH', f'ignoring a detection at ({m[0]:.2f}, {m[1]:.2f}) map: '
+                                  f'not inside Room {room}')
+        return None
+
+    def search(self, room, colour):
+        """Look for a `colour` object inside `room` with the wrist camera: a sweep from the
+        entry pose, then (if nothing) a full turn from the middle of the room."""
+        self.set_target(colour)
         ok, why = self.arm_pose('look')
         if not ok:
             self.status('SEARCH', f'look pose failed: {why}')
             return None
-        x0, y0, yaw0 = self.odom_pose()
-        for off in (0.0, 0.6, -0.6, 1.2, -1.2):
-            if off:
-                self.drive_to(x0, y0, wrap(yaw0 + off), tol_xy=0.03, tol_yaw=0.03)
-            d = self.detect()
-            if d is not None:
-                return d
-        return None
+        d = self.sweep(room, (0.0, 0.6, -0.6, 1.2, -1.2))
+        if d is not None:
+            return d
+        self.status('SEARCH', f'not visible from the entry pose; moving to the middle of '
+                              f'Room {room} for a full turn')
+        self.arm_pose('tuck')
+        cx, cy = self.sem['rooms'][room]['centre']
+        p = self.robot_pose()
+        ok, why = self.navigate(cx, cy, p[2] if p else 0.0)
+        if not ok:
+            self.status('SEARCH', f'could not reach the middle of Room {room}: {why}')
+            return None
+        if not self.arm_pose('look')[0]:
+            return None
+        return self.sweep(room, tuple(k * 0.7 for k in range(9)))
 
     def distance_to(self, p):
         x, y, _ = self.odom_pose()
@@ -419,6 +679,7 @@ class MissionExecutive(Node):
         t0 = time.monotonic()
         try:
             while time.monotonic() - t0 < timeout:
+                self.check_estop()
                 x, y, yaw = self.odom_pose()
                 dx, dy, dyaw = gx - x, gy - y, wrap(gyaw - yaw)
                 ex = math.cos(yaw) * dx + math.sin(yaw) * dy
@@ -482,6 +743,7 @@ class MissionExecutive(Node):
             legs.append((dx, 0.0, math.copysign(math.pi / 2, dy), f'to the Room {there} door'))
         legs.append((x, y, yaw, 'goal'))
         for lx, ly, lyaw, what in legs:
+            self.check_estop()
             if step:
                 step('NAVIGATING', f'{what} ({lx:.1f}, {ly:.1f})')
             ok, why = self.navigate(lx, ly, lyaw)
@@ -500,10 +762,18 @@ class MissionExecutive(Node):
         fut = self.nav.send_goal_async(g)
         if not self.wait(fut, 15.0) or not fut.result().accepted:
             return False, 'goal rejected by Nav2'
+        self.nav_goal_handle = fut.result()
         rfut = fut.result().get_result_async()
-        if not self.wait(rfut, self.get_parameter('nav_timeout_s').value):
+        try:
+            if not self.wait(rfut, self.get_parameter('nav_timeout_s').value, estop=True):
+                fut.result().cancel_goal_async()
+                return False, 'navigation timed out'
+        except EStop:
             fut.result().cancel_goal_async()
-            return False, 'navigation timed out'
+            raise
+        finally:
+            self.nav_goal_handle = None
+        self.check_estop()
         status = rfut.result().status
         if status != GoalStatus.STATUS_SUCCEEDED:
             return False, f'Nav2 returned status {status}'
@@ -515,10 +785,11 @@ class MissionExecutive(Node):
             return False, f'arrived {err:.2f} m from target (localisation estimate)'
         return True, f'arrived, estimated error {err:.2f} m'
 
-    @staticmethod
-    def wait(fut, timeout):
+    def wait(self, fut, timeout, estop=False):
         t0 = time.monotonic()
         while not fut.done():
+            if estop:
+                self.check_estop()
             if time.monotonic() - t0 > timeout:
                 return False
             time.sleep(0.05)
