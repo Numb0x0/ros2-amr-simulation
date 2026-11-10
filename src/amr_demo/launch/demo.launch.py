@@ -33,6 +33,7 @@ def generate_launch_description():
         DeclareLaunchArgument('params_file', default_value=os.path.join(pkg, 'config',
                                                                          'nav2_params.yaml')),
         DeclareLaunchArgument('use_rviz', default_value='true'),
+        DeclareLaunchArgument('hri_host', default_value='host.docker.internal'),
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('x', default_value='0.0'),     # spawn pose; if not the origin,
         DeclareLaunchArgument('y', default_value='0.0'),     # also give AMCL the pose
@@ -71,11 +72,18 @@ def generate_launch_description():
         get_package_share_directory('amr_moveit_config'), 'launch', 'move_group.launch.py')))
 
     manipulation = Node(package='amr_demo', executable='manipulation_server', output='screen',
-                        parameters=[{'use_sim_time': True, 'world_name': 'amr_building'}])
+                        parameters=[{'use_sim_time': True, 'world_name': 'amr_building',
+                                     'grip_force': 5.0}])
+
+    hazards = Node(package='amr_demo', executable='hazard_detector', output='screen',
+                   parameters=[{'use_sim_time': True}])
+
+    hri = Node(package='amr_demo', executable='hri_bridge', output='screen',
+               parameters=[{'use_sim_time': True, 'host': LaunchConfiguration('hri_host')}])
 
     return LaunchDescription(args + [
         sim,
         TimerAction(period=15.0, actions=[nav, rviz]),
         TimerAction(period=30.0, actions=[moveit]),
-        TimerAction(period=45.0, actions=[executive, detector, manipulation]),
+        TimerAction(period=45.0, actions=[executive, detector, manipulation, hazards, hri]),
     ])

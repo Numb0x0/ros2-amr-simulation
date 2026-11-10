@@ -1,0 +1,81 @@
+build: Summary: 3 packages finished [1.97s]
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+DEMO_TEST_DONE
+robot yaw before the circle gesture: 0.000000
+robot yaw after the circle gesture:  1.060650   (0.4 rad/s for 3 s expected: about +1.2 rad)
+=================== CLI: Go to Room C
+> Go to Room C
+  [PARSED] {"intent": "navigate", "destination_room": "C"}
+  [NAVIGATING] to Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+[HRI] Emergency stop activated.
+  [STOPPED] stopped by the emergency stop
+  FAILED: stopped by the emergency stop
+--- robot speed 4 s after the fist gesture (odom twist):
+A message was lost!!! 	total count change:5 	total count: 5--- linear:   x: 0.0   y: 0.0   z: 0.0 angular:   x: 0.0   y: 0.0   z: 0.0 --- 
+=================== CLI: Go to Room A
+> Go to Room A
+  [PARSED] {"intent": "navigate", "destination_room": "A"}
+  [FAILED] emergency stop is active; say "resume" to release it
+  FAILED: emergency stop is active; say "resume" to release it
+=================== CLI: resume
+  [REPLY] Emergency stop released. Ready for commands.
+  OK: Emergency stop released. Ready for commands.
+=================== CLI: Go to Room C, find the blue object, pick it up and bring it to Room A.
+> Go to Room C, find the blue object, pick it up and bring it to Room A.
+  [PARSED] {"intent": "pick_and_place", "object_colour": "blue", "object_type": "object", "source_room": "C", "destination_room": "A", "surface": null}
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for the blue object in Room C
+  [FOUND] camera: blue object at (6.33, 2.92) odom, 1.01 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] blue_object at (6.334, 2.940) odom (attempt 1)
+  [PICKED] blue_object [blue_box_c] grasped (camera fix moved the target 4 + 1 mm, face yaw 8 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured in the carry pose (target 5.0 N, safe limit 6 N), friction lift 30 mm, held by friction; carried at z=0.213 m
+  [NAV_TO_DESTINATION] Room A, floor drop zone
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [PLACE] blue object on the floor drop zone of Room A
+  [PLACED] blue_object [blue_box_c] released; simulator pose (-6.100, 2.381, 0.020), 96 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] blue object delivered to Room A (floor drop zone); camera sees it at (-6.06, 2.28, 0.03) map, 1 cm from the intended point; total 256 s
+  OK: blue object delivered to Room A (floor drop zone); camera sees it at (-6.06, 2.28, 0.03) map, 1 cm from the intended point; total 256 s
+=================== CLI: Return to the home position.
+  [PARSED] {"intent": "home"}
+  [NAVIGATING] to the home position
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] goal (0.0, 0.0)
+truth at the end:
+  amr          ( -5.138,   0.149, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.100,   2.381,  0.020)  Room A  moved 12.32 m from its start
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+--- simulated webcam events and the robot's replies
+bridge connected
+t+2s sent {'type': 'face', 'event': 'recognized', 'name': 'Ayush'}
+  reply: {"say": "Hello Ayush! I am online and ready for your commands."}
+t+5s sent {'type': 'gesture', 'name': 'wave', 'confidence': 0.95}
+  reply: {"say": "Hello! I am online and ready for your commands."}
+t+8s sent {'type': 'gesture', 'name': 'victory', 'confidence': 0.95}
+  reply: {"say": "Victory gesture recognized!"}
+t+11s sent {'type': 'gesture', 'name': 'circle_ccw', 'confidence': 0.95}
+  reply: {"say": "Circle gesture recognized: rotating slowly."}
+t+34s sent {'type': 'gesture', 'name': 'fist', 'confidence': 0.95}
+  reply: {"say": "Emergency stop activated."}
+ESTOP_HRI_TEST_DONE
+EXIT=0

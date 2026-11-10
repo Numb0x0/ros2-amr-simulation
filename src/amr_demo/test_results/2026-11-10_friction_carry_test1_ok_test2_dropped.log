@@ -1,0 +1,90 @@
+build: Summary: 3 packages finished [1.80s]
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Navigate to Room B, pick up the red object and deliver it to Room E
+Command: "Navigate to Room B, pick up the red object and deliver it to Room E"
+  [PARSING] Navigate to Room B, pick up the red object and deliver it to Room E
+  [PARSED] {"intent": "pick_and_place", "object_colour": "red", "object_type": "object", "source_room": "B", "destination_room": "E", "surface": "table_E"}
+  [NAV_TO_SOURCE] Room B
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [SEARCH] looking for the red object in Room B
+  [FOUND] camera: red object at (-0.08, 3.62) odom, 1.65 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] red_object at (-0.053, 3.653) odom (attempt 1)
+  [PICKED] red_object [red_box_b] grasped (camera fix moved the target 5 + 1 mm, face yaw -18 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured in the carry pose (target 5.0 N, safe limit 6 N), friction lift 30 mm, held by friction; carried at z=0.210 m
+  [NAV_TO_DESTINATION] Room E, table_E
+  [NAVIGATING] out of Room B (0.0, 0.0)
+  [NAVIGATING] to the Room E door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, -3.6)
+  [APPROACH_SURFACE] lidar fit of the table edge
+  [ALIGNED] edge 1.084 m ahead, slope 0.1 deg, width 0.79 m (48 points); moved 0.819 m forward, +0.037 m sideways
+  [PLACE] red object on table_E, 6 cm inside the edge
+  [PLACED] red_object [red_box_b] released; simulator pose (-0.001, -4.547, 0.170), 53 mm from the requested point
+  [VERIFY] backing off and looking at the table
+  [DONE] red object placed on table_E in Room E; camera sees it at (0.04, -4.50, 0.18) map; total 181 s
+SUCCESS: red object placed on table_E in Room E; camera sees it at (0.04, -4.50, 0.18) map; total 181 s
+truth now:
+  amr          ( -0.002,  -3.885, -0.000)  Room E
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.001,  -4.547,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Navigate to Room C, identify the blue object and deliver it to Room A
+Command: "Navigate to Room C, identify the blue object and deliver it to Room A"
+  [PARSING] Navigate to Room C, identify the blue object and deliver it to Room A
+  [PARSED] {"intent": "pick_and_place", "object_colour": "blue", "object_type": "object", "source_room": "C", "destination_room": "A", "surface": null}
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] out of Room E (0.0, 0.0)
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for the blue object in Room C
+  [FOUND] camera: blue object at (5.33, 2.87) odom, 0.98 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] blue_object at (5.329, 2.895) odom (attempt 1)
+  [PICKED] blue_object [blue_box_c] grasped (camera fix moved the target 3 + 0 mm, face yaw 7 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured in the carry pose (target 5.0 N, safe limit 6 N), friction lift 30 mm, held by friction; carried at z=0.205 m
+  [NAV_TO_DESTINATION] Room A, floor drop zone
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [PLACE] blue object on the floor drop zone of Room A
+  [FAILED] PLACE: the object is no longer in the gripper (no grip force before placing): it was dropped on the way
+FAILED: PLACE: the object is no longer in the gripper (no grip force before placing): it was dropped on the way
+truth now:
+  amr          ( -6.048,   2.028, -0.000)  Room A
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.001,  -4.547,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.263,   1.344,  0.020)  Room A  moved 12.57 m from its start
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Pick up the green object from Room F and bring it to Room D
+Command: "Pick up the green object from Room F and bring it to Room D"
+  [PARSING] Pick up the green object from Room F and bring it to Room D
+  [PARSED] {"intent": "pick_and_place", "object_colour": "green", "object_type": "object", "source_room": "F", "destination_room": "D", "surface": null}
+  [FAILED] PICK: I am already holding the blue object
+FAILED: PICK: I am already holding the blue object
+truth now:
+  amr          ( -6.048,   2.028, -0.000)  Room A
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.001,  -4.547,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.263,   1.344,  0.020)  Room A  moved 12.57 m from its start
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+src/amr_demo/scripts/demo_test.sh: line 12: 41356 Killed                  ros2 launch amr_demo demo.launch.py use_rviz:=${USE_RVIZ:-false} gui:=${GUI:-false} hri_host:=${HRI_HOST:-host.docker.internal} x:=$X y:=$Y yaw:=$YAW > $OUT/demo_launch.log 2>&1
+DEMO_TEST_DONE
+0
+EXIT=1

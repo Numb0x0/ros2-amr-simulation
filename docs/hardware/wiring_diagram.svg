@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1010" font-family="Helvetica,Arial,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1500" height="1010" fill="#ffffff"/>
+<text x="20" y="34" font-size="22" font-weight="bold" fill="#111">AMR mobile manipulator: power and signal wiring (hardware build)</text>
+<text x="20" y="56" font-size="13" fill="#444">One common ground (battery negative) for every block; ground wires are not drawn. Wire labels give voltage / bus. Fuse values are for 4S Li-ion (14.8 V nominal).</text>
+<rect x="30" y="90" width="170" height="74" rx="6" fill="#ffebee" stroke="#c62828" stroke-width="1.6"/>
+<text x="115.0" y="109" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Battery 4S Li-ion</text>
+<text x="115.0" y="126" font-size="11.5" text-anchor="middle" fill="#333">14.8 V, 10.4 Ah, BMS</text>
+<text x="115.0" y="141" font-size="11.5" text-anchor="middle" fill="#333">XT60</text>
+<rect x="30" y="200" width="170" height="56" rx="6" fill="#ffebee" stroke="#c62828" stroke-width="1.6"/>
+<text x="115.0" y="219" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Main fuse 30 A</text>
+<text x="115.0" y="236" font-size="11.5" text-anchor="middle" fill="#333">+ master switch</text>
+<rect x="30" y="292" width="170" height="56" rx="6" fill="#ffebee" stroke="#c62828" stroke-width="1.6"/>
+<text x="115.0" y="311" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Power distribution</text>
+<text x="115.0" y="328" font-size="11.5" text-anchor="middle" fill="#333">fused branches</text>
+<rect x="30" y="420" width="170" height="74" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.6"/>
+<text x="115.0" y="439" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">E-STOP button</text>
+<text x="115.0" y="456" font-size="11.5" text-anchor="middle" fill="#333">22 mm, NC contact</text>
+<text x="115.0" y="471" font-size="11.5" text-anchor="middle" fill="#333">drives relay coil</text>
+<rect x="30" y="540" width="170" height="74" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.6"/>
+<text x="115.0" y="559" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Power relay 40 A</text>
+<text x="115.0" y="576" font-size="11.5" text-anchor="middle" fill="#333">NO contact: motion power</text>
+<text x="115.0" y="591" font-size="11.5" text-anchor="middle" fill="#333">opens when E-STOP pressed</text>
+<rect x="260" y="500" width="170" height="60" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.6"/>
+<text x="345.0" y="519" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Buck 12 V / 10 A</text>
+<text x="345.0" y="536" font-size="11.5" text-anchor="middle" fill="#333">drive motors (fuse 15 A)</text>
+<rect x="260" y="600" width="170" height="60" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.6"/>
+<text x="345.0" y="619" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Buck 12 V / 10 A</text>
+<text x="345.0" y="636" font-size="11.5" text-anchor="middle" fill="#333">arm servos (fuse 10 A)</text>
+<rect x="260" y="292" width="170" height="60" rx="6" fill="#fffde7" stroke="#b8860b" stroke-width="1.6"/>
+<text x="345.0" y="311" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Buck 5 V / 5 A</text>
+<text x="345.0" y="328" font-size="11.5" text-anchor="middle" fill="#333">logic (fuse 5 A)</text>
+<rect x="520" y="90" width="250" height="96" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.6"/>
+<text x="645.0" y="109" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Jetson Orin Nano 8 GB</text>
+<text x="645.0" y="126" font-size="11.5" text-anchor="middle" fill="#333">ROS 2 Jazzy: Nav2, MoveIt 2, perception,</text>
+<text x="645.0" y="141" font-size="11.5" text-anchor="middle" fill="#333">mission executive. DC in 9-20 V (fuse 5 A)</text>
+<text x="645.0" y="156" font-size="11.5" text-anchor="middle" fill="#333">4x USB 3, Wi-Fi</text>
+<rect x="520" y="240" width="250" height="50" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.6"/>
+<text x="645.0" y="259" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Powered USB 3 hub (5 V)</text>
+<rect x="520" y="440" width="250" height="150" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="645.0" y="459" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">ESP32-WROOM-32 DevKit</text>
+<text x="645.0" y="476" font-size="11.5" text-anchor="middle" fill="#333">micro-ROS over USB serial</text>
+<text x="645.0" y="491" font-size="11.5" text-anchor="middle" fill="#333">4x PWM+DIR out, 4x quadrature in (PCNT)</text>
+<text x="645.0" y="506" font-size="11.5" text-anchor="middle" fill="#333">I2C: IMU + ADC</text>
+<text x="645.0" y="521" font-size="11.5" text-anchor="middle" fill="#333">GPIO23: E-STOP sense</text>
+<text x="645.0" y="536" font-size="11.5" text-anchor="middle" fill="#333">wheel PID at 100 Hz</text>
+<text x="645.0" y="551" font-size="11.5" text-anchor="middle" fill="#333">pin map: docs/HARDWARE.md</text>
+<rect x="880" y="80" width="250" height="50" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.6"/>
+<text x="1005.0" y="99" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Intel RealSense D435i</text>
+<text x="1005.0" y="116" font-size="11.5" text-anchor="middle" fill="#333">wrist RGB-D camera, USB 3</text>
+<rect x="880" y="146" width="250" height="50" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.6"/>
+<text x="1005.0" y="165" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">RPLIDAR A1M8</text>
+<text x="1005.0" y="182" font-size="11.5" text-anchor="middle" fill="#333">USB-UART adapter, 5 V</text>
+<rect x="880" y="212" width="250" height="50" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.6"/>
+<text x="1005.0" y="231" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">USB microphone + speaker</text>
+<text x="1005.0" y="248" font-size="11.5" text-anchor="middle" fill="#333">voice interface (later stage)</text>
+<rect x="880" y="290" width="250" height="56" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.6"/>
+<text x="1005.0" y="309" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Bus-servo adapter (USB-TTL)</text>
+<text x="1005.0" y="326" font-size="11.5" text-anchor="middle" fill="#333">half-duplex 1 Mbit/s, 12 V pass-through</text>
+<rect x="1180" y="268" width="290" height="100" rx="6" fill="#ede7f6" stroke="#4527a0" stroke-width="1.6"/>
+<text x="1325.0" y="287" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Arm: 8 serial bus servos</text>
+<text x="1325.0" y="304" font-size="11.5" text-anchor="middle" fill="#333">J1, J4, J5, J6, gripper: ST3215 (30 kg cm)</text>
+<text x="1325.0" y="319" font-size="11.5" text-anchor="middle" fill="#333">J2 (x2), J3: ST3250 (50 kg cm)</text>
+<text x="1325.0" y="334" font-size="11.5" text-anchor="middle" fill="#333">daisy chain: 12 V, GND, DATA</text>
+<text x="1325.0" y="349" font-size="11.5" text-anchor="middle" fill="#333">feedback: position, load, temperature</text>
+<rect x="880" y="420" width="250" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="1005.0" y="439" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Motor driver 1: Cytron MDD10A</text>
+<text x="1005.0" y="456" font-size="11.5" text-anchor="middle" fill="#333">ch1 front-left, ch2 front-right</text>
+<rect x="880" y="500" width="250" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="1005.0" y="519" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">Motor driver 2: Cytron MDD10A</text>
+<text x="1005.0" y="536" font-size="11.5" text-anchor="middle" fill="#333">ch1 rear-left, ch2 rear-right</text>
+<rect x="1180" y="420" width="290" height="136" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="1325.0" y="439" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">4x JGB37-520 12 V gear motors</text>
+<text x="1325.0" y="456" font-size="11.5" text-anchor="middle" fill="#333">with hall quadrature encoders</text>
+<text x="1325.0" y="471" font-size="11.5" text-anchor="middle" fill="#333">motor +/- from the drivers</text>
+<text x="1325.0" y="486" font-size="11.5" text-anchor="middle" fill="#333">encoder supply 3.3 V from the ESP32</text>
+<text x="1325.0" y="501" font-size="11.5" text-anchor="middle" fill="#333">encoder A/B -> ESP32 (10 k pull-ups)</text>
+<text x="1325.0" y="516" font-size="11.5" text-anchor="middle" fill="#333">97 mm mecanum wheels</text>
+<rect x="880" y="610" width="250" height="50" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1005.0" y="629" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">IMU BNO085</text>
+<text x="1005.0" y="646" font-size="11.5" text-anchor="middle" fill="#333">I2C 0x4A, 3.3 V</text>
+<rect x="880" y="680" width="250" height="56" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1005.0" y="699" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">ADC ADS1115</text>
+<text x="1005.0" y="716" font-size="11.5" text-anchor="middle" fill="#333">I2C 0x48, 3.3 V; A0/A1 = finger pads</text>
+<rect x="1180" y="668" width="290" height="80" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.6"/>
+<text x="1325.0" y="687" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#111">2x FSR 402 force pads (gripper fingers)</text>
+<text x="1325.0" y="704" font-size="11.5" text-anchor="middle" fill="#333">each: 3.3 V - FSR - A0/A1 - 10 k - GND</text>
+<text x="1325.0" y="719" font-size="11.5" text-anchor="middle" fill="#333">publishes /gripper/force_raw</text>
+<text x="1325.0" y="734" font-size="11.5" text-anchor="middle" fill="#333">(replaces the simulated contact sensor)</text>
+<path d="M 115 164 L 115 200" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="115" cy="200" r="3.2" fill="#c62828"/>
+<text x="150" y="186" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">14.8 V</text>
+<path d="M 115 256 L 115 292" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="115" cy="292" r="3.2" fill="#c62828"/>
+<path d="M 200 326 L 260 325" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="260" cy="325" r="3.2" fill="#c62828"/>
+<path d="M 174 292 L 174 274 L 478 274 L 478 119 L 520 119" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="520" cy="119" r="3.2" fill="#c62828"/>
+<text x="340" y="268" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">14.8 V always-on (logic)</text>
+<path d="M 81 348 L 81 384 L 16 384 L 16 577 L 30 577" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="30" cy="577" r="3.2" fill="#c62828"/>
+<text x="52" y="376" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">14.8 V</text>
+<path d="M 149 348 L 149 420" fill="none" stroke="#c62828" stroke-width="1.6" stroke-dasharray="5 3"/>
+<circle cx="149" cy="420" r="3.2" fill="#c62828"/>
+<text x="192" y="396" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">coil supply</text>
+<path d="M 115 494 L 115 540" fill="none" stroke="#c62828" stroke-width="1.6" stroke-dasharray="5 3"/>
+<circle cx="115" cy="540" r="3.2" fill="#c62828"/>
+<text x="140" y="522" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">coil</text>
+<path d="M 200 566 L 230 566 L 230 530 L 260 530" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="260" cy="530" r="3.2" fill="#c62828"/>
+<text x="300" y="486" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">switched 14.8 V</text>
+<path d="M 200 592 L 230 592 L 230 630 L 260 630" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<circle cx="260" cy="630" r="3.2" fill="#c62828"/>
+<path d="M 345 560 L 345 580 L 480 580 L 480 760 L 1160 760 L 1160 448 L 1130 448" fill="none" stroke="#ef6c00" stroke-width="2.4"/>
+<circle cx="1130" cy="448" r="3.2" fill="#ef6c00"/>
+<text x="700" y="775" font-size="11" fill="#ef6c00" text-anchor="middle" font-weight="bold">12 V motors</text>
+<path d="M 1160 528 L 1130 528" fill="none" stroke="#ef6c00" stroke-width="2.4"/>
+<circle cx="1130" cy="528" r="3.2" fill="#ef6c00"/>
+<path d="M 345 660 L 345 790 L 1150 790 L 1150 318 L 1130 318" fill="none" stroke="#ef6c00" stroke-width="2.4"/>
+<circle cx="1130" cy="318" r="3.2" fill="#ef6c00"/>
+<text x="700" y="805" font-size="11" fill="#ef6c00" text-anchor="middle" font-weight="bold">12 V servos</text>
+<path d="M 430 322 L 490 322 L 490 265 L 520 265" fill="none" stroke="#b8860b" stroke-width="2.4"/>
+<circle cx="520" cy="265" r="3.2" fill="#b8860b"/>
+<text x="462" y="316" font-size="11" fill="#b8860b" text-anchor="middle" font-weight="bold">5 V</text>
+<path d="M 490 322 L 490 500 L 520 500" fill="none" stroke="#b8860b" stroke-width="2.4"/>
+<circle cx="520" cy="500" r="3.2" fill="#b8860b"/>
+<text x="504" y="420" font-size="11" fill="#b8860b" text-anchor="middle" font-weight="bold">5 V</text>
+<path d="M 595 186 L 595 240" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+<circle cx="595" cy="240" r="3.2" fill="#1565c0"/>
+<text x="620" y="218" font-size="11" fill="#1565c0" text-anchor="middle" font-weight="bold">USB 3</text>
+<path d="M 770 119 L 830 119 L 830 105 L 880 105" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+<circle cx="880" cy="105" r="3.2" fill="#1565c0"/>
+<text x="800" y="100" font-size="11" fill="#1565c0" text-anchor="middle" font-weight="bold">USB 3</text>
+<path d="M 770 255 L 810 255 L 810 171 L 880 171" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+<circle cx="880" cy="171" r="3.2" fill="#1565c0"/>
+<text x="790" y="250" font-size="11" fill="#1565c0" text-anchor="middle" font-weight="bold">USB</text>
+<path d="M 770 265 L 850 265 L 850 237 L 880 237" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+<circle cx="880" cy="237" r="3.2" fill="#1565c0"/>
+<path d="M 770 278 L 850 278 L 850 318 L 880 318" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+<circle cx="880" cy="318" r="3.2" fill="#1565c0"/>
+<text x="865" y="310" font-size="11" fill="#1565c0" text-anchor="middle" font-weight="bold">USB</text>
+<path d="M 670 290 L 670 440" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+<circle cx="670" cy="440" r="3.2" fill="#1565c0"/>
+<text x="745" y="380" font-size="11" fill="#1565c0" text-anchor="middle" font-weight="bold">USB serial (micro-ROS)</text>
+<path d="M 1130 307 L 1180 301" fill="none" stroke="#1565c0" stroke-width="2.0"/>
+<circle cx="1180" cy="301" r="3.2" fill="#1565c0"/>
+<text x="1165" y="290" font-size="11" fill="#1565c0" text-anchor="middle" font-weight="bold">DATA</text>
+<path d="M 770 462 L 820 462 L 820 448 L 880 448" fill="none" stroke="#2e7d32" stroke-width="2.4"/>
+<circle cx="880" cy="448" r="3.2" fill="#2e7d32"/>
+<text x="822" y="412" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">PWM/DIR x2</text>
+<path d="M 770 485 L 835 485 L 835 528 L 880 528" fill="none" stroke="#2e7d32" stroke-width="2.4"/>
+<circle cx="880" cy="528" r="3.2" fill="#2e7d32"/>
+<text x="824" y="548" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">PWM/DIR x2</text>
+<path d="M 1130 434 L 1180 434" fill="none" stroke="#2e7d32" stroke-width="2.0"/>
+<circle cx="1180" cy="434" r="3.2" fill="#2e7d32"/>
+<path d="M 1130 514 L 1166 514 L 1166 470 L 1180 470" fill="none" stroke="#2e7d32" stroke-width="2.0"/>
+<circle cx="1180" cy="470" r="3.2" fill="#2e7d32"/>
+<path d="M 1267 556 L 1267 590 L 800 590 L 800 560 L 770 560" fill="none" stroke="#2e7d32" stroke-width="2.4"/>
+<circle cx="770" cy="560" r="3.2" fill="#2e7d32"/>
+<text x="985" y="584" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">8 encoder lines + 3.3 V</text>
+<path d="M 770 582 L 830 582 L 830 635 L 880 635" fill="none" stroke="#6a1b9a" stroke-width="2.4"/>
+<circle cx="880" cy="635" r="3.2" fill="#6a1b9a"/>
+<text x="855" y="628" font-size="11" fill="#6a1b9a" text-anchor="middle" font-weight="bold">I2C</text>
+<path d="M 830 635 L 830 708 L 880 708" fill="none" stroke="#6a1b9a" stroke-width="2.4"/>
+<circle cx="880" cy="708" r="3.2" fill="#6a1b9a"/>
+<path d="M 1130 708 L 1180 708" fill="none" stroke="#6a1b9a" stroke-width="2.4"/>
+<circle cx="1180" cy="708" r="3.2" fill="#6a1b9a"/>
+<path d="M 200 476 L 240 475 L 240 700 L 500 700 L 500 570 L 520 570" fill="none" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="5 3"/>
+<circle cx="520" cy="570" r="3.2" fill="#2e7d32"/>
+<text x="372" y="714" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">E-STOP sense (opto / divider to 3.3 V)</text>
+<rect x="30" y="850" width="1440" height="140" rx="6" fill="#fafafa" stroke="#bdbdbd"/>
+<line x1="50" y1="878" x2="90" y2="878" stroke="#c62828" stroke-width="4"/>
+<text x="100" y="882" font-size="12.5" fill="#222">Battery voltage (14.8 V)</text>
+<line x1="530" y1="878" x2="570" y2="878" stroke="#ef6c00" stroke-width="4"/>
+<text x="580" y="882" font-size="12.5" fill="#222">Regulated 12 V (motion power, dead when E-STOP is pressed)</text>
+<line x1="1010" y1="878" x2="1050" y2="878" stroke="#b8860b" stroke-width="4"/>
+<text x="1060" y="882" font-size="12.5" fill="#222">Regulated 5 V (logic)</text>
+<line x1="50" y1="904" x2="90" y2="904" stroke="#1565c0" stroke-width="4"/>
+<text x="100" y="908" font-size="12.5" fill="#222">USB / serial data</text>
+<line x1="530" y1="904" x2="570" y2="904" stroke="#2e7d32" stroke-width="4"/>
+<text x="580" y="908" font-size="12.5" fill="#222">GPIO: PWM, direction, encoders, E-STOP sense</text>
+<line x1="1010" y1="904" x2="1050" y2="904" stroke="#6a1b9a" stroke-width="4"/>
+<text x="1060" y="908" font-size="12.5" fill="#222">I2C and analog sensing</text>
+<text x="50" y="942" font-size="12.5" fill="#222">Safety: the E-STOP removes power from the wheel motors and the arm servos in hardware (relay), independent of software. The Jetson and ESP32 stay powered,</text>
+<text x="50" y="960" font-size="12.5" fill="#222">see the stop on GPIO23 and publish /estop so the software state matches. Size wire for 30 A on the battery branch (12 AWG), 16 AWG on 12 V rails, 22-24 AWG for signals.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0Mjc3OWFlMi00MTQwLTQ0YWMtYjUyZC1lMzE0YWUwMDFiMGEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIBXkUEnXktZylAe6oKiZrkAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmM2FkMTE4NS1mZjRjLTRjMmItYTM1Mi1iNjdlYTRiMmQzOTdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoH09nv193r807mNch+nSzlAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvXKI7darEUbC1sCfIZWTZHypwDIfXKdgQWm0+SemqbWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJ0NDZ7DsKt/k2zDxT4J4v4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIH9x+NZ4215+TT/eTR2QzxCMNraL/YzGGvbUoScY0ATIZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUdPZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjQyNzc5YWUyLTQxNDAtNDRhYy1iNTJkLWUzMTRhZTAwMWIwYS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjk0ZTRjNjYwLWYzZDUtNDRjMC05OTU2LWYwOWY3OGE3NDU1Y3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC9cojt1qsRRsLWwJ8hlZNkfKnAMh9cp2BBabT5J6aptaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg0YEiHB2LQXFGUhMjHrbHS+ATk90QB97IXRRbqMptLdyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggX9m40s7mphVXYejyaKJ9zIuIzi0GJuSuM3rfzCrVsah0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFTm4tDQESeagFbdTaTFkDo+MOxpxbwccI3Fij5SWF64s06RLZgsNakrzfFGWF3WTEjMH/Hglut008kMb3RcYU4=</c2pa:manifest></metadata></svg>

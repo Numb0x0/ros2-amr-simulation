@@ -35,6 +35,7 @@ import rclpy
 from cv_bridge import CvBridge
 from geometry_msgs.msg import PointStamped, PoseStamped
 from rclpy.duration import Duration
+from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
@@ -232,8 +233,13 @@ class ColourObjectDetector(Node):
 def main():
     rclpy.init()
     n = ColourObjectDetector()
+    # TF must not wait behind image processing: with a single-threaded executor the TF
+    # buffer of this node ran seconds late, so a fresh image was combined with an old arm
+    # pose (grasp refinement overshot by the size of the last arm move, 2026-11-10)
+    ex = MultiThreadedExecutor(num_threads=3)
+    ex.add_node(n)
     try:
-        rclpy.spin(n)
+        ex.spin()
     except KeyboardInterrupt:
         pass
     n.destroy_node()

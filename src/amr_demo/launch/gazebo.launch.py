@@ -9,7 +9,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
+                            IncludeLaunchDescription, RegisterEventHandler)
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -61,7 +62,13 @@ def generate_launch_description():
             '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
             '/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
             '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+            '/gripper/left_contacts@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts',
+            '/gripper/right_contacts@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts',
         ])
+
+    # finger force control + contact-force measurement (needs the gripper_controller)
+    gripper = Node(package='amr_demo', executable='gripper_force_controller', output='screen',
+                   parameters=[{'use_sim_time': True}], condition=IfCondition(has_arm))
 
     def spawner(name):
         return Node(package='controller_manager', executable='spawner', output='screen',
@@ -78,4 +85,8 @@ def generate_launch_description():
                 parameters=[{'use_sim_time': True}],
                 condition=IfCondition(LaunchConfiguration('use_rviz')))
 
-    return LaunchDescription(args + [gz, rsp, spawn, bridge, controllers, rviz])
+    # Gazebo finds model://horse etc. in the package's gz_models directory
+    models = AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH',
+                                       os.path.join(pkg, 'gz_models'))
+
+    return LaunchDescription(args + [models, gz, rsp, spawn, bridge, controllers, gripper, rviz])

@@ -1,0 +1,9 @@
+# Force-controlled gripper. mode: grasp | open | status
+string mode
+float32 force_n        # grasp: target grip force per finger in newtons (0 = default)
+---
+bool success
+string message
+float32 force_left     # measured contact force per finger (N)
+float32 force_right
+float32 gap_mm         # distance between the finger pads

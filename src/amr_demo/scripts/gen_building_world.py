@@ -295,6 +295,17 @@ def furniture():
     return f
 
 
+ANIMALS = [   # (name, model, x, y, yaw): Room D, well away from the entry pose and drop zone
+    ('d_horse_1', 'horse', -7.7, -4.0, 0.5),
+    ('d_horse_2', 'horse', -4.4, -3.9, 2.4),
+]
+
+
+def animals():
+    return [f'\n    <include><uri>model://{model}</uri><name>{name}</name>'
+            f'<pose>{x} {y} 0 0 0 {yaw}</pose></include>' for name, model, x, y, yaw in ANIMALS]
+
+
 def movable():
     m = []
     m.append(dynamic_box('b_movable_box', -1.2, 2.5, 0.40, 0.40, 0.40, 3.0, (0.7, 0.6, 0.2)))
@@ -381,6 +392,9 @@ def rooms_yaml():
                   '    type: box', f'    room: {room}',
                   f'    size: [{BOX_SIZE}, {BOX_SIZE}, {BOX_SIZE}]',
                   f'    initial_pose: [{x}, {y}, {BOX_SIZE/2:.3f}]']
+    lines += ['hazards:          # SIMULATION GROUND TRUTH for the test verifier only']
+    for name, model, x, y, _ in ANIMALS:
+        lines += [f'  {name}: {{kind: {model}, room: D, pose: [{x}, {y}]}}']
     lines += ['surfaces:         # static furniture from the building plan (like the map)',
               '  table_E:',
               '    gz_name: target_table', '    room: E',
@@ -400,7 +414,7 @@ def main():
     ap.add_argument('--out', default=os.path.join(here, '..', 'worlds', 'amr_building.sdf'))
     ap.add_argument('--rooms-out', default=os.path.join(here, '..', 'config', 'rooms.yaml'))
     a = ap.parse_args()
-    body = ''.join(floors() + drop_pads() + build_walls() + furniture() + movable())
+    body = ''.join(floors() + drop_pads() + build_walls() + furniture() + animals() + movable())
     with open(a.out, 'w') as fh:
         fh.write(HEADER + body + FOOTER)
     with open(a.rooms_out, 'w') as fh:

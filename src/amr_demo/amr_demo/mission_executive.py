@@ -83,6 +83,10 @@ class EStop(Exception):
     """Raised inside a mission when the emergency stop is active."""
 
 
+class HazardStop(EStop):
+    """Raised inside a mission when a hazard (animal) is closer than the safe distance."""
+
+
 def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
 
@@ -103,6 +107,8 @@ class MissionExecutive(Node):
         self.declare_parameter('rooms_file', default_rooms)
         self.declare_parameter('nav_timeout_s', 240.0)
         self.declare_parameter('arrive_tolerance_m', 0.35)
+        self.declare_parameter('safe_distance_m', 1.5)     # keep at least this from an animal
+        self.declare_parameter('inspect_range_m', 5.0)     # range credited to a hazard scan
         with open(self.get_parameter('rooms_file').value) as fh:
             self.sem = yaml.safe_load(fh)
         self.cb = ReentrantCallbackGroup()
@@ -142,6 +148,15 @@ class MissionExecutive(Node):
         self.state_pub = self.create_publisher(String, '/robot_state', latched)
         self.alert_pub = self.create_publisher(String, '/safety/alerts', 10)
         self.create_subscription(Bool, '/estop', self.on_estop, latched,
+                                 callback_group=self.cb)
+        # the executive also publishes the stop state, so "stop"/"resume" given as a
+        # command reach every node (gripper, HRI bridge), not only this one
+        self.estop_pub = self.create_publisher(Bool, '/estop', latched)
+        self.haz_frames = []                # (arrival monotonic, [detections]) from hazard_detector
+        self.create_subscription(String, '/safety/detections', self.on_hazard_frame, 10,
+                                 callback_group=self.cb)
+        self.grip = {}
+        self.create_subscription(String, '/gripper/state', self.on_grip, latched,
                                  callback_group=self.cb)
         self.create_timer(1.0, self.publish_state, callback_group=self.cb)
         self.marker_pub = self.create_publisher(MarkerArray, '/room_labels', latched)
@@ -217,8 +232,37 @@ class MissionExecutive(Node):
         self.publish_state()
 
     def check_estop(self):
+        """Called from every motion loop: emergency stop, then hazard proximity."""
         if self.estop:
             raise EStop()
+        safe = self.get_parameter('safe_distance_m').value
+        now = time.monotonic()
+        for t, dets in self.haz_frames[-5:]:
+            if now - t > 1.0:
+                continue
+            for d in dets:
+                if d.get('range_m') is not None and d['range_m'] < safe:
+                    raise HazardStop(f'{d["label"]} detected {d["range_m"]:.1f} m away '
+                                     f'(closer than the {safe:.1f} m safe distance)')
+
+    def on_hazard_frame(self, msg):
+        try:
+            self.haz_frames.append((time.monotonic(), json.loads(msg.data)['detections']))
+        except (ValueError, KeyError):
+            return
+        self.haz_frames = self.haz_frames[-300:]
+
+    def on_grip(self, msg):
+        try:
+            self.grip = json.loads(msg.data)
+        except ValueError:
+            pass
+
+    def alert(self, kind, room, text, detections=()):
+        self.hazards.append({'type': kind, 'room': room, 'text': text})
+        self.alert_pub.publish(String(data=json.dumps(
+            {'type': kind, 'room': room, 'text': text, 'detections': list(detections)})))
+        self.get_logger().warn(text)
 
     def where(self):
         """(room or 'the corridor' or None, pose) from the localisation estimate."""
@@ -269,6 +313,13 @@ class MissionExecutive(Node):
             return False, msg, task
         try:
             ok, msg = self.mission(task, step, t_start)
+        except HazardStop as e:
+            self.stop()
+            place, _ = self.where()
+            ok, msg = False, (f'WARNING! {str(e).capitalize()} in {place}. The robot has '
+                              'stopped and will not go closer. Please inspect the environment.')
+            self.alert('animal', place, msg)
+            step('STOPPED', msg)
         except EStop:
             self.stop()
             ok, msg = False, 'stopped by the emergency stop'
@@ -279,9 +330,11 @@ class MissionExecutive(Node):
 
     def quick(self, intent):
         if intent == 'stop':
+            self.estop_pub.publish(Bool(data=True))
             self.on_estop(Bool(data=True))
             return True, 'Emergency stop activated. Say "resume" to release it.'
         if intent == 'resume':
+            self.estop_pub.publish(Bool(data=False))
             self.on_estop(Bool(data=False))
             return True, 'Emergency stop released. Ready for commands.'
         if intent == 'greet':
@@ -380,7 +433,7 @@ class MissionExecutive(Node):
                 self.holding = name
                 step('PICKED', why)
                 break
-            if attempts >= 4:
+            if attempts >= 4 or 'emergency stop' in why:
                 self.arm_pose('tuck')
                 return fail('PICK', why)
             step('PICK_RETRY', why)
@@ -416,6 +469,8 @@ class MissionExecutive(Node):
         step('PLACE', f'{name} on {task["surface"]}, 6 cm inside the edge')
         ok, why = self.call_place(oid, place)
         if not ok:
+            if 'no longer in the gripper' in why:
+                self.holding = None
             return fail('PLACE', why)
         self.holding = None
         step('PLACED', why)
@@ -450,6 +505,8 @@ class MissionExecutive(Node):
         step('PLACE', f'{name} on the floor drop zone of Room {dst}')
         ok, why = self.call_place(oid, place)
         if not ok:
+            if 'no longer in the gripper' in why:
+                self.holding = None
             return fail('PLACE', why)
         self.holding = None
         self.deliveries[dst] = n + 1
@@ -477,8 +534,146 @@ class MissionExecutive(Node):
         step('DONE', msg)
         return True, msg
 
+    # ------------------------------------------------------------------ hazard inspection
+    def hazard_sweep(self, offsets, views):
+        """Turn through `offsets` (rad) at the current position; at each heading collect the
+        hazard detector's frames. Records each viewpoint (map x, y, yaw) in `views`."""
+        x0, y0, yaw0 = self.odom_pose()
+        found = []
+        for off in offsets:
+            if self.estop:
+                raise EStop()
+            if off:
+                self.drive_to(x0, y0, wrap(yaw0 + off), tol_xy=0.03, tol_yaw=0.03)
+            time.sleep(0.8)                         # images taken while turning are skipped
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < 6.0 and \
+                    sum(1 for t, _ in self.haz_frames if t > t0) < 3:
+                time.sleep(0.1)
+            frames = [d for t, d in self.haz_frames if t > t0]
+            if not frames:
+                continue                            # detector silent: this view is not counted
+            p = self.robot_pose()
+            if p:
+                views.append(p)
+            for dets in frames:
+                found.extend(dets)
+        return found
+
+    @staticmethod
+    def merge_hazards(dets):
+        """One entry per animal: same label within 1 m (map) is the same animal."""
+        out = []
+        for d in sorted(dets, key=lambda d: -d['confidence']):
+            for o in out:
+                same_place = (d.get('map') and o.get('map') and
+                              math.hypot(d['map'][0] - o['map'][0], d['map'][1] - o['map'][1]) < 1.0)
+                if o['label'] == d['label'] and (same_place or not d.get('map')
+                                                 or not o.get('map')):
+                    o['frames'] += 1
+                    break
+            else:
+                out.append({**d, 'frames': 1})
+        return [o for o in out if o['frames'] >= 2]      # seen in at least two frames
+
+    def coverage(self, room, views):
+        """Fraction of the room's floor (0.25 m grid) inside the camera's horizontal field
+        of view and credited range from at least one viewpoint. Walls are respected through
+        the doorway test; furniture is NOT (it can hide part of a room)."""
+        x0, x1, y0, y1 = self.sem['rooms'][room]['bounds']
+        dx, dy = self.sem['rooms'][room]['doorway']
+        rng = self.get_parameter('inspect_range_m').value
+        half = 0.60                                   # half the 69 deg horizontal field of view
+        seen = total = 0
+        n_x, n_y = int((x1 - x0) / 0.25), int((y1 - y0) / 0.25)
+        for i in range(n_x):
+            for j in range(n_y):
+                cx, cy = x0 + (i + 0.5) * 0.25, y0 + (j + 0.5) * 0.25
+                total += 1
+                for vx, vy, vyaw in views:
+                    if math.hypot(cx - vx, cy - vy) > rng:
+                        continue
+                    if abs(wrap(math.atan2(cy - vy, cx - vx) - vyaw)) > half:
+                        continue
+                    if not (x0 <= vx <= x1 and y0 <= vy <= y1):     # looking in from outside
+                        if abs(cy - vy) < 1e-6:
+                            continue
+                        xc = vx + (cx - vx) * (dy - vy) / (cy - vy)  # crossing of the door wall
+                        if abs(xc - dx) > 0.6:
+                            continue
+                    seen += 1
+                    break
+        return seen / max(1, total)
+
     def inspect(self, room, step, fail):
-        return fail('INSPECT', 'the hazard inspection module is not installed')
+        """Hazard inspection: look into the room from the doorway first; enter only if
+        nothing is seen from there. An animal ends the approach: stop, keep the distance,
+        raise an alert. No detection is reported with the scanned share of the room and is
+        never called 'safe'."""
+        info = self.sem['rooms'][room]
+        dx, dy = info['doorway']
+        inward = math.copysign(math.pi / 2, dy)
+        views, found = [], []
+        self.haz_frames = []
+        ok, why = self.arm_pose('tuck')
+        if not ok:
+            return fail('ARM', f'tuck failed: {why}')
+        step('NAVIGATING', f'to the Room {room} doorway (staying outside)')
+        ok, why = self.go(dx, 0.0, inward, step=step)
+        if not ok:
+            return fail('NAVIGATING', why)
+        ok, why = self.arm_pose('scan')
+        if not ok:
+            return fail('ARM', f'camera scan pose failed: {why}')
+        step('SCAN', f'camera active: scanning Room {room} from the doorway')
+        try:
+            found = self.merge_hazards(self.hazard_sweep((0.0, 0.3, -0.3), views))
+            where = 'from the doorway; the robot did not enter the room'
+            if not found:
+                step('SCAN', f'nothing seen from the doorway; entering Room {room} for a wider scan')
+                self.arm_pose('tuck')
+                ok, why = self.navigate(*info['nav_goal'])
+                if not ok:
+                    return fail('NAVIGATING', why)
+                if not self.arm_pose('scan')[0]:
+                    return fail('ARM', 'camera scan pose failed')
+                found = self.merge_hazards(self.hazard_sweep(
+                    (0.0, 0.6, 1.2, 1.8, -0.6, -1.2, -1.8), views))
+                where = 'from just inside the door; the robot stopped there'
+        except HazardStop:
+            raise
+        finally:
+            self.stop()
+        cov = self.coverage(room, views)
+        self.arm_pose('tuck')
+        if not views:
+            return fail('SCAN', 'the hazard detector did not deliver any image; Room '
+                                f'{room} was NOT inspected')
+        if found:
+            parts = []
+            for d in found:
+                loc = (f'at about ({d["map"][0]:.1f}, {d["map"][1]:.1f}) on the map, '
+                       f'{d["range_m"]:.1f} m from the robot' if d.get('map') and d.get('range_m')
+                       else f'bearing {d["bearing_deg"]:.0f} deg, distance unknown')
+                parts.append(f'{d["label"]} (confidence {d["confidence"]:.2f}, {loc})')
+            n = len(found)
+            names = sorted({d['label'] for d in found})
+            text = (f'WARNING! Animal detected in Room {room}. '
+                    + (f'A {names[0]} has been identified. ' if n == 1 else
+                       f'{n} animals have been identified ({", ".join(names)}). ')
+                    + 'Detections: ' + '; '.join(parts) + '. Navigation towards the animal'
+                    + ('s' if n > 1 else '') + f' has been stopped ({where}). '
+                    'Please inspect the environment.')
+            self.alert('animal', f'Room {room}', text, found)
+            step('ALERT', text)
+            return True, text
+        text = (f'No animals detected in Room {room}. Scanned about {cov*100:.0f}% of the '
+                f'floor area from {len(views)} camera views (furniture can hide parts of it). '
+                + ('The scanned part showed no animals; the rest is not confirmed.'
+                   if cov < 0.9 else 'No animal was visible in the scanned area.')
+                + ' This is a scan result, not a guarantee that the room is safe.')
+        step('DONE', text)
+        return True, text
 
     def to_map(self, p):
         """odom point -> map point (falls back to the odom values without a map TF)."""
@@ -761,7 +956,8 @@ class MissionExecutive(Node):
         g.pose.pose.orientation.z, g.pose.pose.orientation.w = yaw_quat(float(yaw))
         fut = self.nav.send_goal_async(g)
         if not self.wait(fut, 15.0) or not fut.result().accepted:
-            return False, 'goal rejected by Nav2'
+            return False, ('goal rejected by Nav2 (its navigator is not active: the Nav2 '
+                           'bring-up failed at start; stop the launch and start it again)')
         self.nav_goal_handle = fut.result()
         rfut = fut.result().get_result_async()
         try:

@@ -27,6 +27,8 @@ from sensor_msgs.msg import JointState
 from shape_msgs.msg import SolidPrimitive
 from std_msgs.msg import Float64MultiArray
 
+from amr_interfaces.srv import GripperCommand
+
 ARM_JOINTS = [f'arm_joint{i}' for i in range(1, 7)]
 FINGERS = ['finger_left_joint', 'finger_right_joint']
 PLANNING_FRAME = 'base_footprint'
@@ -72,7 +74,10 @@ class ArmClient:
         self.move_ac = ActionClient(node, MoveGroup, '/move_action', callback_group=cb)
         self.exec_ac = ActionClient(node, ExecuteTrajectory, '/execute_trajectory',
                                     callback_group=cb)
-        self.grip_pub = node.create_publisher(Float64MultiArray, '/gripper_controller/commands', 10)
+        # finger targets go to gripper_force_controller (force-limited position mode); it
+        # owns /gripper_controller/commands, which are finger FORCES since Phase 4
+        self.grip_pub = node.create_publisher(Float64MultiArray, '/gripper/position_command', 10)
+        self.grasp_cli = node.create_client(GripperCommand, '/gripper/grasp', callback_group=cb)
         self.joints = {}
         node.create_subscription(JointState, '/joint_states', self._on_js, 20, callback_group=cb)
 
@@ -205,6 +210,30 @@ class ArmClient:
         self.grip_pub.publish(Float64MultiArray(data=[float(each), float(each)]))
         time.sleep(settle)
         return self.joints.get(FINGERS[0]), self.joints.get(FINGERS[1])
+
+    def grasp(self, force_n=0.0, timeout=20.0):
+        """Force-controlled close. Returns (ok, message, (force_left, force_right), gap_mm)."""
+        if not self.grasp_cli.wait_for_service(timeout_sec=5.0):
+            return False, 'gripper_force_controller (/gripper/grasp) not running', (0.0, 0.0), 0.0
+        r = self._wait(self.grasp_cli.call_async(
+            GripperCommand.Request(mode='grasp', force_n=float(force_n))), timeout)
+        if r is None:
+            return False, 'gripper grasp timed out', (0.0, 0.0), 0.0
+        return r.success, r.message, (r.force_left, r.force_right), r.gap_mm
+
+    def grip_hold(self):
+        """Freeze the fingers at their current positions (position hold)."""
+        if not self.grasp_cli.wait_for_service(timeout_sec=2.0):
+            return False
+        r = self._wait(self.grasp_cli.call_async(GripperCommand.Request(mode='hold')), 5.0)
+        return r is not None and r.success
+
+    def grip_status(self):
+        """(force_left, force_right, gap_mm) measured now, or None."""
+        if not self.grasp_cli.wait_for_service(timeout_sec=2.0):
+            return None
+        r = self._wait(self.grasp_cli.call_async(GripperCommand.Request(mode='status')), 5.0)
+        return None if r is None else (r.force_left, r.force_right, r.gap_mm)
 
     # ------------------------------------------------------------------ planning scene
     def _box(self, oid, frame, xyz, size, op=CollisionObject.ADD):

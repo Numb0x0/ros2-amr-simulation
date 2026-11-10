@@ -192,7 +192,9 @@
       <axis xyz="0 ${sign} 0"/>
       <!-- +0.015 = 70 mm max opening, -0.020 = closed (Arm_Parameters grip_max, joint log) -->
       <limit lower="-0.020" upper="0.015" effort="20.0" velocity="0.05"/>
-      <dynamics damping="2.0" friction="0.0"/>
+      <!-- damping 10 N s/m (was 2): the fingers are force-controlled from a 100 Hz node;
+           with 2 N s/m the position loop was a limit cycle (fingers wandered 3-14 mm) -->
+      <dynamics damping="10.0" friction="0.0"/>
     </joint>
     <link name="finger_${side}">
       <visual>
@@ -217,6 +219,18 @@
       <kd>10</kd>
       <minDepth>0.0005</minDepth>
       <maxVel>0.05</maxVel>
+      <!-- tactile pad: SIMULATED contact-force sensor (physics-engine contact wrench).
+           gripper_force_controller turns it into a grip force in newtons. On hardware this
+           is an FSR / load cell publishing /gripper/force_raw (see that node). -->
+      <sensor name="finger_${side}_contact" type="contact">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <contact>
+          <collision>finger_${side}_collision</collision>
+          <collision>finger_${side}_collision_1</collision>
+          <topic>/gripper/${side}_contacts</topic>
+        </contact>
+      </sensor>
     </gazebo>
   </xacro:macro>
   <xacro:finger side="left" sign="1"/>
@@ -281,8 +295,17 @@
     <xacro:pos_joint name="arm_joint4" init="0.0"/>
     <xacro:pos_joint name="arm_joint5" init="0.0"/>
     <xacro:pos_joint name="arm_joint6" init="0.0"/>
-    <xacro:pos_joint name="finger_left_joint" init="0.0"/>
-    <xacro:pos_joint name="finger_right_joint" init="0.0"/>
+    <!-- fingers: effort (force) interface, driven by gripper_force_controller -->
+    <xacro:macro name="force_joint" params="name init">
+      <joint name="${name}">
+        <command_interface name="effort"/>
+        <state_interface name="position"><param name="initial_value">${init}</param></state_interface>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
+      </joint>
+    </xacro:macro>
+    <xacro:force_joint name="finger_left_joint" init="0.0"/>
+    <xacro:force_joint name="finger_right_joint" init="0.0"/>
   </ros2_control>
 
   <gazebo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<!--
+Mesh and texture: "Breyer Horse Of The Year, 2015", Google Scanned Objects,
+Copyright 2020 Google LLC, Creative Commons Attribution 4.0 International
+(https://fuel.gazebosim.org/1.0/GoogleResearch/models/Breyer_Horse_Of_The_Year_2015).
+Changes for this project: static model, mesh scaled x5 (pony size, 1.15 m long,
+0.77 m tall), box collision.
+-->
+<sdf version="1.9">
+  <model name="horse">
+    <static>true</static>
+    <link name="link">
+      <visual name="visual">
+        <geometry>
+          <mesh><uri>meshes/model.obj</uri><scale>5 5 5</scale></mesh>
+        </geometry>
+      </visual>
+      <collision name="collision">
+        <pose>0 0.03 0.385 0 0 0</pose>
+        <geometry><box><size>1.15 0.30 0.77</size></box></geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

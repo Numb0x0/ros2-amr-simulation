@@ -1,0 +1,68 @@
+build: Summary: 3 packages finished [1.75s]
+Nav2 lifecycle managers active: 0 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+DEMO_TEST_DONE
+robot yaw before the circle gesture: 0.000000
+robot yaw after the circle gesture:  0.935093   (0.4 rad/s for 3 s expected: about +1.2 rad)
+=================== CLI: Go to Room C
+> Go to Room C
+  [PARSED] {"intent": "navigate", "destination_room": "C"}
+  [NAVIGATING] to Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [FAILED] Room C: to the Room C door: goal rejected by Nav2
+  FAILED: Room C: to the Room C door: goal rejected by Nav2
+--- robot speed 4 s after the fist gesture (odom twist):
+linear:   x: 0.0   y: 0.0   z: 0.0 angular:   x: 0.0   y: 0.0   z: 0.0 --- 
+=================== CLI: Go to Room A
+> Go to Room A
+  [PARSED] {"intent": "navigate", "destination_room": "A"}
+  [FAILED] emergency stop is active; say "resume" to release it
+  FAILED: emergency stop is active; say "resume" to release it
+=================== CLI: resume
+  [REPLY] Emergency stop released. Ready for commands.
+  OK: Emergency stop released. Ready for commands.
+=================== CLI: Go to Room C, find the blue object, pick it up and bring it to Room A.
+> Go to Room C, find the blue object, pick it up and bring it to Room A.
+  [PARSED] {"intent": "pick_and_place", "object_colour": "blue", "object_type": "object", "source_room": "C", "destination_room": "A", "surface": null}
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [FAILED] NAV_TO_SOURCE: to the Room C door: goal rejected by Nav2
+  FAILED: NAV_TO_SOURCE: to the Room C door: goal rejected by Nav2
+=================== CLI: Return to the home position.
+  [PARSED] {"intent": "home"}
+  [NAVIGATING] to the home position
+  [NAVIGATING] goal (0.0, 0.0)
+  [FAILED] home: goal: goal rejected by Nav2
+  FAILED: home: goal: goal rejected by Nav2
+truth at the end:
+  amr          ( -0.000,  -0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+--- simulated webcam events and the robot's replies
+bridge connected
+t+2s sent {'type': 'face', 'event': 'recognized', 'name': 'Ayush'}
+  reply: {"say": "Hello Ayush! I am online and ready for your commands."}
+t+5s sent {'type': 'gesture', 'name': 'wave', 'confidence': 0.95}
+  reply: {"say": "Hello! I am online and ready for your commands."}
+t+8s sent {'type': 'gesture', 'name': 'victory', 'confidence': 0.95}
+  reply: {"say": "Victory gesture recognized!"}
+t+11s sent {'type': 'gesture', 'name': 'circle_ccw', 'confidence': 0.95}
+  reply: {"say": "Circle gesture recognized: rotating slowly."}
+t+34s sent {'type': 'gesture', 'name': 'fist', 'confidence': 0.95}
+  reply: {"say": "Emergency stop activated."}
+ESTOP_HRI_TEST_DONE
+EXIT=0

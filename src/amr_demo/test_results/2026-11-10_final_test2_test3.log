@@ -1,0 +1,78 @@
+build: Summary: 3 packages finished [1.49s]
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Navigate to Room C, identify the blue object and deliver it to Room A
+Command: "Navigate to Room C, identify the blue object and deliver it to Room A"
+  [PARSING] Navigate to Room C, identify the blue object and deliver it to Room A
+  [PARSED] {"intent": "pick_and_place", "object_colour": "blue", "object_type": "object", "source_room": "C", "destination_room": "A", "surface": null}
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for the blue object in Room C
+  [FOUND] camera: blue object at (6.51, 2.94) odom, 1.00 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] blue_object at (6.512, 2.965) odom (attempt 1)
+  [PICKED] blue_object [blue_box_c] grasped (camera fix moved the target 3 + 0 mm, face yaw 5 deg); finger gap 40.2 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_DESTINATION] Room A, floor drop zone
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [PLACE] blue object on the floor drop zone of Room A
+  [PLACED] blue_object [blue_box_c] released; simulator pose (-6.053, 2.359, 0.020), 97 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] blue object delivered to Room A (floor drop zone); camera sees it at (-6.01, 2.26, 0.04) map, 1 cm from the intended point; total 222 s
+SUCCESS: blue object delivered to Room A (floor drop zone); camera sees it at (-6.01, 2.26, 0.04) map, 1 cm from the intended point; total 222 s
+truth now:
+  amr          ( -6.049,   1.701, -0.000)  Room A
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.053,   2.359,  0.020)  Room A  moved 12.27 m from its start
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Pick up the green object from Room F and bring it to Room D
+Command: "Pick up the green object from Room F and bring it to Room D"
+  [PARSING] Pick up the green object from Room F and bring it to Room D
+  [PARSED] {"intent": "pick_and_place", "object_colour": "green", "object_type": "object", "source_room": "F", "destination_room": "D", "surface": null}
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for the green object in Room F
+  [FOUND] camera: green object at (7.05, -5.60) odom, 1.49 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] green_object at (7.033, -5.626) odom (attempt 1)
+  [PICKED] green_object [green_box_f] grasped (camera fix moved the target 5 + 0 mm, face yaw -11 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_DESTINATION] Room D, floor drop zone
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] to the Room D door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, -2.2)
+  [PLACE] green object on the floor drop zone of Room D
+  [PLACED] green_object [green_box_f] released; simulator pose (-6.081, -2.288, 0.020), 56 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] green object delivered to Room D (floor drop zone); camera sees it at (-6.02, -2.28, 0.03) map, 1 cm from the intended point; total 260 s
+SUCCESS: green object delivered to Room D (floor drop zone); camera sees it at (-6.02, -2.28, 0.03) map, 1 cm from the intended point; total 260 s
+truth now:
+  amr          ( -6.062,  -1.628, -0.000)  Room D
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.053,   2.359,  0.020)  Room A  moved 12.27 m from its start
+  green_box_f  ( -6.081,  -2.288,  0.020)  Room D  moved 12.44 m from its start
+src/amr_demo/scripts/demo_test.sh: line 12: 43601 Killed                  ros2 launch amr_demo demo.launch.py use_rviz:=${USE_RVIZ:-false} gui:=${GUI:-false} hri_host:=${HRI_HOST:-host.docker.internal} x:=$X y:=$Y yaw:=$YAW > $OUT/demo_launch.log 2>&1
+DEMO_TEST_DONE
+over-force events: 0
+ipulation_server]: grip: holding: contact after 2.39 s, measured force 4.90 / 4.96 N (target 5.0 N, peak 4.96 N, limit 6.0 N), gap 40.2 mm
+ipulation_server]: grip: holding: contact after 2.24 s, measured force 4.89 / 4.98 N (target 5.0 N, peak 4.98 N, limit 6.0 N), gap 40.1 mm
+EXIT=0

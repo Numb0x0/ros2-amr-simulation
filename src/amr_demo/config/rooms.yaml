@@ -90,6 +90,9 @@ objects:          # SIMULATION GROUND TRUTH. Used only (a) by the test verifier 
     room: F
     size: [0.04, 0.04, 0.04]
     initial_pose: [6.3, -3.5, 0.020]
+hazards:          # SIMULATION GROUND TRUTH for the test verifier only
+  d_horse_1: {kind: horse, room: D, pose: [-7.7, -4.0]}
+  d_horse_2: {kind: horse, room: D, pose: [-4.4, -3.9]}
 surfaces:         # static furniture from the building plan (like the map)
   table_E:
     gz_name: target_table

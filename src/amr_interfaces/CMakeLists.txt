@@ -10,6 +10,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/PickObject.srv"
   "srv/PlaceObject.srv"
   "srv/SetArmPose.srv"
+  "srv/GripperCommand.srv"
   DEPENDENCIES geometry_msgs
 )
 

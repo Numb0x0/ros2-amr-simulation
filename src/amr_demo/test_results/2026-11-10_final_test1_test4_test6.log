@@ -1,0 +1,116 @@
+build: Summary: 3 packages finished [1.80s]
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Navigate to Room B, pick up the red object and deliver it to Room E
+Command: "Navigate to Room B, pick up the red object and deliver it to Room E"
+  [PARSING] Navigate to Room B, pick up the red object and deliver it to Room E
+  [PARSED] {"intent": "pick_and_place", "object_colour": "red", "object_type": "object", "source_room": "B", "destination_room": "E", "surface": "table_E"}
+  [NAV_TO_SOURCE] Room B
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [SEARCH] looking for the red object in Room B
+  [FOUND] camera: red object at (-0.09, 3.63) odom, 1.65 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] red_object at (-0.054, 3.656) odom (attempt 1)
+  [PICKED] red_object [red_box_b] grasped (camera fix moved the target 5 + 1 mm, face yaw -21 deg); finger gap 40.4 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 28 mm, then simulator lock for the carry; carried at z=0.181 m
+  [NAV_TO_DESTINATION] Room E, table_E
+  [NAVIGATING] out of Room B (0.0, 0.0)
+  [NAVIGATING] to the Room E door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, -3.6)
+  [APPROACH_SURFACE] lidar fit of the table edge
+  [ALIGNED] edge 1.093 m ahead, slope 0.1 deg, width 0.79 m (48 points); moved 0.828 m forward, +0.000 m sideways
+  [PLACE] red object on table_E, 6 cm inside the edge
+  [PLACED] red_object [red_box_b] released; simulator pose (-0.000, -4.549, 0.170), 34 mm from the requested point
+  [VERIFY] backing off and looking at the table
+  [DONE] red object placed on table_E in Room E; camera sees it at (-0.01, -4.51, 0.18) map; total 183 s
+SUCCESS: red object placed on table_E in Room E; camera sees it at (-0.01, -4.51, 0.18) map; total 183 s
+truth now:
+  amr          ( -0.000,  -3.886, -0.000)  Room E
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.000,  -4.549,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Go to Room B, pick up the green object and deliver it to Room F
+Command: "Go to Room B, pick up the green object and deliver it to Room F"
+  [PARSING] Go to Room B, pick up the green object and deliver it to Room F
+  [PARSED] {"intent": "pick_and_place", "object_colour": "green", "object_type": "object", "source_room": "B", "destination_room": "F", "surface": null}
+  [NAV_TO_SOURCE] Room B
+  [NAVIGATING] out of Room E (0.0, 0.0)
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [SEARCH] looking for the green object in Room B
+  [FOUND] camera: green object at (-0.29, 3.73) odom, 1.65 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] green_object at (-0.312, 3.773) odom (attempt 1)
+  [PICKED] green_object [green_box_b] grasped (camera fix moved the target 5 + 1 mm, face yaw 21 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.181 m
+  [NAV_TO_DESTINATION] Room F, floor drop zone
+  [NAVIGATING] out of Room B (0.0, 0.0)
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [PLACE] green object on the floor drop zone of Room F
+  [PLACED] green_object [green_box_b] released; simulator pose (6.015, -2.332, 0.020), 67 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] green object delivered to Room F (floor drop zone); camera sees it at (5.95, -2.30, 0.04) map, 1 cm from the intended point; total 207 s
+SUCCESS: green object delivered to Room F (floor drop zone); camera sees it at (5.95, -2.30, 0.04) map, 1 cm from the intended point; total 207 s
+truth now:
+  amr          (  5.977,  -1.676, -0.000)  Room F
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.000,  -4.549,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  6.015,  -2.332,  0.020)  Room F  moved 8.10 m from its start
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Go to Room D and inspect for animals.
+Command: "Go to Room D and inspect for animals."
+  [PARSING] Go to Room D and inspect for animals.
+  [PARSED] {"intent": "inspect", "room": "D"}
+  [NAVIGATING] to the Room D doorway (staying outside)
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 0.0)
+  [SCAN] camera active: scanning Room D from the doorway
+  [ALERT] WARNING! Animal detected in Room D. 2 animals have been identified (horse). Detections: horse (confidence 0.89, at about (-7.5, -3.8) on the map, 4.1 m from the robot); horse (confidence 0.75, at about (-4.5, -4.0) on the map, 4.3 m from the robot). Navigation towards the animals has been stopped (from the doorway; the robot did not enter the room). Please inspect the environment.
+SUCCESS: WARNING! Animal detected in Room D. 2 animals have been identified (horse). Detections: horse (confidence 0.89, at about (-7.5, -3.8) on the map, 4.1 m from the robot); horse (confidence 0.75, at about (-4.5, -4.0) on the map, 4.3 m from the robot). Navigation towards the animals has been stopped (from the doorway; the robot did not enter the room). Please inspect the environment.
+truth now:
+  amr          ( -6.075,   0.057, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.000,  -4.549,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  6.015,  -2.332,  0.020)  Room F  moved 8.10 m from its start
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Go to Room A and inspect for animals.
+Command: "Go to Room A and inspect for animals."
+  [PARSING] Go to Room A and inspect for animals.
+  [PARSED] {"intent": "inspect", "room": "A"}
+  [NAVIGATING] to the Room A doorway (staying outside)
+  [NAVIGATING] goal (-6.0, 0.0)
+  [SCAN] camera active: scanning Room A from the doorway
+  [SCAN] nothing seen from the doorway; entering Room A for a wider scan
+  [DONE] No animals detected in Room A. Scanned about 100% of the floor area from 10 camera views (furniture can hide parts of it). No animal was visible in the scanned area. This is a scan result, not a guarantee that the room is safe.
+SUCCESS: No animals detected in Room A. Scanned about 100% of the floor area from 10 camera views (furniture can hide parts of it). No animal was visible in the scanned area. This is a scan result, not a guarantee that the room is safe.
+truth now:
+  amr          ( -5.962,   2.055, -0.000)  Room A
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.000,  -4.549,  0.170)  Room E  moved 8.16 m from its start
+  green_box_b  (  6.015,  -2.332,  0.020)  Room F  moved 8.10 m from its start
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+src/amr_demo/scripts/demo_test.sh: line 12: 45907 Killed                  ros2 launch amr_demo demo.launch.py use_rviz:=${USE_RVIZ:-false} gui:=${GUI:-false} hri_host:=${HRI_HOST:-host.docker.internal} x:=$X y:=$Y yaw:=$YAW > $OUT/demo_launch.log 2>&1
+DEMO_TEST_DONE
+over-force events: 0
+ipulation_server]: grip: holding: contact after 2.31 s, measured force 4.88 / 4.95 N (target 5.0 N, peak 4.95 N, limit 6.0 N), gap 40.4 mm
+ipulation_server]: grip: holding: contact after 2.22 s, measured force 4.91 / 4.99 N (target 5.0 N, peak 4.99 N, limit 6.0 N), gap 40.1 mm
+EXIT=0

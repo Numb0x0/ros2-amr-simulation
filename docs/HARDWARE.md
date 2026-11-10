@@ -1,0 +1,115 @@
+# Hardware build: component list and wiring
+
+Scope: the physical version of the simulated robot (mecanum base from the Fusion 360 chassis,
+6-DOF arm with gripper, wrist RGB-D camera, 2D lidar). Budget ceiling given: Rs 2.5-3.0 lakh.
+**Estimated total: about Rs 1.85 lakh, about Rs 2.04 lakh with 10 % contingency**
+(about Rs 1.72 lakh / 1.90 lakh if the four JGB37 motors and the RPLIDAR marked "purchased" in
+`Mecanum_Robot_Chassis/exports/Component_BOM.csv` are already in hand).
+
+Prices are typical Indian retail prices as I know them (Robu, Robocraze, Silverline, Tannatech,
+Amazon India), not quotes fetched today: check each line before ordering. The RealSense,
+the Jetson and the servos move the most.
+
+Wiring diagram: `docs/hardware/wiring_diagram.svg` (PNG copy next to it).
+
+## 1. Components
+
+| # | Item | Qty | Unit Rs | Total Rs | Why this part |
+|---|---|---|---|---|---|
+| **Compute** | | | | | |
+| 1 | NVIDIA Jetson Orin Nano 8 GB developer kit (Super) | 1 | 34,000 | 34,000 | Runs Nav2 + MoveIt 2 + YOLO together; a Pi 5 cannot run the detector at a useful rate |
+| 2 | NVMe SSD 256 GB (M.2 2280) | 1 | 2,500 | 2,500 | Jetson boots from NVMe |
+| 3 | ESP32-WROOM-32 DevKit (38 pin) | 1 | 500 | 500 | Wheel PID, encoders, IMU, force pads; micro-ROS. Classic ESP32, not S3: it has 8 pulse counters for 4 quadrature encoders |
+| 4 | Powered USB 3.0 hub, 4 port | 1 | 1,500 | 1,500 | Camera + lidar + servo bus + audio |
+| **Base** | | | | | |
+| 5 | JGB37-520 12 V gear motor with encoder, about 110 rpm | 4 | 900 | 3,600 | In the CAD (listed as purchased) |
+| 6 | Mecanum wheel 97 mm, set of 4 (2 left, 2 right) | 1 | 4,500 | 4,500 | In the CAD |
+| 7 | 6 mm D-shaft hub couplings | 4 | 200 | 800 | |
+| 8 | Cytron MDD10A dual 10 A motor driver | 2 | 2,300 | 4,600 | JGB37 stall is about 3-4 A; 10 A continuous leaves margin, PWM+DIR is simple |
+| **Sensing** | | | | | |
+| 9 | Slamtec RPLIDAR A1M8 | 1 | 9,500 | 9,500 | In the CAD (listed as purchased) |
+| 10 | Intel RealSense D435i | 1 | 42,000 | 42,000 | Same sensor as the simulated wrist camera (RGB-D + IMU). Cheaper: Orbbec Astra / OAK-D Lite about Rs 15-20k, with driver changes |
+| 11 | BNO085 IMU breakout | 1 | 2,500 | 2,500 | Fused heading for mecanum odometry (wheel slip) |
+| 12 | FSR 402 force-sensing resistor | 2 | 700 | 1,400 | One per finger pad: the real counterpart of the simulated contact sensor |
+| 13 | ADS1115 16-bit ADC | 1 | 350 | 350 | Reads the two FSR dividers over I2C |
+| **Arm** | | | | | |
+| 14 | Serial bus servo ST3215 (12 V, 30 kg cm, 360 deg magnetic encoder) | 5 | 2,300 | 11,500 | J1, J4, J5, J6, gripper. Position, load and temperature feedback on one wire |
+| 15 | Serial bus servo ST3250 class (12 V, 50 kg cm) | 3 | 5,500 | 16,500 | J2 (two servos, as in the CAD) and J3 carry the arm's weight |
+| 16 | Bus-servo USB adapter (Waveshare / Feetech URT-1) | 1 | 700 | 700 | Half-duplex TTL, powers the chain |
+| **Power** | | | | | |
+| 17 | 4S Li-ion pack 14.8 V 5200 mAh with BMS, XT60 | 2 | 3,500 | 7,000 | Two in parallel (10.4 Ah): about 1.5 h mixed use |
+| 18 | 4S balance charger | 1 | 2,500 | 2,500 | |
+| 19 | Buck converter 12 V / 10 A (input up to 24 V or more) | 2 | 900 | 1,800 | One for drive motors, one for servos: a stalled arm must not brown out the wheels |
+| 20 | Buck converter 5 V / 5 A | 1 | 450 | 450 | ESP32, hub, lidar |
+| 21 | E-stop mushroom button 22 mm (NC) + enclosure | 1 | 450 | 450 | |
+| 22 | Automotive power relay 40 A, 12 V coil, with socket | 1 | 400 | 400 | Cuts motion power when the E-stop opens |
+| 23 | Blade fuse box 6 way + fuses (30, 15, 10, 5 A) | 1 | 600 | 600 | |
+| 24 | Master switch 30 A, XT60 pairs, 12/16/22 AWG silicone wire, ferrules, DC voltmeter | 1 | 2,300 | 2,300 | |
+| **Interaction** | | | | | |
+| 25 | USB microphone + small USB speaker | 1 | 2,000 | 2,000 | Voice stage (the desktop webcam is the laptop's own) |
+| **Mechanical** | | | | | |
+| 26 | Chassis: laser-cut 6061/5052 plates, brackets, standoffs (CH-01 to CH-10) | 1 | 12,000 | 12,000 | From the drawing pack |
+| 27 | Arm: 3D-printed PETG/CF parts, machined adapter, gears, bearings | 1 | 15,000 | 15,000 | From the arm BOM |
+| 28 | Fasteners, standoffs, cable chain, zip ties, heat-shrink | 1 | 2,500 | 2,500 | |
+| 29 | USB 3 cables (camera cable rated for flexing), misc. | 1 | 2,000 | 2,000 | |
+| | **Subtotal** | | | **185,450** | |
+| | Contingency 10 % | | | 18,550 | |
+| | **Total** | | | **about 2,04,000** | under the Rs 2.5 lakh ceiling |
+
+Where the money can go down: an OAK-D Lite instead of the D435i saves about Rs 25k; a Raspberry
+Pi 5 (8 GB) instead of the Jetson saves about Rs 25k but the animal detector then runs at
+roughly 1-2 frames per second. Where it should not: the servos on J2/J3 and the separate
+servo supply.
+
+## 2. Power budget (why these ratings)
+
+| Rail | Loads | Typical | Peak |
+|---|---|---|---|
+| 14.8 V direct | Jetson Orin Nano | 10 W | 25 W |
+| 12 V motors | 4 x JGB37 | 4 x 0.6 A = 2.4 A | 4 x 3.5 A stall = 14 A (fuse 15 A, drivers 10 A per channel) |
+| 12 V servos | 8 bus servos | 2-3 A | about 8 A with J2/J3 loaded (buck 10 A) |
+| 5 V | ESP32, hub, lidar, IMU, ADC | 1.5 A | 3 A |
+
+Battery: 10.4 Ah x 14.8 V = 154 Wh. Typical draw about 80-100 W -> about 1.5 h.
+
+## 3. ESP32 pin map
+
+| Function | GPIO | Notes |
+|---|---|---|
+| Front-left PWM / DIR | 25 / 26 | MDD10A #1 PWM1 / DIR1; PWM 20 kHz |
+| Front-right PWM / DIR | 27 / 14 | MDD10A #1 PWM2 / DIR2 |
+| Rear-left PWM / DIR | 32 / 33 | MDD10A #2 PWM1 / DIR1 |
+| Rear-right PWM / DIR | 13 / 4 | MDD10A #2 PWM2 / DIR2 |
+| Encoder FL A / B | 34 / 35 | input-only pins: add 10 k pull-ups to 3.3 V |
+| Encoder FR A / B | 36 / 39 | input-only pins: add 10 k pull-ups to 3.3 V |
+| Encoder RL A / B | 18 / 19 | |
+| Encoder RR A / B | 16 / 17 | |
+| I2C SDA / SCL | 21 / 22 | BNO085 (0x4A), ADS1115 (0x48); 4.7 k pull-ups to 3.3 V |
+| E-stop sense | 23 | switched 14.8 V through an optocoupler or a 47 k / 10 k divider |
+| USB | - | micro-ROS serial to the Jetson |
+
+Power the encoders from the ESP32's 3.3 V pin, not 5 V: the ESP32 inputs are not 5 V tolerant.
+Avoid GPIO 0, 2, 5, 12, 15 (boot strapping) and 6-11 (flash).
+
+Force pads: each FSR 402 from 3.3 V to an ADS1115 input, 10 k from that input to ground.
+Calibrate each pad against a kitchen scale (FSRs are non-linear and drift: good for
+"contact / too hard", about +-15 % for the force value). A node on the Jetson publishes the two
+values in newtons on `/gripper/force_raw`; `gripper_force_controller` is started with
+`force_source:=topic` and nothing above it changes. The bus servos also report their load,
+which gives a second, independent grip estimate.
+
+## 4. Build order (each step is testable before the next)
+
+1. Power tree on the bench with a current-limited supply; check every rail and the E-stop relay before any electronics are connected.
+2. ESP32 + one motor + encoder: closed-loop speed. Then four wheels and the mecanum kinematics.
+3. Jetson + lidar + ESP32 on the chassis: teleop, odometry, SLAM, Nav2 (the simulation's Nav2 parameters are the starting point; the lidar self-filter for the standoffs is needed, see the README).
+4. Arm on the bench: servo IDs, limits, then ros2_control hardware interface and MoveIt.
+5. Wrist camera calibration (hand-eye), colour detector thresholds under real light.
+6. Gripper force pads; then the full mission.
+
+## 5. What does not transfer from simulation for free
+
+- Colour thresholds (HSV) depend on lighting; expect to retune and to add white balance.
+- Mecanum odometry slips; the BNO085 heading and AMCL carry it.
+- The simulated grip force is a physics-engine contact force. FSRs are much coarser.
+- A 4 cm object at 2 m is about 5 pixels wide at 320x240: run the real camera at 640x480 or more.

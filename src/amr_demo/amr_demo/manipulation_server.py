@@ -4,19 +4,25 @@
 Services
   /manipulation/pick      amr_interfaces/PickObject   object pose (any TF frame) + size
   /manipulation/place     amr_interfaces/PlaceObject  place pose (object centre), any frame
-  /manipulation/arm_pose  amr_interfaces/SetArmPose   tuck | look | candle
+  /manipulation/arm_pose  amr_interfaces/SetArmPose   tuck | look | scan | candle
 
 Pick - the object is never moved by anything but the gripper:
   1 open the gripper, move the TCP 0.12 m above the object, tool pointing down
   2 refine position and face yaw with the wrist camera (/detected_object_base)
-  3 straight-line descent, close the fingers (effort-limited position control, 20 N)
-  4 contact check from the finger joints: an empty gripper closes to -8 mm per finger,
-    a 40 mm box stops them near 0
-  5 friction lift of 3 cm, then check the box rose with the gripper (simulator pose)
-  6 only after 4 and 5 pass, lock the grasp: a gz DetachableJoint system is added to the
-    robot at run time between link6 and the box, at the pose the fingers hold it
-    (the plugin attaches when it is loaded, so it cannot be in the URDF). MoveIt gets the
-    box as an attached collision object.
+  3 straight-line descent, force-controlled close (gripper_force_controller): contact
+    is detected by the finger-pad contact sensors and the grip force is regulated to
+    `grip_force` newtons, far below the 20 N the joints could apply
+  4 no contact force before the fingers pass -6 mm = nothing between the fingers
+  5 friction lift of 3 cm; the object is held if the measured grip force and the finger
+    gap are unchanged after the lift (the simulator pose is only logged as evidence)
+  6 carrying. Default (use_grasp_lock:=true): after the force-controlled grasp and the
+    lift check have passed, the simulator grasp lock (a gz DetachableJoint between link6
+    and the box) is added and the fingers are frozen at the grasp gap. Reason: carried by
+    friction alone (use_grasp_lock:=false, 5 N per finger) the object was dropped in 1 of
+    6 room-to-room carries on 2026-11-10 (it creeps down the pads while the base drives).
+    Cost: Gazebo computes no finger-object contact for a locked box, so the grip force is
+    measured during grasp and lift but NOT while carrying. MoveIt gets the box as an
+    attached collision object in both modes.
   7 lift and tuck (gripper top-down beside J1, inside the footprint)
 Place: above the place point, straight-line descent, unlock (detach topic), open,
 retreat, tuck, then check the box is at rest at the place height (simulator pose).
@@ -53,9 +59,10 @@ REACH = (0.155, 0.285)                # floor top-down reach from the J1 axis (M
 NAMED = {                             # joint-space named poses (arm_joint1..6)
     'tuck': [math.pi / 2, 0.132, 1.314, 1.682, 0.0, 0.0],   # top-down, 0.16 m left of J1
     'look': [0.0, 0.0, 0.3, 1.445, 0.0, 0.0],               # wrist camera 0.56 m, 35 deg down
+    'scan': [0.0, 0.0, 0.3, 1.044, 0.0, 0.0],               # same, 12 deg down: room scan
     'candle': [0.0] * 6,
 }
-OPEN, CLOSE = 0.012, -0.008           # finger targets (m): 64 mm opening / squeeze
+OPEN, CLOSE = 0.014, -0.008           # finger targets (m): 68 mm opening / squeeze
 EMPTY_BELOW = -0.005                  # a finger below this after closing touched nothing
 
 
@@ -73,6 +80,9 @@ class ManipulationServer(Node):
         self.declare_parameter('pregrasp_height', 0.12)
         self.declare_parameter('grasp_above_centre', 0.008)
         self.declare_parameter('lift_check', 0.03)
+        self.declare_parameter('use_grasp_lock', True)
+        self.declare_parameter('debug_fix', False)
+        self.declare_parameter('grip_force', 3.0)      # N per finger (80 g box: 0.4 N needed)
         self.world = self.get_parameter('world_name').value
         self.robot = self.get_parameter('robot_model').value
         with open(self.get_parameter('rooms_file').value) as fh:
@@ -133,6 +143,22 @@ class ManipulationServer(Node):
                         yaw_of(b.pose.orientation)))
         if len(pts) < 2:        # with the Gazebo GUI on, the detector runs at ~1-2 Hz
             return None
+        self.log('camera fix samples (x, y mm): ' + ' '.join(
+            f'({p[0]*1000:.0f},{p[1]*1000:.0f})' for p in pts))
+        if self.get_parameter('debug_fix').value:
+            self.log('  stamps: ' + ' '.join(
+                f'{m.header.stamp.sec + m.header.stamp.nanosec * 1e-9:.2f}' for m in fresh)
+                + f'  now {self.get_clock().now().nanoseconds * 1e-9:.2f}')
+            self.log('  joints: ' + ' '.join(f'{k[-1]}={v:.4f}' for k, v in
+                                             sorted(self.arm.joints.items())))
+            try:
+                t = self.tf.lookup_transform(PLANNING_FRAME, 'link6', Time())
+                tr = t.transform.translation
+                self.log(f'  TF link6 in base: ({tr.x:.4f}, {tr.y:.4f}, {tr.z:.4f})')
+            except Exception as e:  # noqa: BLE001
+                self.log(f'  TF link6 failed: {e}')
+            self.log('  gz link6: ' + ' '.join(self.gz('model', '-m', self.robot, '-l',
+                                                       'link6', '-p').split()[-12:]))
         return tuple(statistics.median(p[i] for p in pts) for i in range(4))
 
     def gz(self, *args, timeout=10):
@@ -294,28 +320,38 @@ class ManipulationServer(Node):
         ok, why = self.arm.move_pose(make_pose(x, y, h, top_down_quat(yaw)))
         if not ok:
             return False, f'pre-grasp motion failed: {why}'
-        # 2 camera refinement from directly above
-        fix = self.camera_fix()
-        note = 'no camera fix (using the estimate)'
-        if fix is not None:
+        # 2 camera refinement from directly above, repeated until it stops moving the
+        #   target (visual servoing: each fix is taken in nearly the final arm pose, so
+        #   arm-pose-dependent errors cancel instead of adding up)
+        note, moved = 'no camera fix (using the estimate)', []
+        for it in range(3):
+            fix = self.camera_fix()
+            if fix is None:
+                break
             fx, fy, fz, fyaw = fix
             d = math.hypot(fx - x, fy - y)
-            if d < 0.25:     # the view from above is the best measurement we have
-                x, y = fx, fy
-                zc = max(fz - size[2] / 2, size[2] / 2)
-                yaw = self.grasp_yaw(x, y, fyaw)
-                note = f'camera fix moved the target {d*1000:.0f} mm, face yaw {math.degrees(fyaw):.0f} deg'
-            else:
+            self.log(f'camera fix {it + 1}: ({fx:.3f}, {fy:.3f}, {fz:.3f}) base, '
+                     f'{d*1000:.0f} mm from the current target ({x:.3f}, {y:.3f})')
+            if d >= 0.25:
                 note = f'camera fix {d:.2f} m away from the estimate - ignored'
+                break
+            moved.append(d * 1000)
+            x, y = fx, fy            # the view from above is the best measurement we have
+            zc = max(fz - size[2] / 2, size[2] / 2)
+            yaw = self.grasp_yaw(x, y, fyaw)
+            note = ('camera fix moved the target ' + ' + '.join(f'{m:.0f}' for m in moved)
+                    + f' mm, face yaw {math.degrees(fyaw):.0f} deg')
+            r = math.hypot(x - J1_XY[0], y - J1_XY[1])
+            if not REACH[0] <= r <= REACH[1]:
+                self.arm.move_joints(NAMED['look'], vel=0.5)
+                return False, (f'refined object at base ({x:.3f}, {y:.3f}) R={r:.3f} outside '
+                               f'reach {REACH}; move the base')
+            if it > 0 and d < 0.004:
+                break                # converged: no need to move again
+            ok, why = self.arm.move_pose(make_pose(x, y, h, top_down_quat(yaw)))
+            if not ok:
+                return False, f'aligned pre-grasp failed: {why}'
         self.log(note)
-        r = math.hypot(x - J1_XY[0], y - J1_XY[1])
-        if not REACH[0] <= r <= REACH[1]:
-            self.arm.move_joints(NAMED['look'], vel=0.5)
-            return False, (f'refined object at base ({x:.3f}, {y:.3f}) R={r:.3f} outside reach '
-                           f'{REACH}; move the base')
-        ok, why = self.arm.move_pose(make_pose(x, y, h, top_down_quat(yaw)))
-        if not ok:
-            return False, f'aligned pre-grasp failed: {why}'
         q = top_down_quat(yaw)
         zg = zc + self.get_parameter('grasp_above_centre').value
         ok, frac = self.arm.move_line([make_pose(x, y, zg, q)], vel=0.1)
@@ -323,57 +359,72 @@ class ManipulationServer(Node):
             self.arm.move_line([make_pose(x, y, h, q)])
             return False, f'descent blocked (cartesian fraction {frac:.2f})'
         # 3-4 close and check contact
-        f = self.arm.gripper(CLOSE, settle=2.5)
-        if any(v < EMPTY_BELOW for v in f):
+        want_f = self.get_parameter('grip_force').value
+        g_ok, g_msg, g_force, width = self.arm.grasp(want_f)
+        if not g_ok:
             self.arm.gripper(OPEN, settle=1.0)
             self.arm.move_line([make_pose(x, y, h, q)])
-            return False, f'grasp missed: fingers closed to {f[0]*1000:.1f}/{f[1]*1000:.1f} mm'
-        width = 40.0 + 1000 * (f[0] + f[1])
-        model, why = self.resolve_held_model(oid)
-        if model is None:
+            return False, f'grasp missed: {g_msg}'
+        self.log(f'grip: {g_msg}')
+        use_lock = self.get_parameter('use_grasp_lock').value
+        model, why = self.resolve_held_model(oid)    # test evidence (and the lock's target)
+        self.log(f'simulator model in the gripper: {why}')
+        if model is None and use_lock:
             self.arm.gripper(OPEN, settle=1.0)
             self.arm.move_line([make_pose(x, y, h, q)])
             return False, f'grasp check failed: {why}'
-        self.log(f'simulator model in the gripper: {why}')
         # 5 friction lift
-        gz0 = self.gz_pose(model)
+        gz0 = self.gz_pose(model) if model else None
         ok, frac = self.arm.move_line([make_pose(x, y, zg + self.get_parameter('lift_check').value, q)],
                                       vel=0.05)
         time.sleep(0.5)
-        gz1 = self.gz_pose(model)
+        gz1 = self.gz_pose(model) if model else None
         rise = (gz1[2] - gz0[2]) if (gz0 and gz1) else float('nan')
-        if not ok or not rise > 0.02:
+        st = self.arm.grip_status()
+        held = st is not None and min(st[0], st[1]) > 0.5 * want_f and abs(st[2] - width) < 3.0
+        self.log(f'lift check: grip force {st[0]:.2f}/{st[1]:.2f} N, gap {st[2]:.1f} mm '
+                 f'(was {width:.1f}) -> {"held" if held else "LOST"}; simulator: box rose '
+                 f'{rise*1000:.0f} mm' if st else 'lift check: no gripper status')
+        if not ok or not held:
             self.arm.gripper(OPEN, settle=1.0)
             self.arm.move_line([make_pose(x, y, h, q)])
-            return False, f'friction lift failed: box rose {rise*1000:.0f} mm (lift ok={ok})'
-        # 6 lock the grasp only now
-        topic, why = self.gz_lock(model)
-        if topic is None:
-            self.arm.gripper(OPEN, settle=1.0)
-            return False, f'grasp lock failed: {why}'
+            return False, (f'friction lift failed: grip force '
+                           f'{(st[0] if st else 0):.2f}/{(st[1] if st else 0):.2f} N after the '
+                           f'lift, simulator rise {rise*1000:.0f} mm (lift ok={ok})')
+        g_force = (st[0], st[1])
+        # 6 carry: friction at the regulated grip force (or the optional simulator lock)
+        topic = None
+        if use_lock:
+            self.arm.grip_hold()     # fingers stay at the grasp gap (no contact when locked)
+            topic, why = self.gz_lock(model)
+            if topic is None:
+                self.arm.gripper(OPEN, settle=1.0)
+                return False, f'grasp lock failed: {why}'
         self.held = (oid, topic, model)
         self.arm.attach_box(oid, size)
         ok, frac = self.arm.move_line([make_pose(x, y, h, q)], vel=0.1)
-        # the lock must make the box follow the gripper exactly (box centre 8 mm below TCP)
+        ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
         time.sleep(0.5)
-        gz_l = self.gz_pose(model)
-        follow = (gz_l[2] - gz1[2]) if (gz_l and gz1) else float('nan')
-        want = h - (zg + self.get_parameter('lift_check').value)
-        self.log(f'lock check: box rose {follow*1000:.0f} mm while the TCP rose {want*1000:.0f} mm')
-        if not abs(follow - want) < 0.01:
-            self.gz_unlock(topic)
+        st = self.arm.grip_status()
+        gz2 = self.gz_pose(model) if model else None
+        carried = f'{gz2[2]:.3f}' if gz2 else '?'
+        if not use_lock and (st is None or min(st[0], st[1]) < 0.5 * want_f
+                             or abs(st[2] - width) > 3.0):
             self.held = None
             self.arm.detach_box(oid)
             self.arm.remove(oid)
             self.arm.gripper(OPEN, settle=1.0)
-            return False, (f'grasp lock not holding: box rose {follow*1000:.0f} mm for a '
-                           f'{want*1000:.0f} mm lift')
-        ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
-        gz2 = self.gz_pose(model)
-        carried = f'{gz2[2]:.3f}' if gz2 else '?'
-        return ok2, (f'{oid} [{model}] grasped ({note}); finger gap {width:.1f} mm, friction lift '
-                     f'{rise*1000:.0f} mm, locked; carried at z={carried} m'
-                     + ('' if ok2 else f'; tuck failed: {why2}'))
+            return False, (f'object lost while moving to the carry pose: grip force '
+                           f'{(st[0] if st else 0):.2f}/{(st[1] if st else 0):.2f} N, '
+                           f'simulator z={carried}')
+        if not use_lock and st:
+            g_force = (st[0], st[1])
+        return ok2, (f'{oid} [{model}] grasped ({note}); finger gap {width:.1f} mm, grip force '
+                     f'{g_force[0]:.1f}/{g_force[1]:.1f} N measured '
+                     f'{"after the lift" if use_lock else "in the carry pose"} (target '
+                     f'{want_f:.1f} N, safe limit 6 N), friction lift {rise*1000:.0f} mm, '
+                     f'{"then simulator lock for the carry" if use_lock else "held by friction"}'
+                     f'; carried at z={carried} m' + ('' if ok2 else f'; tuck failed: {why2}'))
 
     # ------------------------------------------------------------------ place
     def add_surfaces(self):
@@ -417,26 +468,43 @@ class ManipulationServer(Node):
             for s in surfaces:
                 self.arm.remove(s)
             return False, f'pre-place motion failed: {why}'
-        ok, frac = self.arm.move_line([make_pose(x, y, zc + 0.007, q)], vel=0.05)
+        st = self.arm.grip_status()
+        if topic is None and (st is None or min(st[0], st[1]) < 0.3):
+            self.held = None
+            self.arm.detach_box(oid)
+            self.arm.remove(oid)
+            return False, ('the object is no longer in the gripper (no grip force before '
+                           'placing): it was dropped on the way')
+        # stop 2 mm above the surface: pressing the object into it (the old 1 mm
+        # over-travel) loaded the pads far above the grip force
+        down = 0.010
+        ok, frac = self.arm.move_line([make_pose(x, y, zc + down, q)], vel=0.05)
         if not ok:
             return False, f'place descent blocked (fraction {frac:.2f})'
-        self.gz_unlock(topic)
+        if topic:
+            self.gz_unlock(topic)
         self.arm.gripper(OPEN, settle=1.5)
-        # released? lift 15 mm and check the box stayed down; if not, detach again
+        # released? lift 15 mm and check the grip force is gone (and, with the simulator
+        # lock, that the box stayed down; if not, detach again)
         released = False
         for k in range(4):
-            gz_a = self.gz_pose(model)
+            gz_a = self.gz_pose(model) if model else None
             self.arm.move_line([make_pose(x, y, zc + 0.022, q)], vel=0.05)
             time.sleep(0.3)
-            gz_b = self.gz_pose(model)
-            if gz_a and gz_b and gz_b[2] - gz_a[2] < 0.005:
+            gz_b = self.gz_pose(model) if model else None
+            st = self.arm.grip_status()
+            free = st is not None and max(st[0], st[1]) < 0.3
+            stayed = (gz_b[2] - gz_a[2] < 0.005) if (gz_a and gz_b) else free
+            if stayed and (free or topic):
                 released = True
                 break
-            self.log(f'box still locked to the gripper (try {k + 1}); detaching again')
-            self.arm.move_line([make_pose(x, y, zc + 0.007, q)], vel=0.05)
-            self.gz_unlock(topic)
+            self.log(f'object still in the gripper (try {k + 1}); releasing again')
+            self.arm.move_line([make_pose(x, y, zc + down, q)], vel=0.05)
+            if topic:
+                self.gz_unlock(topic)
+            self.arm.gripper(OPEN, settle=1.5)
         if not released:
-            return False, 'could not release the box (detach not acknowledged by Gazebo)'
+            return False, 'could not release the object'
         self.held = None
         self.arm.detach_box(oid)
         self.arm.remove(oid)
@@ -445,9 +513,9 @@ class ManipulationServer(Node):
             self.arm.remove(s)
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
         time.sleep(1.0)
-        gzp = self.gz_pose(model)
-        if gzp is None:
-            return False, 'released, but no simulator pose to verify'
+        gzp = self.gz_pose(model) if model else None
+        if gzp is None:      # hardware-like case: the executive verifies with the camera
+            return True, f'{oid} released' + ('' if ok2 else f'; tuck failed: {why2}')
         want = PoseStamped()
         want.header.frame_id = PLANNING_FRAME
         want.pose = place_base.pose            # requested point, as seen before releasing

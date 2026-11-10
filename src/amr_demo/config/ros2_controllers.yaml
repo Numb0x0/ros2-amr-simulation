@@ -6,8 +6,8 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
     arm_controller:
       type: joint_trajectory_controller/JointTrajectoryController
-    gripper_controller:
-      type: position_controllers/JointGroupPositionController
+    gripper_controller:      # finger FORCE commands (N) from gripper_force_controller
+      type: forward_command_controller/ForwardCommandController
 
 arm_controller:
   ros__parameters:
@@ -22,3 +22,4 @@ arm_controller:
 gripper_controller:
   ros__parameters:
     joints: [finger_left_joint, finger_right_joint]
+    interface_name: effort

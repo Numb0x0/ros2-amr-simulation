@@ -1,0 +1,4 @@
+# macOS side only (Python 3.9-3.12). Installed into hri/.venv, not into the ROS container.
+mediapipe>=0.10.9,<0.10.22
+opencv-contrib-python>=4.8
+numpy

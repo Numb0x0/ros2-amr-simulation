@@ -1,0 +1,77 @@
+ad6c094 Multi-colour perception, objects in several rooms, delivery to any room
+d272cb5 Second end-to-end success from another start pose; README results
+build: Summary: 3 packages finished [1.46s]
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Navigate to Room C, identify the blue object and deliver it to Room A
+Command: "Navigate to Room C, identify the blue object and deliver it to Room A"
+  [PARSING] Navigate to Room C, identify the blue object and deliver it to Room A
+  [PARSED] {"intent": "pick_and_place", "object_colour": "blue", "object_type": "object", "source_room": "C", "destination_room": "A", "surface": null}
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for the blue object in Room C
+  [FOUND] camera: blue object at (6.51, 2.93) odom, 1.01 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] blue_object at (6.508, 2.959) odom (attempt 1)
+  [PICKED] blue_object [blue_box_c] grasped (camera fix moved the target 4 mm, face yaw 9 deg); finger gap 39.9 mm, friction lift 30 mm, locked; carried at z=0.210 m
+  [NAV_TO_DESTINATION] Room A, floor drop zone
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [PLACE] blue object on the floor drop zone of Room A
+  [PLACED] blue_object [blue_box_c] released; simulator pose (-6.009, 2.373, 0.020), 98 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] blue object delivered to Room A (floor drop zone); camera sees it at (-5.99, 2.26, 0.04) map, 1 cm from the intended point; total 177 s
+SUCCESS: blue object delivered to Room A (floor drop zone); camera sees it at (-5.99, 2.26, 0.04) map, 1 cm from the intended point; total 177 s
+truth now:
+  amr          ( -6.026,   1.712, -0.000)  Room A
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.009,   2.373,  0.020)  Room A  moved 12.23 m from its start
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Pick up the green object from Room F and bring it to Room D
+Command: "Pick up the green object from Room F and bring it to Room D"
+  [PARSING] Pick up the green object from Room F and bring it to Room D
+  [PARSED] {"intent": "pick_and_place", "object_colour": "green", "object_type": "object", "source_room": "F", "destination_room": "D", "surface": null}
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for the green object in Room F
+  [FOUND] camera: green object at (7.58, 0.50) odom, 1.53 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] green_object at (7.579, 0.474) odom (attempt 1)
+  [PICKED] green_object [green_box_f] grasped (camera fix moved the target 5 mm, face yaw -11 deg); finger gap 39.9 mm, friction lift 30 mm, locked; carried at z=0.214 m
+  [NAV_TO_DESTINATION] Room D, floor drop zone
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] to the Room D door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, -2.2)
+  [PLACE] green object on the floor drop zone of Room D
+  [PLACED] green_object [green_box_f] released; simulator pose (-6.091, -2.292, 0.020), 79 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] green object delivered to Room D (floor drop zone); camera sees it at (-6.01, -2.27, 0.03) map, 1 cm from the intended point; total 205 s
+SUCCESS: green object delivered to Room D (floor drop zone); camera sees it at (-6.01, -2.27, 0.03) map, 1 cm from the intended point; total 205 s
+truth now:
+  amr          ( -6.084,  -1.631, -0.000)  Room D
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.009,   2.373,  0.020)  Room A  moved 12.23 m from its start
+  green_box_f  ( -6.091,  -2.292,  0.020)  Room D  moved 12.45 m from its start
+src/amr_demo/scripts/demo_test.sh: line 12:  4578 Killed                  ros2 launch amr_demo demo.launch.py use_rviz:=${USE_RVIZ:-false} gui:=${GUI:-false} x:=$X y:=$Y yaw:=$YAW > $OUT/demo_launch.log 2>&1
+DEMO_TEST_DONE
+EXIT=0
