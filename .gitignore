@@ -1,9 +1,39 @@
+# colcon
 build/
 install/
 log/
+
+# Python
 __pycache__/
 *.pyc
-.DS_Store
+.venv/
+venv/
+.pytest_cache/
+
+# Run-time output
+test_output/
+camera_snapshots/
+recordings/
 frames_*.gv
 frames_*.pdf
-camera_snapshots/
+*.bag
+*.db3
+*.mcap
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Editors, OS, local tooling
+.DS_Store
+.idea/
+.vscode/
+
+# Course exercise kept outside this project
+pid_results/
+src/pid_waypoint/
+
+# Full Fusion 360 working folder; the published subset is cad/
+Mecanum_Robot_Chassis/

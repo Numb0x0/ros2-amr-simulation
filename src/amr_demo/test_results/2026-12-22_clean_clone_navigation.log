@@ -1,0 +1,46 @@
+# Clean-clone check, 22 Dec 2026, RoboStack ROS 2 Jazzy on x86-64, 2 CPU cores. demo_test.sh "Go to Room B" "Where are you?"
+# SDF warnings and shell kill messages removed, workspace path shortened.
+build: Summary: 3 packages finished [2.04s]
+actions: /arm_controller/follow_joint_trajectory /assisted_teleop /backup /compute_and_track_route /compute_path_through_poses /compute_path_to_pose /compute_route /dock_robot /drive_on_heading /execute_task /execute_trajectory /follow_gps_waypoints /follow_path /follow_waypoints /move_action /navigate_through_poses /navigate_to_pose /smooth_path /spin /undock_robot /wait 
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          (no pose)
+  red_box      (no pose)
+  red_box_b    (no pose)
+  green_box_b  (no pose)
+  blue_box_b   (no pose)
+  blue_box_c   (no pose)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Go to Room B
+Command: "Go to Room B"
+  [PARSING] Go to Room B
+  [PARSED] {"intent": "navigate", "destination_room": "B"}
+  [NAVIGATING] to Room B
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [DONE] Room B: arrived, estimated error 0.24 m
+SUCCESS: Room B: arrived, estimated error 0.24 m
+truth now:
+  amr          ( -0.011,   2.036, -0.000)  Room B
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    (no pose)
+  green_box_b  (no pose)
+  blue_box_b   (no pose)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Where are you?
+Command: "Where are you?"
+  [REPLY] I am in Room B at (-0.01, 1.96), heading 89 deg; state IDLE: Room B: arrived, estimated error 0.24 m
+SUCCESS: I am in Room B at (-0.01, 1.96), heading 89 deg; state IDLE: Room B: arrived, estimated error 0.24 m
+truth now:
+  amr          (no pose)
+  red_box      (no pose)
+  red_box_b    (no pose)
+  green_box_b  (no pose)
+  blue_box_b   (no pose)
+  blue_box_c   (no pose)
+  green_box_f  (no pose)
+DEMO_TEST_DONE

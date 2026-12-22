@@ -1,0 +1,38 @@
+# Clean-clone check, 22 Dec 2026, RoboStack ROS 2 Jazzy on x86-64, 2 CPU cores. manip_test.sh (3 N, friction-only carry)
+# SDF warnings and shell kill messages removed, workspace path shortened.
+controllers: name='arm_controller', state='active' name='gripper_controller', state='active' name='joint_state_broadcaster', state='unconfigured' 
+box truth at start:  [-6.300000 3.600000 0.020000]  [0.000000 -0.000000 -0.000000] 
+/world/amr_building/entity/system/add
+[move_group-1] [92mYou can start planning now![0m
+pose   -> True: MoveIt error code 1  (8s)
+        box truth [-6.300000 3.600000 0.020000]   [0.000000 -0.000000 -0.000000]
+look-pose camera: no detection (box may be below the view at 0.345 m)
+pregrasp move (True, 'MoveIt error code 1')
+pregrasp image (240, 320, 3): strict red px 5505, loose red px 5505
+  loose-red HSV median [  0. 189. 217.], bbox x 120-194 y 61-139
+  depth: finite 69992/76800, min 0.070, median 0.170
+  detections so far: 26
+  image frame camera_optical_frame stamp 28.000000000; node now 28.049
+  TF base_link <- camera_optical_frame at image stamp FAILED: Lookup would require extrapolation into the past.  Requested time 28.000000 but the earliest data is at time 28.060000, when looking up transform from frame [camera_optical_frame] to frame [base_link]
+  TF latest stamp 29.290000000
+  TF odom <- camera_optical_frame at image stamp FAILED: Lookup would require extrapolation into the past.  Requested time 28.000000 but the earliest data is at time 28.070000, when looking up transform from frame [camera_optical_frame] to frame [odom]
+  TF latest stamp 29.710000000
+pick   -> False: object lost while moving to the carry pose: grip force 0.00/0.00 N, simulator z=0.020  (94s)
+        box truth [-6.437110 3.506370 0.020000]   [0.000000 0.000000 0.394617]
+pose   -> True: MoveIt error code 1  (1s)
+        box truth [-6.437110 3.506370 0.020000]   [0.000000 0.000000 0.394617]
+MANIP_TEST 2/3 calls OK
+--- manipulation server log
+[INFO] [1797960673.693498909] [manipulation_server]: manipulation server ready
+[INFO] [1797960715.076760145] [manipulation_server]: pick red_box: estimate (0.355, 0.010, 0.020) base, R=0.230
+[INFO] [1797960720.976536550] [manipulation_server]: camera fix samples (x, y mm): (351,0) (351,0) (351,0) (351,0) (351,0)
+[INFO] [1797960720.976820201] [manipulation_server]: camera fix 1: (0.351, 0.000, 0.037) base, 10 mm from the current target (0.355, 0.010)
+[INFO] [1797960725.086001845] [manipulation_server]: camera fix samples (x, y mm): (351,0) (351,0) (351,0) (351,0) (351,0)
+[INFO] [1797960725.087663479] [manipulation_server]: camera fix 2: (0.351, 0.000, 0.037) base, 0 mm from the current target (0.351, 0.000)
+[INFO] [1797960725.088074007] [manipulation_server]: camera fix moved the target 10 + 0 mm, face yaw -1 deg
+[INFO] [1797960741.869085758] [manipulation_server]: grip: holding: contact after 4.27 s, measured force 2.99 / 2.99 N (target 3.0 N, peak 2.99 N, limit 6.0 N), gap 40.3 mm
+[INFO] [1797960761.679874678] [manipulation_server]: simulator model in the gripper: red_box is 6 mm from the TCP
+[INFO] [1797960781.208903001] [manipulation_server]: lift check: grip force 3.00/3.00 N, gap 40.0 mm (was 40.3) -> held; simulator: box rose 30 mm
+[INFO] [1797960808.670592749] [manipulation_server]: PICK -> False: object lost while moving to the carry pose: grip force 0.00/0.00 N, simulator z=0.020
+--- detector log
+MANIPTEST_DONE

@@ -1,0 +1,42 @@
+# Clean-clone check, 22 Dec 2026, RoboStack ROS 2 Jazzy on x86-64, 2 CPU cores. GRASP_LOCK=true GRIP_FORCE=5.0 manip_test.sh (the demo settings)
+# SDF warnings and shell kill messages removed, workspace path shortened.
+controllers: name='joint_state_broadcaster', state='active' name='gripper_controller', state='active' 
+box truth at start:  [-6.300000 3.600000 0.020000]  [0.000000 -0.000000 0.000000] 
+/world/amr_building/entity/system/add
+[move_group-1] [92mYou can start planning now![0m
+pose   -> True: MoveIt error code 1  (7s)
+        box truth [-6.300000 3.600000 0.020000]   [0.000000 -0.000000 -0.000000]
+look-pose camera: no detection (box may be below the view at 0.345 m)
+pregrasp move (True, 'MoveIt error code 1')
+pregrasp image (240, 320, 3): strict red px 5333, loose red px 5333
+  loose-red HSV median [  0. 189. 217.], bbox x 127-200 y 63-140
+  depth: finite 69992/76800, min 0.070, median 0.172
+  detections so far: 25
+  image frame camera_optical_frame stamp 23.000000000; node now 23.102
+  TF base_link <- camera_optical_frame at image stamp FAILED: Lookup would require extrapolation into the past.  Requested time 23.000000 but the earliest data is at time 23.150000, when looking up transform from frame [camera_optical_frame] to frame [base_link]
+  TF latest stamp 24.580000000
+  TF odom <- camera_optical_frame at image stamp FAILED: Lookup would require extrapolation into the past.  Requested time 23.000000 but the earliest data is at time 23.150000, when looking up transform from frame [camera_optical_frame] to frame [odom]
+  TF latest stamp 25.080000000
+pick   -> True: red_box [red_box] grasped (camera fix moved the target 11 + 0 mm, face yaw 1 deg); finger gap 40.3 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m  (108s)
+        box truth [-6.458710 3.379370 0.183974]   [0.029126 0.009081 1.571210]
+place  -> True: red_box [red_box] released; simulator pose (-6.301, 3.578, 0.020) (no map TF to compare)  (67s)
+        box truth [-6.301170 3.578220 0.020000]   [-0.000000 0.000000 0.001876]
+pose   -> True: MoveIt error code 1  (1s)
+        box truth [-6.301170 3.578220 0.020000]   [-0.000000 0.000000 0.001876]
+MANIP_TEST 4/4 calls OK
+--- manipulation server log
+[INFO] [1797960900.336458394] [manipulation_server]: manipulation server ready
+[INFO] [1797960940.248950466] [manipulation_server]: pick red_box: estimate (0.355, 0.010, 0.020) base, R=0.230
+[INFO] [1797960945.054232555] [manipulation_server]: camera fix samples (x, y mm): (351,0) (351,0) (351,0) (351,0) (351,0)
+[INFO] [1797960945.054832197] [manipulation_server]: camera fix 1: (0.351, 0.000, 0.037) base, 11 mm from the current target (0.355, 0.010)
+[INFO] [1797960948.335021338] [manipulation_server]: camera fix samples (x, y mm): (351,0) (351,0) (351,0) (351,0) (351,0)
+[INFO] [1797960948.335307750] [manipulation_server]: camera fix 2: (0.351, 0.000, 0.038) base, 0 mm from the current target (0.351, 0.000)
+[INFO] [1797960948.336314020] [manipulation_server]: camera fix moved the target 11 + 0 mm, face yaw 1 deg
+[INFO] [1797960962.635428420] [manipulation_server]: grip: holding: contact after 4.05 s, measured force 4.87 / 4.96 N (target 5.0 N, peak 4.96 N, limit 6.0 N), gap 40.3 mm
+[INFO] [1797960984.205579972] [manipulation_server]: simulator model in the gripper: red_box is 6 mm from the TCP
+[INFO] [1797961012.052235004] [manipulation_server]: lift check: grip force 4.96/4.96 N, gap 40.0 mm (was 40.3) -> held; simulator: box rose 30 mm
+[INFO] [1797961047.860134134] [manipulation_server]: PICK -> True: red_box [red_box] grasped (camera fix moved the target 11 + 0 mm, face yaw 1 deg); finger gap 40.3 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift
+[INFO] [1797961054.473963038] [manipulation_server]: place red_box: (0.330, 0.000, 0.020) base, R=0.205
+[INFO] [1797961121.949877242] [manipulation_server]: PLACE -> True: red_box [red_box] released; simulator pose (-6.301, 3.578, 0.020) (no map TF to compare)
+--- detector log
+MANIPTEST_DONE

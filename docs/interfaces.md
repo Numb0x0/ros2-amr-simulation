@@ -1,6 +1,6 @@
 # ROS 2 interfaces
 
-Everything a client (terminal, chat box, voice app) needs is in the first table.
+Everything a client such as a terminal or an app needs is in the first table. The rest is internal.
 
 ## Client API
 
@@ -16,9 +16,21 @@ Everything a client (terminal, chat box, voice app) needs is in the first table.
 | `/detector/debug_image` | `sensor_msgs/Image` | robot -> client | Wrist camera with colour detections |
 | `/safety/debug_image` | `sensor_msgs/Image` | robot -> client | Wrist camera with animal detections |
 
-Mission states: `PARSING, PARSED, NAV_TO_SOURCE, NAVIGATING, SEARCH, FOUND, APPROACH_OBJECT, PICK, PICK_RETRY, PICKED, NAV_TO_DESTINATION, APPROACH_SURFACE, ALIGNED, PLACE, PLACED, VERIFY, SCAN, ALERT, DONE, FAILED, STOPPED, REPLY`.
+**Mission states:** `PARSING, PARSED, NAV_TO_SOURCE, NAVIGATING, SEARCH, FOUND, APPROACH_OBJECT, PICK, PICK_RETRY, PICKED, NAV_TO_DESTINATION, APPROACH_SURFACE, ALIGNED, PLACE, PLACED, VERIFY, SCAN, ALERT, DONE, FAILED, STOPPED, REPLY`.
 
-Commands understood (see `scripts/test_task_parser.py`, 39 cases): go to Room X; find the <colour> object in Room X; pick up the <colour> object from Room X and deliver it to Room Y [on the table]; go to Room X and inspect for animals; where are you; show me what your camera sees; stop; resume; return to the home position; hi.
+**Commands understood** (all variants are in `src/amr_demo/test/test_task_parser.py`)
+
+```text
+go to Room X
+find the <red|green|blue> object in Room X
+pick up the <colour> object from Room X and deliver it to Room Y [on the table]
+go to Room X and inspect for animals
+where are you
+show me what your camera sees
+stop
+resume
+return to the home position
+```
 
 ## Internal interfaces
 
@@ -33,7 +45,7 @@ Commands understood (see `scripts/test_task_parser.py`, 39 cases): go to Room X;
 | `/gripper/position_command` | `std_msgs/Float64MultiArray` | arm_client | gripper_force_controller |
 | `/gripper/force` | `std_msgs/Float32MultiArray` [left N, right N] | gripper_force_controller | anyone |
 | `/gripper/state` | `std_msgs/String` JSON, latched | gripper_force_controller | executive, apps |
-| `/gripper/force_raw` | `std_msgs/Float32MultiArray` | **hardware force-sensor driver** | gripper_force_controller (`force_source:=topic`) |
+| `/gripper/force_raw` | `std_msgs/Float32MultiArray` | future hardware force-sensor driver | gripper_force_controller (`force_source:=topic`) |
 | `/gripper/left_contacts`, `/gripper/right_contacts` | `ros_gz_interfaces/Contacts` | Gazebo contact sensors | gripper_force_controller (simulation) |
 | `/gripper_controller/commands` | `std_msgs/Float64MultiArray` finger forces (N) | gripper_force_controller | ros2_control |
 | `/perception/target_colour` | `std_msgs/String`, latched | executive | colour_object_detector |
@@ -43,6 +55,14 @@ Commands understood (see `scripts/test_task_parser.py`, 39 cases): go to Room X;
 | `/camera/image`, `/camera/depth_image`, `/camera/camera_info` | sensor_msgs | Gazebo wrist RGB-D camera | detectors |
 | `/scan`, `/odom`, `/cmd_vel`, `/tf`, `/joint_states` | standard | Gazebo / ros2_control | Nav2, executive |
 
-TF: `map -> odom -> base_footprint -> base_link -> ... -> link6 -> {tcp, camera_link -> camera_optical_frame, finger_left, finger_right}`, `base_link -> laser_frame`.
+## Transforms
 
-HRI TCP link (port 8765, JSON lines): Mac -> robot `{"type":"gesture","name":"fist|open_palm|victory|wave|circle_cw|circle_ccw","confidence":0.9}`, `{"type":"face","event":"present|absent|recognized","name":"..."}`; robot -> Mac `{"say":"..."}`.
+`map -> odom -> base_footprint -> base_link -> ... -> link6 -> {tcp, camera_link -> camera_optical_frame, finger_left, finger_right}`, `base_link -> laser_frame`.
+
+## Webcam link
+
+TCP port 8765, one JSON object per line. The webcam program is the server and `hri_bridge` connects to it.
+
+Webcam program -> robot: `{"type":"gesture","name":"fist|open_palm|victory|wave|circle_cw|circle_ccw","confidence":0.9}`, `{"type":"face","event":"present|absent|recognized","name":"..."}`
+
+Robot -> webcam program: `{"say":"..."}`.

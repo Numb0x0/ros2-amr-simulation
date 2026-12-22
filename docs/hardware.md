@@ -1,20 +1,20 @@
-# Hardware build: component list and wiring
+# Hardware design
 
-Scope: the physical version of the simulated robot (mecanum base from the Fusion 360 chassis,
-6-DOF arm with gripper, wrist RGB-D camera, 2D lidar). Budget ceiling given: Rs 2.5-3.0 lakh.
-**Estimated total: about Rs 1.85 lakh, about Rs 2.04 lakh with 10 % contingency**
-(about Rs 1.72 lakh / 1.90 lakh if the four JGB37 motors and the RPLIDAR marked "purchased" in
-`Mecanum_Robot_Chassis/exports/Component_BOM.csv` are already in hand).
+This is the planned physical version of the simulated robot: the mecanum chassis and 6-DOF arm from the Fusion 360 model, with a wrist RGB-D camera and a 2D lidar.
 
-Prices are typical Indian retail prices as I know them (Robu, Robocraze, Silverline, Tannatech,
-Amazon India), not quotes fetched today: check each line before ordering. The RealSense,
-the Jetson and the servos move the most.
+> **Status: design only.** Nothing in this document has been assembled or powered. The CAD parts list marks the four drive motors and the lidar as purchased. Every other part is selected but not bought.
 
-Diagrams (SVG with a PNG copy next to each):
-- `docs/hardware/pin_wiring_diagram.svg`: **pin-level wiring**, every module with its own pins (VCC, GND, signal ...) and where each pin goes. Build from this one.
-- `docs/hardware/wiring_diagram.svg`: block overview of the power and data paths.
+**Estimated cost: about Rs 1.85 lakh, or Rs 2.04 lakh with 10 % contingency.** Prices are estimates from November 2026, not quotes. Check each one before ordering.
 
-## 1. Components
+- [`hardware/pin_wiring_diagram.svg`](hardware/pin_wiring_diagram.svg): pin-level wiring. Build from this one.
+- [`hardware/wiring_diagram.svg`](hardware/wiring_diagram.svg): overview of power and data paths.
+- [`../cad/`](../cad): mechanical design files.
+
+![Overview of power and data wiring](hardware/wiring_diagram.png)
+
+> **Open point: arm servos.** The CAD arm is drawn around ROBOTIS DYNAMIXEL XM540 and XM430 servos. The list below uses lower-cost ST3215 and ST3250 class bus servos to stay within budget. Their size, mounting holes and torque differ, so the servo brackets must be redesigned, or the DYNAMIXELs bought, before anything is cut.
+
+## Components
 
 | # | Item | Qty | Unit Rs | Total Rs | Why this part |
 |---|---|---|---|---|---|
@@ -56,14 +56,14 @@ Diagrams (SVG with a PNG copy next to each):
 | 29 | USB 3 cables (camera cable rated for flexing), misc. | 1 | 2,000 | 2,000 | |
 | | **Subtotal** | | | **185,450** | |
 | | Contingency 10 % | | | 18,550 | |
-| | **Total** | | | **about 2,04,000** | under the Rs 2.5 lakh ceiling |
+| | **Total** | | | **about 2,04,000** |  |
 
-Where the money can go down: an OAK-D Lite instead of the D435i saves about Rs 25k; a Raspberry
+**Where to save:** an OAK-D Lite instead of the D435i saves about Rs 25k; a Raspberry
 Pi 5 (8 GB) instead of the Jetson saves about Rs 25k but the animal detector then runs at
-roughly 1-2 frames per second. Where it should not: the servos on J2/J3 and the separate
-servo supply.
+roughly 1-2 frames per second. Do not save on the servos for J2 and J3, or on the separate servo
+supply.
 
-## 2. Power budget (why these ratings)
+## Power budget
 
 | Rail | Loads | Typical | Peak |
 |---|---|---|---|
@@ -74,7 +74,7 @@ servo supply.
 
 Battery: 10.4 Ah x 14.8 V = 154 Wh. Typical draw about 80-100 W -> about 1.5 h.
 
-## 3. ESP32 pin map
+## ESP32 pin map
 
 | Function | GPIO | Notes |
 |---|---|---|
@@ -100,9 +100,9 @@ values in newtons on `/gripper/force_raw`; `gripper_force_controller` is started
 `force_source:=topic` and nothing above it changes. The bus servos also report their load,
 which gives a second, independent grip estimate.
 
-## 3a. Why an ESP32 and not an STM32
+## Why an ESP32 and not an STM32
 
-An STM32 is not required, and it is a sound alternative. Both run micro-ROS and both can do this job.
+Both run micro-ROS and both can do this job.
 
 | | ESP32-WROOM-32 (chosen) | STM32 (Nucleo-F446RE or Black Pill F411) |
 |---|---|---|
@@ -113,22 +113,25 @@ An STM32 is not required, and it is a sound alternative. Both run micro-ROS and 
 | Getting started | Arduino / PlatformIO, flashes over USB | CubeIDE or PlatformIO, ST-Link (on-board on a Nucleo) |
 | Wi-Fi / Bluetooth | built in | none |
 
-Choose the STM32 if you want stricter motor-control timing or want STM32 experience for
-embedded roles; the motor drivers, encoders, IMU, ADC and E-stop wiring stay the same, only
-the pin numbers change. Do not buy both for this robot: one low-level controller is enough.
+We chose the ESP32 for cost and built-in Wi-Fi. An STM32 is the better choice if motor-control
+timing turns out to matter more. The rest of the wiring stays the same, and only the pin
+numbers change.
 
-## 4. Build order (each step is testable before the next)
+## Build order
+
+Each step can be tested before the next one starts.
 
 1. Power tree on the bench with a current-limited supply; check every rail and the E-stop relay before any electronics are connected.
 2. ESP32 + one motor + encoder: closed-loop speed. Then four wheels and the mecanum kinematics.
-3. Jetson + lidar + ESP32 on the chassis: teleop, odometry, SLAM, Nav2 (the simulation's Nav2 parameters are the starting point; the lidar self-filter for the standoffs is needed, see the README).
+3. Jetson + lidar + ESP32 on the chassis: teleop, odometry, SLAM, Nav2 (the simulation's Nav2 parameters are the starting point; the lidar self-filter for the standoffs is needed, see [architecture.md](architecture.md#2-the-lidar-saw-the-robot-itself)).
 4. Arm on the bench: servo IDs, limits, then ros2_control hardware interface and MoveIt.
 5. Wrist camera calibration (hand-eye), colour detector thresholds under real light.
 6. Gripper force pads; then the full mission.
 
-## 5. What does not transfer from simulation for free
+## What will not transfer directly from simulation
 
 - Colour thresholds (HSV) depend on lighting; expect to retune and to add white balance.
 - Mecanum odometry slips; the BNO085 heading and AMCL carry it.
 - The simulated grip force is a physics-engine contact force. FSRs are much coarser.
 - A 4 cm object at 2 m is about 5 pixels wide at 320x240: run the real camera at 640x480 or more.
+- The RealSense D435i has a minimum depth range. The last grasp correction happens close to the object, where the real camera may return no depth. This needs a bench test first.
