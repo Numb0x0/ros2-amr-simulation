@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Diagnose "Nav2 commands but the robot does not move": trace the cmd_vel chain
 # controller -> cmd_vel_nav -> velocity_smoother -> cmd_vel_smoothed -> collision_monitor -> cmd_vel
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; WORLD=${1:-$WS/src/amr_demo/worlds/amr_building.sdf}; PARAMS=${2:-$WS/src/amr_demo/config/nav2_params.yaml}
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; WORLD=${1:-$WS/src/amr_demo/worlds/amr_building.sdf}; PARAMS=${2:-$WS/src/amr_demo/config/nav2_params.yaml}
 source /opt/ros/jazzy/setup.bash; source $WS/install/setup.bash
 cleanup() { pkill -9 -f "ros2 launch"; pkill -9 -f "gz sim"; pkill -9 -f component_container; pkill -9 -f nav2; pkill -9 -f slam_toolbox; pkill -9 -f amcl; pkill -9 -f parameter_bridge; pkill -9 -f robot_state_publisher; pkill -9 -f rviz2; pkill -9 -f spawner; pkill -9 -f nav_goal_test; sleep 2; }
 cleanup

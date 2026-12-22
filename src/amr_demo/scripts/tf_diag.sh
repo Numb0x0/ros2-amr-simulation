@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch the demo, drive to the pick pose, then dump the live TF chain and camera intrinsics.
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"
 KEEP=1 bash $WS/src/amr_demo/scripts/demo_test.sh 'Pick the red box from Room A and place it on the table in Room E' > $OUT/tf_diag_demo.log 2>&1
 source /opt/ros/jazzy/setup.bash; source $WS/install/setup.bash
 for pair in "map base_footprint" "map base_link" "base_link camera_optical_frame" "map camera_optical_frame"; do

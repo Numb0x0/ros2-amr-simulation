@@ -1,6 +1,6 @@
 """One-command demo bring-up for the six-room mobile-manipulation scenario.
 
-Order matters (see report, Errors #9 and #16): the simulator must be publishing /clock
+Order matters: the simulator must be publishing /clock
 and odom->base_footprint before Nav2's lifecycle nodes start, and AMCL must start with
 the robot at its spawn pose (the map origin). So: sim now, Nav2 + RViz after a delay,
 MoveIt (move_group) and the manipulation server after the arm controllers are up, the
@@ -19,11 +19,13 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
+from amr_demo.workspace import workspace_root
+
 
 def generate_launch_description():
     pkg = get_package_share_directory('amr_demo')
     nav2 = get_package_share_directory('nav2_bringup')
-    ws = os.path.expanduser('~/ayush_workspace')
+    ws = workspace_root()
 
     args = [
         DeclareLaunchArgument('world', default_value=os.path.join(pkg, 'worlds',

@@ -3,7 +3,7 @@
 
 Drives a sequence of body-frame velocity commands and, for each one, compares the TRUE
 displacement (Gazebo model pose via `gz model -p`) with what /odom reports. Wheel odometry
-cannot detect slip, so this is the only way to know the base really moved (Error #4 lesson).
+cannot detect slip, so this is the only way to know the base really moved.
 
 Usage: python3 verify_drive.py [--model amr] [--duration 4.0] [--tag name]
 Requires: simulation running with /odom and /cmd_vel bridged, use_sim_time.
@@ -11,6 +11,7 @@ Requires: simulation running with /odom and /cmd_vel bridged, use_sim_time.
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 
@@ -19,6 +20,9 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.parameter import Parameter
+
+OUT = os.environ.get('AMR_OUT') or os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'test_output'))
 
 
 def gz_truth(model):
@@ -108,7 +112,8 @@ def main():
         print(f'{r["case"]:13s} {e[0]:6.2f},{e[1]:6.2f},{e[2]:6.2f}   '
               f'{t[0]:7.3f},{t[1]:7.3f},{t[2]:7.3f}   {o[0]:7.3f},{o[1]:7.3f},{o[2]:7.3f}  '
               f'{r["truth_z"]}', flush=True)
-    with open(f'/home/ubuntu/ayush_workspace/.agent/out/drive_{a.tag}.json', 'w') as fh:
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, f'drive_{a.tag}.json'), 'w') as fh:
         json.dump(results, fh, indent=1)
     n.destroy_node()
     rclpy.shutdown()

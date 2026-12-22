@@ -75,7 +75,7 @@ class ArmClient:
         self.exec_ac = ActionClient(node, ExecuteTrajectory, '/execute_trajectory',
                                     callback_group=cb)
         # finger targets go to gripper_force_controller (force-limited position mode); it
-        # owns /gripper_controller/commands, which are finger FORCES since Phase 4
+        # owns /gripper_controller/commands, which are finger FORCES, not positions
         self.grip_pub = node.create_publisher(Float64MultiArray, '/gripper/position_command', 10)
         self.grasp_cli = node.create_client(GripperCommand, '/gripper/grasp', callback_group=cb)
         self.joints = {}

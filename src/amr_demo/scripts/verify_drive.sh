@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, launch the sim with a world, run ground-truth drive verification, save the
 # Gazebo-consumed SDF, then shut everything down.  Usage: verify_drive.sh <tag> [world.sdf]
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; TAG=${1:-run}
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; TAG=${1:-run}
 WORLD=${2:-$WS/src/amr_demo/worlds/amr_world.sdf}
 source /opt/ros/jazzy/setup.bash
 cd $WS && colcon build --symlink-install --packages-select amr_demo > $OUT/build_$TAG.log 2>&1 \

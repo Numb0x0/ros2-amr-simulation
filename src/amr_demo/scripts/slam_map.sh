@@ -2,7 +2,7 @@
 # Build a SLAM map of a world: sim + Nav2 in SLAM mode (slam_toolbox instead of AMCL),
 # Nav2 tours a list of waypoints on the growing map, then the map is saved.
 # Usage: slam_map.sh <world.sdf> <map_out_basename> "<x,y,yaw;...>" [params.yaml]
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; WORLD=$1; MAPOUT=$2; GOALS=$3
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; WORLD=$1; MAPOUT=$2; GOALS=$3
 PARAMS=${4:-$WS/src/amr_demo/config/nav2_params.yaml}
 export PYTHONUNBUFFERED=1 RCUTILS_LOGGING_BUFFERED_STREAM=0
 source /opt/ros/jazzy/setup.bash; source $WS/install/setup.bash

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lidar + slam_toolbox sanity check on the CAD robot (server-only Gazebo).
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"
 export PYTHONUNBUFFERED=1
 source /opt/ros/jazzy/setup.bash; source $WS/install/setup.bash
 cleanup() { pkill -9 -f "ros2 launch"; pkill -9 -f "gz sim"; pkill -9 -f parameter_bridge; pkill -9 -f robot_state_publisher; pkill -9 -f spawner; pkill -9 -f slam_toolbox; sleep 2; }

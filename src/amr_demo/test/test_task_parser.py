@@ -1,9 +1,23 @@
-import os, sys, yaml
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from amr_demo.task_parser import parse, ParseError
-sem = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'config', 'rooms.yaml')))
+"""Command parser tests: 29 commands it must understand and 10 it must refuse.
+
+Run with `colcon test --packages-select amr_demo`, `python3 -m pytest`, or directly:
+    python3 src/amr_demo/test/test_task_parser.py
+"""
+import os
+import sys
+
+import pytest
+import yaml
+
+PKG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+sys.path.insert(0, PKG)
+from amr_demo.task_parser import ParseError, parse  # noqa: E402
+
+with open(os.path.join(PKG, 'config', 'rooms.yaml')) as fh:
+    ROOMS = yaml.safe_load(fh)
+
 PP = 'pick_and_place'
-cases = [
+CASES = [
  ("Pick the red box from Room A and place it on the table in Room E", dict(intent=PP, object_colour='red', source_room='A', destination_room='E', surface='table_E')),
  ("pick up the red box from room A and put it on the table in room E.", dict(intent=PP, source_room='A', destination_room='E', surface='table_E')),
  ("Grab the red cube in Room A, then drop it on the table in Room E", dict(intent=PP, source_room='A', destination_room='E')),
@@ -44,15 +58,17 @@ cases = [
  ("inspect", 'error'),
  ("make me a sandwich", 'error'),
 ]
-ok = 0
-for text, exp in cases:
-    try:
-        r = parse(text, sem)
-        good = exp != 'error' and all(r.get(k) == v for k, v in exp.items())
-        print(('PASS' if good else 'FAIL'), text, '->', {k: r[k] for k in r if k != 'text'})
-    except ParseError as e:
-        good = exp == 'error'
-        print(('PASS' if good else 'FAIL'), text, '-> ParseError:', e)
-    ok += good
-print(f'{ok}/{len(cases)} passed')
-sys.exit(0 if ok == len(cases) else 1)
+
+
+@pytest.mark.parametrize('text, expected', CASES)
+def test_command(text, expected):
+    if expected == 'error':
+        with pytest.raises(ParseError):
+            parse(text, ROOMS)
+        return
+    task = parse(text, ROOMS)
+    assert {k: task.get(k) for k in expected} == expected
+
+
+if __name__ == '__main__':
+    sys.exit(pytest.main([__file__, '-q']))

@@ -23,7 +23,7 @@ it is meaningful only in a near top-down view (the grasp pose).
 
 Why classical vision and not a network here: the objects are defined by colour, HSV
 thresholding is exact for that, runs at camera rate on a CPU and needs no dataset.
-A learned detector is used where colour is not enough (see animal_detector.py).
+A learned detector is used where colour is not enough (see hazard_detector.py).
 """
 import json
 import math

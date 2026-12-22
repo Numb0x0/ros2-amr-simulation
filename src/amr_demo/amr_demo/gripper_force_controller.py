@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Force-controlled gripper with contact-force sensing (Phase 4).
+"""Force-controlled gripper with contact-force sensing.
 
 What is simulated and what is real
   * The two finger joints are driven through the *effort* interface of ros2_control

@@ -2,7 +2,7 @@
 # End-to-end test of the one-command demo: launch, wait for the executive, send tasks,
 # compare with Gazebo ground truth, shut down.   Usage: demo_test.sh "<task1>" ["<task2>" ...]
 # Env: X Y YAW spawn pose (AMCL is given the same pose), GUI=true for the Gazebo window.
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"
 export PYTHONUNBUFFERED=1 RCUTILS_LOGGING_BUFFERED_STREAM=0
 source /opt/ros/jazzy/setup.bash
 cd $WS && colcon build --symlink-install --packages-select amr_interfaces amr_demo amr_moveit_config > $OUT/build_demo.log 2>&1 \

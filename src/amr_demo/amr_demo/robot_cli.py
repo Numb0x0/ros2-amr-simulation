@@ -5,7 +5,7 @@
     ros2 run amr_demo robot_cli "go to room c"  one command, then exit
 
 Everything goes through the same public interfaces a chat or voice app would use
-(docs/INTERFACES.md): the /execute_task action (text in, state feedback out), /estop,
+(docs/interfaces.md): the /execute_task action (text in, state feedback out), /estop,
 /robot_state, /safety/alerts, /hri/events. This file contains no robot logic.
 
 While a mission is running you can still type: "stop", "resume", "where are you" and
@@ -34,6 +34,7 @@ from sensor_msgs.msg import Image
 from std_msgs.msg import Bool, String
 
 from amr_demo.task_parser import ParseError, parse
+from amr_demo.workspace import workspace_root
 from amr_interfaces.action import ExecuteTask
 
 QUICK = ('stop', 'resume', 'status', 'greet', 'camera')   # answered while a mission runs
@@ -137,7 +138,7 @@ class RobotCli(Node):
             return
         import cv2
         from cv_bridge import CvBridge
-        folder = os.path.expanduser('~/ayush_workspace/camera_snapshots')
+        folder = os.path.join(workspace_root(), 'camera_snapshots')
         os.makedirs(folder, exist_ok=True)
         path = os.path.join(folder, time.strftime('camera_%Y%m%d_%H%M%S.png'))
         cv2.imwrite(path, CvBridge().imgmsg_to_cv2(self.image, 'bgr8'))

@@ -2,11 +2,11 @@
 # Integration test: simulated webcam events (same TCP protocol as hri/hri_webcam.py),
 # fist = emergency stop in the middle of a navigation, refusal while stopped, resume,
 # then a full natural-language mission and "return home", all through robot_cli.
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"
 source /opt/ros/jazzy/setup.bash
 pkill -f fake_hri_events; rm -f /tmp/hri_go
 export HRI_TRIGGER=/tmp/hri_go
-python3 $WS/src/amr_demo/scripts/fake_hri_events.py 2:face:recognized:Ayush 5:wave 8:victory 11:circle_ccw 34:fist > $OUT/hri_events.log 2>&1 &
+python3 $WS/src/amr_demo/scripts/fake_hri_events.py 2:face:recognized:Operator 5:wave 8:victory 11:circle_ccw 34:fist > $OUT/hri_events.log 2>&1 &
 KEEP=1 HRI_HOST=127.0.0.1 bash $WS/src/amr_demo/scripts/demo_test.sh
 source $WS/install/setup.bash
 cli() { echo "=================== CLI: $1"; timeout ${2:-600} ros2 run amr_demo robot_cli "$1"; }

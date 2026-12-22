@@ -2,7 +2,7 @@
 # Clean-state Nav2 experiment: kill everything, launch sim, verify spawn pose (truth),
 # start Nav2 with the given params, assert exactly one AMCL, send goals, shut down.
 # Usage: nav_test.sh <tag> <params.yaml> <map.yaml> <world.sdf> "<x,y,yaw;...>"
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; TAG=$1; PARAMS=$2; MAP=$3; WORLD=$4; GOALS=$5
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; TAG=$1; PARAMS=$2; MAP=$3; WORLD=$4; GOALS=$5
 source /opt/ros/jazzy/setup.bash
 cd $WS && colcon build --symlink-install --packages-select amr_demo > $OUT/build_$TAG.log 2>&1 || { echo BUILD FAILED; exit 1; }
 source $WS/install/setup.bash

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CAD robot + controllers + MoveIt move_group, then run scripts/arm_test.py.
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; T=armtest; R=${1:-0.22}
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; T=armtest; R=${1:-0.22}
 source /opt/ros/jazzy/setup.bash
 cd $WS && colcon build --symlink-install --packages-select amr_interfaces amr_demo amr_moveit_config > $OUT/build_$T.log 2>&1 \
   || { echo BUILD FAILED; tail -30 $OUT/build_$T.log; exit 1; }

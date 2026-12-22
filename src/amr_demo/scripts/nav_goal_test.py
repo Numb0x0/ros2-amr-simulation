@@ -10,6 +10,7 @@ Usage: python3 nav_goal_test.py --goals "0,2,0;2,1,0" [--timeout 150] [--tag nam
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 
@@ -22,6 +23,8 @@ from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, DurabilityPolicy
 
+OUT = os.environ.get('AMR_OUT') or os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'test_output'))
 STATUS = {GoalStatus.STATUS_SUCCEEDED: 'SUCCEEDED', GoalStatus.STATUS_ABORTED: 'ABORTED',
           GoalStatus.STATUS_CANCELED: 'CANCELED'}
 
@@ -116,7 +119,8 @@ def main():
         print(json.dumps(r), flush=True)
     ok = sum(r['status'] == 'SUCCEEDED' for r in res)
     print(f'SUMMARY {a.tag}: {ok}/{len(res)} SUCCEEDED', flush=True)
-    with open(f'/home/ubuntu/ayush_workspace/.agent/out/nav_{a.tag}.json', 'w') as fh:
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, f'nav_{a.tag}.json'), 'w') as fh:
         json.dump(res, fh, indent=1)
     rclpy.shutdown()
 

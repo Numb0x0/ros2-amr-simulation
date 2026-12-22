@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validate the CAD robot: URDF structure, compiled SDF, spawn physics, controllers, sensors,
 # drive kinematics vs ground truth, and an arm trajectory.  Usage: cad_spawn_test.sh [world]
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; T=cadtest
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; T=cadtest
 WORLD=${1:-$WS/src/amr_demo/worlds/amr_world.sdf}
 source /opt/ros/jazzy/setup.bash
 cd $WS && colcon build --symlink-install --packages-select amr_interfaces amr_demo > $OUT/build_$T.log 2>&1 \

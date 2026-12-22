@@ -7,13 +7,14 @@ container. This script uses the camera locally and sends only small JSON events
 connection. No image and no face data ever leaves this computer: frames are processed in
 memory, enrolled face crops are stored only in hri/face_data/ (git-ignored).
 
-    cd ~/ayush_workspace/hri
+    cd hri
     python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
     python3 hri_webcam.py                     # gestures + face presence
-    python3 hri_webcam.py --enroll Ayush      # save 30 face samples of the person in view
+    python3 hri_webcam.py --enroll NAME       # save 30 face samples of the person in view
     python3 hri_webcam.py --speak             # also speak the robot's replies (macOS say)
 
-Gestures (hri/gesture_logic.py; mapping to robot actions: src/amr_demo/config/hri.yaml)
+Gestures (hri/gesture_logic.py; mapping to robot actions: parameters of
+amr_demo/hri_bridge.py)
     fist -> emergency stop     open palm -> pause/hold     victory -> acknowledge
     waving palm -> greeting    index finger circle -> rotate in place
 This is a different camera from the simulated one on the robot arm: that one looks at the

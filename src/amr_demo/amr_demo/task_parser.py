@@ -24,7 +24,7 @@ no source room, no destination, two different sources ...) it raises ParseError 
 reason, and the robot reports it instead of guessing.
 
 Deliberately rule-based: a fixed grammar is predictable and explainable. An LLM parser
-can replace parse() later behind the same output contract (see docs/ARCHITECTURE.md).
+can replace parse() later behind the same output contract (see docs/architecture.md).
 """
 import re
 

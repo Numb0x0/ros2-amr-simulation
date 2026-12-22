@@ -3,7 +3,7 @@
 # (box 0.345 m ahead of base_footprint), MoveIt + wrist-camera detector + manipulation
 # server, then scripts/manip_test.py (look, pick with a deliberately wrong estimate,
 # carry, place back on the floor). Ground truth from gz is printed for every step.
-WS=$HOME/ayush_workspace; OUT=$WS/.agent/out; T=manip
+WS=${AMR_WS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}; OUT=${AMR_OUT:-$WS/test_output}; mkdir -p "$OUT"; T=manip
 export PYTHONUNBUFFERED=1 RCUTILS_LOGGING_BUFFERED_STREAM=0
 source /opt/ros/jazzy/setup.bash
 cd $WS && colcon build --symlink-install --packages-select amr_interfaces amr_demo amr_moveit_config > $OUT/build_$T.log 2>&1 \

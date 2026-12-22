@@ -20,7 +20,9 @@ import numpy as np
 from cv_bridge import CvBridge
 from rclpy.executors import MultiThreadedExecutor
 from sensor_msgs.msg import Image
-OUT = os.path.expanduser('~/ayush_workspace/.agent/out')
+OUT = os.environ.get('AMR_OUT') or os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'test_output'))
+os.makedirs(OUT, exist_ok=True)
 
 
 def truth(m='red_box'):
