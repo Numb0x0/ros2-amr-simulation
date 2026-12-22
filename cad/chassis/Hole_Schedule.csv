@@ -1,0 +1,220 @@
+part,id,x_mm,y_mm,diameter_or_width_mm,slot_length_mm,code,operation
+CH-01 Lower plate,H1,20.0,224.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H2,150.0,224.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H3,280.0,224.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H4,410.0,224.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H5,44.0,209.1,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H6,96.0,209.1,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H7,334.0,209.1,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H8,386.0,209.1,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H9,95.0,184.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H10,275.0,184.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H11,326.0,161.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H12,437.0,161.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H13,130.0,151.55,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H14,300.0,151.55,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H15,130.0,87.55,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H16,300.0,87.55,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H17,326.0,77.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H18,437.0,77.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H19,95.0,54.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H20,275.0,54.55,3.33,,T-M4,"drill 3.3, tap M4 x 0.7 through"
+CH-01 Lower plate,H21,44.0,30.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H22,96.0,30.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H23,334.0,30.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H24,386.0,30.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-01 Lower plate,H25,20.0,14.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H26,150.0,14.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H27,280.0,14.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,H28,410.0,14.55,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-01 Lower plate,S1,112.0,209.55,10.0,20.0,slot Y,"slot 20.0 x 10.0 through, long axis Y"
+CH-01 Lower plate,S2,318.0,209.55,10.0,20.0,slot Y,"slot 20.0 x 10.0 through, long axis Y"
+CH-01 Lower plate,S3,65.0,127.55,3.0,8.0,slot X,"slot 8.0 x 3.0 through, long axis X"
+CH-01 Lower plate,S4,310.0,127.55,3.0,8.0,slot X,"slot 8.0 x 3.0 through, long axis X"
+CH-01 Lower plate,S5,295.0,119.55,14.0,40.0,slot Y,"slot 40.0 x 14.0 through, long axis Y"
+CH-01 Lower plate,S6,65.0,111.55,3.0,8.0,slot X,"slot 8.0 x 3.0 through, long axis X"
+CH-01 Lower plate,S7,310.0,111.55,3.0,8.0,slot X,"slot 8.0 x 3.0 through, long axis X"
+CH-01 Lower plate,S8,112.0,29.55,10.0,20.0,slot Y,"slot 20.0 x 10.0 through, long axis Y"
+CH-01 Lower plate,S9,318.0,29.55,10.0,20.0,slot Y,"slot 20.0 x 10.0 through, long axis Y"
+CH-02 Upper plate,H1,80.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H2,105.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H3,130.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H4,155.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H5,180.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H6,205.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H7,230.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H8,255.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H9,280.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H10,305.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H11,330.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H12,355.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H13,380.0,250.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H14,35.0,235.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H15,165.0,235.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H16,295.0,235.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H17,425.0,235.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H18,17.5,200.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H19,97.5,200.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H20,300.0,190.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H21,355.0,190.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H22,410.0,190.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H23,165.0,182.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H24,235.0,182.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H25,57.5,170.0,16.0,,D-16,16 mm through (voice-box cable)
+CH-02 Upper plate,H26,17.5,140.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H27,97.5,140.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H28,355.0,130.0,40.0,,D-40,40 mm through (arm cable)
+CH-02 Upper plate,H29,165.0,78.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H30,235.0,78.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H31,18.0,70.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H32,45.0,70.0,12.0,,D-12,12 mm through (E-stop cable)
+CH-02 Upper plate,H33,72.0,70.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H34,300.0,70.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H35,355.0,70.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H36,410.0,70.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H37,35.0,25.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H38,165.0,25.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H39,295.0,25.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H40,425.0,25.0,5.5,,C-5.5,drill 5.5 through (M5 clearance)
+CH-02 Upper plate,H41,80.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H42,105.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H43,130.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H44,155.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H45,180.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H46,205.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H47,230.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H48,255.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H49,280.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H50,305.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H51,330.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H52,355.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,H53,380.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-02 Upper plate,S1,200.0,205.0,14.0,60.0,slot X,"slot 60.0 x 14.0 through, long axis X"
+CH-02 Upper plate,S2,280.0,138.0,3.0,8.0,slot X,"slot 8.0 x 3.0 through, long axis X"
+CH-02 Upper plate,S3,280.0,122.0,3.0,8.0,slot X,"slot 8.0 x 3.0 through, long axis X"
+CH-02 Upper plate,S4,200.0,55.0,14.0,60.0,slot X,"slot 60.0 x 14.0 through, long axis X"
+CH-05 LiDAR sled,H1,6.0,92.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-05 LiDAR sled,H2,117.0,92.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-05 LiDAR sled,H3,106.8,78.0,2.7,,C-2.7,drill 2.7 through (M2.5 clearance)
+CH-05 LiDAR sled,H4,36.8,70.0,2.7,,C-2.7,drill 2.7 through (M2.5 clearance)
+CH-05 LiDAR sled,H5,36.8,30.0,2.7,,C-2.7,drill 2.7 through (M2.5 clearance)
+CH-05 LiDAR sled,H6,106.8,22.0,2.7,,C-2.7,drill 2.7 through (M2.5 clearance)
+CH-05 LiDAR sled,H7,6.0,8.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-05 LiDAR sled,H8,117.0,8.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-05 LiDAR sled,S1,10.0,62.0,3.0,7.0,slot X,"slot 7.0 x 3.0 through, long axis X"
+CH-05 LiDAR sled,S2,10.0,38.0,3.0,7.0,slot X,"slot 7.0 x 3.0 through, long axis X"
+CH-06 Arm adapter plate,H1,15.0,130.0,4.23,,T-M5,"drill 4.2, tap M5 x 0.8 through"
+CH-06 Arm adapter plate,H2,70.0,130.0,4.23,,T-M5,"drill 4.2, tap M5 x 0.8 through"
+CH-06 Arm adapter plate,H3,125.0,130.0,4.23,,T-M5,"drill 4.2, tap M5 x 0.8 through"
+CH-06 Arm adapter plate,H4,70.0,70.0,40.0,,D-40,40 mm through (arm cable)
+CH-06 Arm adapter plate,H5,15.0,10.0,4.23,,T-M5,"drill 4.2, tap M5 x 0.8 through"
+CH-06 Arm adapter plate,H6,70.0,10.0,4.23,,T-M5,"drill 4.2, tap M5 x 0.8 through"
+CH-06 Arm adapter plate,H7,125.0,10.0,4.23,,T-M5,"drill 4.2, tap M5 x 0.8 through"
+CH-07 Electronics tray base,H1,8.0,112.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-07 Electronics tray base,H2,142.0,112.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-07 Electronics tray base,H3,32.0,89.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H4,50.5,89.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H5,99.5,89.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H6,118.0,89.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H7,32.0,31.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H8,50.5,31.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H9,99.5,31.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H10,118.0,31.0,2.08,,T-M2.5,"drill 2.05, tap M2.5 x 0.45 through"
+CH-07 Electronics tray base,H11,8.0,8.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-07 Electronics tray base,H12,142.0,8.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-07 Electronics tray base,S1,40.0,112.0,4.5,19.5,slot X,"slot 19.5 x 4.5 through, long axis X"
+CH-07 Electronics tray base,S2,110.0,112.0,4.5,19.5,slot X,"slot 19.5 x 4.5 through, long axis X"
+CH-07 Electronics tray base,S3,45.0,60.0,6.0,40.0,slot Y,"slot 40.0 x 6.0 through, long axis Y"
+CH-07 Electronics tray base,S4,60.0,60.0,6.0,40.0,slot Y,"slot 40.0 x 6.0 through, long axis Y"
+CH-07 Electronics tray base,S5,75.0,60.0,6.0,40.0,slot Y,"slot 40.0 x 6.0 through, long axis Y"
+CH-07 Electronics tray base,S6,90.0,60.0,6.0,40.0,slot Y,"slot 40.0 x 6.0 through, long axis Y"
+CH-07 Electronics tray base,S7,105.0,60.0,6.0,40.0,slot Y,"slot 40.0 x 6.0 through, long axis Y"
+CH-07 Electronics tray base,S8,40.0,8.0,4.5,19.5,slot X,"slot 19.5 x 4.5 through, long axis X"
+CH-07 Electronics tray base,S9,110.0,8.0,4.5,19.5,slot X,"slot 19.5 x 4.5 through, long axis X"
+CH-08 Electronics tray cover,H1,8.0,112.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-08 Electronics tray cover,H2,142.0,112.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-08 Electronics tray cover,H3,8.0,8.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-08 Electronics tray cover,H4,142.0,8.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-08 Electronics tray cover,S1,45.0,60.0,6.0,56.0,slot Y,"slot 56.0 x 6.0 through, long axis Y"
+CH-08 Electronics tray cover,S2,60.0,60.0,6.0,56.0,slot Y,"slot 56.0 x 6.0 through, long axis Y"
+CH-08 Electronics tray cover,S3,75.0,60.0,6.0,56.0,slot Y,"slot 56.0 x 6.0 through, long axis Y"
+CH-08 Electronics tray cover,S4,90.0,60.0,6.0,56.0,slot Y,"slot 56.0 x 6.0 through, long axis Y"
+CH-08 Electronics tray cover,S5,105.0,60.0,6.0,56.0,slot Y,"slot 56.0 x 6.0 through, long axis Y"
+CH-09 Lower-deck plate,H1,10.0,140.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-09 Lower-deck plate,H2,190.0,140.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-09 Lower-deck plate,H3,20.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H4,40.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H5,60.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H6,80.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H7,100.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H8,120.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H9,140.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H10,160.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H11,180.0,135.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H12,20.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H13,40.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H14,60.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H15,80.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H16,100.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H17,120.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H18,140.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H19,160.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H20,180.0,115.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H21,20.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H22,40.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H23,60.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H24,80.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H25,100.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H26,120.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H27,140.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H28,160.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H29,180.0,95.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H30,20.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H31,40.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H32,60.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H33,80.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H34,100.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H35,120.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H36,140.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H37,160.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H38,180.0,75.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H39,20.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H40,40.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H41,60.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H42,80.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H43,100.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H44,120.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H45,140.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H46,160.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H47,180.0,55.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H48,20.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H49,40.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H50,60.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H51,80.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H52,100.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H53,120.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H54,140.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H55,160.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H56,180.0,35.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H57,20.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H58,40.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H59,60.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H60,80.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H61,100.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H62,120.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H63,140.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H64,160.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H65,180.0,15.0,3.4,,C-3.4,drill 3.4 through (M3 clearance)
+CH-09 Lower-deck plate,H66,10.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-09 Lower-deck plate,H67,190.0,10.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-10 Battery floor plate,H1,10.0,77.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-10 Battery floor plate,H2,180.0,77.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-10 Battery floor plate,H3,35.0,45.0,6.0,,D-6,6 mm through (drain hole)
+CH-10 Battery floor plate,H4,95.0,45.0,6.0,,D-6,6 mm through (drain hole)
+CH-10 Battery floor plate,H5,155.0,45.0,6.0,,D-6,6 mm through (drain hole)
+CH-10 Battery floor plate,H6,10.0,13.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-10 Battery floor plate,H7,180.0,13.0,4.5,,C-4.5,drill 4.5 through (M4 clearance)
+CH-10 Battery floor plate,S1,55.0,76.0,4.0,27.0,slot X,"slot 27.0 x 4.0 through, long axis X"
+CH-10 Battery floor plate,S2,135.0,76.0,4.0,27.0,slot X,"slot 27.0 x 4.0 through, long axis X"
+CH-10 Battery floor plate,S3,55.0,14.0,4.0,27.0,slot X,"slot 27.0 x 4.0 through, long axis X"
+CH-10 Battery floor plate,S4,135.0,14.0,4.0,27.0,slot X,"slot 27.0 x 4.0 through, long axis X"

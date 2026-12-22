@@ -5,16 +5,17 @@ meshes and physically meaningful inertial data for the URDF.
   - Every part occurrence is assigned to one URDF link (LINK_RULES; default base_link).
   - Visual mesh per link: tessellated CAD, mm -> m, expressed in the link frame.
   - Collision mesh per arm link: convex hull of the visual mesh (simplified).
-  - Mass per part: CAD/BOM masses (inspect log + arm BOM); servos use datasheet masses
+  - Mass per part: CAD masses from the chassis and arm BOM files; servos use datasheet masses
     (the CAD servo bodies are envelope models). Unknown parts: volume x Al density.
   - Inertia per link: each part's mesh inertia scaled to its mass, combined with the
     parallel-axis theorem about the link centre of mass.
 Outputs: meshes/<link>.stl, meshes/<link>_collision.stl, config/cad_links.yaml
-Usage: cad_to_urdf.py <assembly.step> <cad_export_dir> <package_dir>
+Usage (from the repository root):
+  python3 src/amr_demo/scripts/cad/cad_to_urdf.py \
+      cad/arm/step/Mecanum_Robot_with_6DOF_Arm_Assembly.step cad src/amr_demo
 """
 import csv
 import os
-import re
 import sys
 
 import numpy as np
@@ -72,18 +73,14 @@ def link_of(name):
     return 'base_link'
 
 
-def load_masses(export_dir):
-    """component name (without :n) -> kg, from the arm BOM and the chassis inspect log."""
+def load_masses(cad_dir):
+    """component name (without :n) -> kg, from the chassis and arm BOM files."""
     m = {}
-    bom = os.path.join(export_dir, 'arm', 'Arm_Component_BOM_CAD.csv')
-    with open(bom) as fh:
-        for row in csv.DictReader(fh):
-            m[row['component'].strip()] = float(row['CAD_mass_kg_each'])
-    log = os.path.join(export_dir, '..', 'logs', 'inspect_for_arm.txt')
-    for line in open(log):
-        mm = re.match(r'^(\S.*?):\d+\s+\S+\s+bb .* m=([\d.]+)', line)
-        if mm:
-            m[mm.group(1).strip()] = float(mm.group(2))
+    for bom in (os.path.join(cad_dir, 'arm', 'Arm_Component_BOM_CAD.csv'),
+                os.path.join(cad_dir, 'chassis', 'Component_BOM.csv')):
+        with open(bom) as fh:
+            for row in csv.DictReader(fh):
+                m[row['component'].strip()] = float(row['CAD_mass_kg_each'])
     return m
 
 
@@ -97,8 +94,8 @@ def part_mass(base, masses, volume_mm3):
 
 
 def main():
-    step, export_dir, pkg = sys.argv[1:4]
-    masses = load_masses(export_dir)
+    step, cad_dir, pkg = sys.argv[1:4]
+    masses = load_masses(cad_dir)
     os.makedirs(os.path.join(pkg, 'meshes'), exist_ok=True)
     doc, st = read_step(step)
     links = {}

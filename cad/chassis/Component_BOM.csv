@@ -1,0 +1,26 @@
+component,category,part_number,qty,material_in_CAD,CAD_mass_kg_each,description
+CH-01 Lower_Plate,make,CH-01,1,Aluminum 6061,1.4275,"Lower structural plate, 5 mm Al 6061-T6, laser cut + drilled/tapped"
+CH-02 Upper_Plate,make,CH-02,1,Aluminum 6061,1.2451,"Upper structural plate, 4 mm Al 6061-T6, laser cut + drilled"
+CH-03 Standoff_M5_D12x70,make,CH-03,8,Aluminum 6061,0.0203,"Main standoff, Ø12 Al 6061 bar, length = plate_gap, M5 tapped both ends"
+CH-04 Motor_Bracket,make,CH-04,4,Aluminum 6061,0.0801,"Motor bracket cut from 50x50x5 Al angle (6063-T6), length brk_len, drilled"
+CH-05 LiDAR_Sled,make,CH-05,1,Aluminum 5052,0.1298,"Removable LiDAR sled, 4 mm Al 5052-H32, laser cut; A1M8 pattern (verify)"
+CH-06 Arm_Adapter_Plate,make,CH-06,1,Aluminum 6061,0.3925,"Replaceable arm adapter, 8 mm Al 6061-T6; arm bolt pattern PROVISIONAL (sketch only)"
+CH-07 Elec_Tray_Base,make,CH-07,1,Aluminum 5052,0.1317,"Modular electronics socket base, 3 mm Al 5052-H32; RPi5 + Jetson Nano patterns, slotted fixing"
+CH-08 Elec_Tray_Cover,make,CH-08,1,"Polycarbonate, Clear",0.0586,"Optional vented cover, 3 mm polycarbonate, laser cut"
+CH-09 Elec_Deck_Plate,make,CH-09,1,Aluminum 5052,0.2356,"Removable lower-deck electronics plate, 3 mm Al 5052-H32, M3 grid"
+CH-10 Battery_Floor_Plate,make,CH-10,1,Aluminum 5052,0.1325,"Battery cage floor, 3 mm Al 5052-H32, hung on 4x M4x40 standoffs; strap slots"
+KEEPOUT-Arm_Base_Envelope,not a part (keep-out volume),KO-ARM,1,"Plastic, Transparent",2.1945,PROVISIONAL keep-out for future arm base rotation (not the arm)
+KEEPOUT-LiDAR_Scan_Band,not a part (keep-out volume),KO-SCAN,1,"Plastic, Transparent",4.5056,"Keep-out: LiDAR scan plane +-scan_band, from head to R450 (nothing may cross)"
+PUR-01 Standoff_M4x40_Hex_FF,buy (hardware),PUR-01,4,Brass,0.0115,"M4 x 40 mm F-F hex standoff, 7 mm A/F, brass/steel"
+PUR-02 Spacer_M4_D8x8,buy (hardware),PUR-02,4,Nylon 6/6,0.0003,"M4 round spacer, Ø8 x 8 mm, nylon or aluminium"
+PUR-03 Spacer_M4_D8x6,buy (hardware),PUR-03,4,Nylon 6/6,0.0002,"M4 round spacer, Ø8 x 6 mm, nylon or aluminium"
+PUR-04 Standoff_M3x40_Hex_FF,buy (hardware),PUR-04,4,Brass,0.0072,"M3 x 40 mm F-F hex standoff, 5.5 mm A/F, brass"
+REF-Battery_Pack,buy (reference envelope; CAD mass not real),REF-BAT,1,Plastic,0.3499,PROVISIONAL battery envelope 155 x 50 x 35 (3S/4S Li-ion/LiPo ~0.45 kg)
+REF-EStop_Station_Box,buy (reference envelope; CAD mass not real),REF-ES,1,Plastic,0.3281,PROVISIONAL 22 mm E-stop station box (top-mounted)
+REF-Jetson_Nano_DevKit,buy (reference envelope; CAD mass not real),REF-JTN,1,Plastic,0.2993,ALTERNATIVE reference envelope: Jetson Nano devkit 100 x 80 x 29 (hidden)
+REF-LiDAR_RPLIDAR_A1M8,buy (reference envelope; CAD mass not real),REF-LID,1,Plastic,0.307,Reference envelope: Slamtec RPLIDAR A1M8 (purchased); 170 g
+REF-Mecanum_Wheel_A,buy (reference envelope; CAD mass not real),REF-WHL-A,2,ABS+rubber,0.1733,"PLACEHOLDER 97 mm mecanum wheel, type A (FL/RR), simplified rollers - replace with vendor model"
+REF-Mecanum_Wheel_B,buy (reference envelope; CAD mass not real),REF-WHL-B,2,ABS+rubber,0.1733,"PLACEHOLDER 97 mm mecanum wheel, type B (FR/RL), simplified rollers - replace with vendor model"
+REF-Motor_JGB37-520,buy (reference envelope; CAD mass not real),REF-MTR,4,Steel,0.5208,PLACEHOLDER JGB37-520 12V gear motor with encoder (purchased)
+REF-Raspberry_Pi_5_8GB,buy (reference envelope; CAD mass not real),REF-RPI5,1,Plastic,0.1228,Reference envelope: Raspberry Pi 5 + active cooler (85 x 56 x ~20 mm)
+REF-Voice_Interaction_Box,buy (reference envelope; CAD mass not real),REF-VB,1,Plastic,0.8256,PROVISIONAL envelope of separate voice interaction enclosure

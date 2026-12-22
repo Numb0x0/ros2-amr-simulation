@@ -1,0 +1,23 @@
+joint_or_interface,fastener,qty,modelled_in_CAD,"notes (torques are suggested starting values, not tested; medium threadlocker on servo and aluminium threads)"
+Base: AR-01 to CH-06 and CH-02,"ISO 4762 M5 x 25, 8.8 (FS-01) + ISO 7089 M5 washer (FS-02) + ISO 10511 M5 nyloc (FS-03)",6 each,yes,"Replace the six Phase 1 CH-06 screws; head under CH-02, nut on AR-01; about 5 N m (suggested)"
+Base: AR-02 post flange to AR-01,"ISO 4762 M3 x 10, A2 (FS-04)",4,yes,5 mm thread in AR-01; about 1 N m (suggested)
+J1: servo cradle AR-03 to AR-01,"ISO 4762 M3 x 8, A2 (FS-05)",4,yes,about 1 N m (suggested)
+J1: servo to cradle,"M2.5 frame screws, ROBOTIS bolt and nut set",per set,no,hole pattern provisional
+J1: pinion AR-04 to servo horn,"M2.5 x 6, A2",4,no,pattern provisional
+J1: bearings,DIN 471 circlip 25 mm (post) + DIN 472 circlip 37 mm (housing),1 each,no,spacers PUR-12 and PUR-13 between the two 6805-2RS
+J1: gear cover AR-26,M2.5 x 6,2,no,into the cradle wall
+J2: shoulder housing AR-06 to turntable,"ISO 10642 M3 x 8 countersunk, A2 (FS-06)",4,yes,flush under the servos; about 1 N m (suggested)
+J2: servos to housing; horns to clevis AR-08,M2.5 frame and horn screws,per set,no,horn and idler patterns provisional
+Upper arm: clevis and elbow housing to tube plugs,"ISO 10642 M4 x 10 countersunk, A2 (FS-07)",4,yes,about 2 N m (suggested)
+Upper arm: plugs AR-28A/B in the tube,"M3 x 25 cross screw + nyloc, plus Loctite 638 bond",2,no,pins each bonded plug
+J3: servo to elbow housing; horn and idler to forearm clevis AR-11,M2.5 frame and horn screws,per set,no,patterns provisional
+Forearm: clevis and wrist bracket to tube plugs,"ISO 10642 M4 x 10 countersunk, A2 (FS-07)",4,yes,about 2 N m (suggested)
+Forearm: plugs AR-29A/B in the tube,"M3 x 25 cross screw + nyloc, plus Loctite 638 bond",2,no,
+"J4, J5, J6: servos to brackets and yokes; horns and idlers",M2.5 frame and horn screws,per set,no,patterns provisional
+J6: roll flange AR-16 to gripper body AR-17,"M3 x 8, A2, into heat-set inserts",4,no,M3 x 5.7 brass inserts in the printed body
+Gripper: servo to body; pinion AR-18 to horn,M2.5 frame and horn screws,per set,no,
+Gripper: fingers AR-21 to carriages,"M3 x 8, A2",4,no,pads AR-23 bonded
+Camera: bracket AR-24 to gripper tab,"M3 x 8, A2, into heat-set inserts",2,no,
+Camera: adapter AR-25 to bracket,"M3 x 12 pivot + M3 x 12 tilt lock, A2, with nyloc nuts",2,no,tilt lock picks a 5 deg detent
+Camera: D435i to adapter,1/4-20 UNC x 3/8 socket head (FS-08),1,yes,no more than 5.5 mm into the camera
+Cable clips AR-27,"M3 x 6 into the link, or bonded",3,no,

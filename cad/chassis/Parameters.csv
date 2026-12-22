@@ -1,0 +1,143 @@
+name,expression,value_mm_or_unitless,unit,comment
+wheel_d,97 mm,97.0,mm,PROVISIONAL mecanum wheel OD (97 mm class vendor listing)
+wheel_w,44.9 mm,44.9,mm,PROVISIONAL mecanum wheel width (vendor listing)
+wheel_n_rollers,9,9.0,,PROVISIONAL rollers per wheel (vendor listing)
+roller_rm,9 mm,9.0,mm,placeholder roller mid radius
+roller_re,6 mm,6.0,mm,placeholder roller end radius
+roller_h,17 mm,17.0,mm,placeholder roller half length
+wheel_hub_d,50 mm,50.0,mm,placeholder hub diameter
+wheel_side_d,73 mm,73.0,mm,placeholder side plate diameter
+wheel_side_t,3 mm,3.0,mm,placeholder side plate thickness
+coupling_d,14 mm,14.0,mm,PROVISIONAL shaft coupling OD (vendor dependent)
+wheelbase,290 mm,290.0,mm,front-rear axle centre distance
+track,300 mm,300.0,mm,left-right wheel centre distance
+axle_z,wheel_d / 2,48.5,mm,axle height above ground
+wheel_brk_gap,8 mm,8.0,mm,PROVISIONAL bracket outer face to wheel inner face (coupling dependent)
+gb_d,37 mm,37.0,mm,JGB37 gearbox diameter
+gb_len,27 mm,27.0,mm,PROVISIONAL gearbox length (19-29 mm by ratio)
+motor_d,32 mm,32.0,mm,motor can / encoder diameter
+motor_len,45 mm,45.0,mm,PROVISIONAL motor can + encoder length behind gearbox
+shaft_offset,7 mm,7.0,mm,output shaft offset from gearbox axis
+shaft_d,6 mm,6.0,mm,output D-shaft diameter
+shaft_len,15.5 mm,15.5,mm,PROVISIONAL shaft projection beyond boss
+boss_d,12 mm,12.0,mm,locating boss diameter
+boss_len,6 mm,6.0,mm,locating boss height
+mtr_pcd,31 mm,31.0,mm,"face screw PCD, 6x M3 (verify hole clocking on real motor)"
+brk_t,5 mm,5.0,mm,bracket angle thickness
+brk_leg,50 mm,50.0,mm,bracket angle leg length
+brk_len,64 mm,64.0,mm,bracket cut length along X
+brk_root_r,5 mm,5.0,mm,angle extrusion root radius
+brk_bolt_dx,26 mm,26.0,mm,flange bolt half-spacing along X
+brk_bolt_dy,30 mm,30.0,mm,flange bolt inset from bracket outer face
+brk_boss_hole,13 mm,13.0,mm,clearance hole for motor boss
+motor_top_clear,6 mm,6.0,mm,gearbox top to bracket flange clearance (clears 5 mm angle root radius)
+t_lp,5 mm,5.0,mm,"lower plate thickness, Al 6061-T6"
+t_up,4 mm,4.0,mm,"upper plate thickness, Al 6061-T6"
+z_lp_bot,axle_z + shaft_offset + gb_d / 2 + motor_top_clear + brk_t,85.0,mm,lower plate underside above ground
+plate_gap,70 mm,70.0,mm,clear gap between plates (LiDAR / sensor bay)
+z_lp_top,z_lp_bot + t_lp,90.0,mm,lower plate top face above ground
+z_up_bot,z_lp_top + plate_gap,160.0,mm,upper plate underside above ground
+z_up_top,z_up_bot + t_up,164.0,mm,upper plate top face above ground
+lp_len,450 mm,450.0,mm,lower plate length
+lp_xc,10 mm,10.0,mm,lower plate centre X offset (+X = front)
+lp_w,track - wheel_w - 2 * wheel_brk_gap,239.1,mm,lower plate width (flush with bracket outer faces)
+lp_r,10 mm,10.0,mm,lower plate corner radius
+up_len,460 mm,460.0,mm,upper plate length
+up_xc,0 mm,0.0,mm,upper plate centre X offset
+up_w,260 mm,260.0,mm,upper plate width
+up_r,15 mm,15.0,mm,upper plate corner radius
+so_d,12 mm,12.0,mm,main standoff OD (6061 round bar)
+so_px,130 mm,130.0,mm,standoff pitch along X (4 columns)
+so_py,210 mm,210.0,mm,standoff pitch along Y (2 rows)
+so_tap_depth,14 mm,14.0,mm,M5 tapped depth at each standoff end
+m25_clear,2.7 mm,2.7,mm,M2.5 clearance hole
+m25_tap,2.05 mm,2.05,mm,M2.5 tap drill
+m3_clear,3.4 mm,3.4,mm,M3 clearance hole
+m3_tap,2.5 mm,2.5,mm,M3 tap drill
+m4_clear,4.5 mm,4.5,mm,M4 clearance hole
+m4_tap,3.3 mm,3.3,mm,M4 tap drill
+m5_clear,5.5 mm,5.5,mm,M5 clearance hole
+m5_tap,4.2 mm,4.2,mm,M5 tap drill
+m25_cb_d,5 mm,5.0,mm,M2.5 SHCS counterbore diameter
+m25_cb_depth,2.7 mm,2.7,mm,M2.5 SHCS counterbore depth
+lidar_x,185 mm,185.0,mm,LiDAR rotation centre X
+lid_body_w,70.3 mm,70.3,mm,A1M8 width (Slamtec / Waveshare drawing)
+lid_body_l,96.8 mm,96.8,mm,A1M8 length (Slamtec / Waveshare drawing)
+lid_h,55 mm,55.0,mm,A1M8 height incl. legs (Slamtec / Waveshare drawing)
+lid_head_d,70 mm,70.0,mm,A1M8 rotating head diameter
+lid_scan_h,45 mm,45.0,mm,"ESTIMATED scan plane above mounting face (+-3 mm, from product image)"
+lid_leg_h,25 mm,25.0,mm,ESTIMATED leg length below base plate
+lid_row_head,26.8 mm,26.8,mm,ESTIMATED head-side leg row offset from rotation centre
+lid_row_motor,43.2 mm,43.2,mm,ESTIMATED motor-side leg row offset from rotation centre
+lid_sp_head,56 mm,56.0,mm,head-side leg spacing (Waveshare drawing)
+lid_sp_motor,40 mm,40.0,mm,motor-side leg spacing (Waveshare drawing)
+lid_motor_end,lid_body_l - lid_body_w / 2,61.65,mm,motor end distance from rotation centre (approx.)
+sled_t,4 mm,4.0,mm,LiDAR sled thickness
+sled_len,123 mm,123.0,mm,LiDAR sled length
+sled_w,100 mm,100.0,mm,LiDAR sled width
+sled_xc,166.5 mm,166.5,mm,LiDAR sled centre X
+sled_r,6 mm,6.0,mm,LiDAR sled corner radius
+sled_bolt_dx,55.5 mm,55.5,mm,sled bolt half-spacing X
+sled_bolt_dy,42 mm,42.0,mm,sled bolt half-spacing Y
+z_scan,z_lp_top + sled_t + lid_scan_h,139.0,mm,LiDAR scan plane height above ground
+scan_band,3 mm,3.0,mm,half thickness of scan keep-out band
+arm_x,125 mm,125.0,mm,arm base centre X (provisional)
+armad_size,140 mm,140.0,mm,arm adapter plate size
+armad_t,8 mm,8.0,mm,"arm adapter thickness, Al 6061-T6"
+armad_cable_d,40 mm,40.0,mm,central cable hole diameter
+armad_r,10 mm,10.0,mm,adapter corner radius
+armad_hx,55 mm,55.0,mm,adapter-to-plate screw pitch X (3 columns)
+armad_hy,120 mm,120.0,mm,adapter-to-plate screw pitch Y (2 rows)
+arm_keepout_d,140 mm,140.0,mm,PROVISIONAL arm base rotation envelope diameter
+arm_keepout_h,120 mm,120.0,mm,PROVISIONAL arm base envelope height
+arm_pcd,80 mm,80.0,mm,"PROVISIONAL arm bolt circle, 4 holes - DO NOT DRILL until arm selected"
+arm_bolt_d,5.5 mm,5.5,mm,PROVISIONAL arm bolt hole diameter
+tray_x,-30 mm,-30.0,mm,tray centre X
+tray_len,150 mm,150.0,mm,tray length X
+tray_w,120 mm,120.0,mm,tray width Y
+tray_t,3 mm,3.0,mm,tray base thickness
+tray_r,8 mm,8.0,mm,tray corner radius
+tray_raise,6 mm,6.0,mm,spacer height under tray (airflow / cable clearance)
+tray_post_h,40 mm,40.0,mm,M3 F-F post length = cover height
+tray_cover_t,3 mm,3.0,mm,tray cover thickness (polycarbonate)
+tray_slot_dx,35 mm,35.0,mm,tray fixing slot half-spacing X
+tray_slot_dy,52 mm,52.0,mm,tray fixing slot half-spacing Y
+tray_slot_len,15 mm,15.0,mm,fixing slot centre-to-centre length (adjustment)
+tray_post_dx,67 mm,67.0,mm,post half-spacing X
+tray_post_dy,52 mm,52.0,mm,post half-spacing Y
+rpi_hx,49 mm,49.0,mm,"Raspberry Pi 5 hole spacing (board short dir), official 58 x 49"
+rpi_hy,58 mm,58.0,mm,"Raspberry Pi 5 hole spacing (board long dir), official 58 x 49"
+jet_hx,86 mm,86.0,mm,PROVISIONAL Jetson Nano devkit hole spacing (third-party data)
+jet_hy,58 mm,58.0,mm,PROVISIONAL Jetson Nano devkit hole spacing (third-party data)
+deck_x,-30 mm,-30.0,mm,deck plate centre X
+deck_len,200 mm,200.0,mm,deck plate length
+deck_w,150 mm,150.0,mm,deck plate width
+deck_t,3 mm,3.0,mm,deck plate thickness
+deck_raise,8 mm,8.0,mm,spacer height under deck plate
+deck_pitch,20 mm,20.0,mm,M3 grid pitch
+deck_nx,9,9.0,,grid columns
+deck_ny,7,7.0,,grid rows
+deck_max_h,z_scan - scan_band - 7 mm - z_lp_top,39.0,mm,max component height above lower plate (stay under LiDAR beam)
+bat_l,155 mm,155.0,mm,PROVISIONAL battery length
+bat_w,50 mm,50.0,mm,PROVISIONAL battery width
+bat_h,35 mm,35.0,mm,PROVISIONAL battery height
+bat_so_len,40 mm,40.0,mm,M4 F-F hex standoff length
+bat_floor_t,3 mm,3.0,mm,battery floor plate thickness
+bat_floor_l,190 mm,190.0,mm,battery floor plate length
+bat_floor_w,90 mm,90.0,mm,battery floor plate width
+bat_so_x,85 mm,85.0,mm,battery standoff half-spacing X
+bat_so_y,32 mm,32.0,mm,battery standoff half-spacing Y
+vb_x,-172.5 mm,-172.5,mm,PROVISIONAL voice box centre X
+vb_y,40 mm,40.0,mm,PROVISIONAL voice box centre Y
+vb_px,80 mm,80.0,mm,PROVISIONAL voice box hole pitch X
+vb_py,60 mm,60.0,mm,PROVISIONAL voice box hole pitch Y
+vb_l,100 mm,100.0,mm,PROVISIONAL voice box envelope length
+vb_w,80 mm,80.0,mm,PROVISIONAL voice box envelope width
+vb_h,80 mm,80.0,mm,PROVISIONAL voice box envelope height
+es_x,-185 mm,-185.0,mm,E-stop station box centre X
+es_y,-60 mm,-60.0,mm,E-stop station box centre Y
+es_p,54 mm,54.0,mm,PROVISIONAL E-stop box fixing pitch
+acc_pitch,25 mm,25.0,mm,accessory hole pitch
+acc_n,13,13.0,,accessory holes per row
+acc_y,120 mm,120.0,mm,accessory row offset from centreline
+explode,0 mm,0.0,mm,Exploded-view distance (0 = assembled). Driven by configurations Assembled / Exploded.

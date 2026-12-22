@@ -1,0 +1,56 @@
+item,part_no,name,qty,type,material,process_or_role,mass_each_kg,mass_basis,india_source_checked_30_Oct_2026,notes
+AR-01,AR-01,Base mount adapter,1,"Custom sheet/plate (laser cut, bent)",Al 6061-T6 plate 5 mm,"Laser or waterjet cut, drill, tap M3; 6 x M5 clearance on the existing CH-06 grid",0.173,CAD,Local laser/waterjet job shop,No change to the chassis
+AR-02,AR-02,"Base post (J1 journal, 16 mm cable bore)",1,Custom machined,Al 6061-T6 round bar 45 mm,"Turn, drill, circlip groove DIN 471-25",0.072,CAD,Local CNC/turning shop or college workshop,
+AR-03,AR-03,J1 servo cradle,1,Custom machined,Al 6061-T6 block,CNC milled,0.049,CAD,Local CNC job shop,Servo hole pattern provisional
+AR-04,AR-04,"J1 pinion m1.25 z24, face 8",1,Custom machined,Steel C45 (or brass),"Hob, or buy an m1.25 z24 blank; bore + 4 x M2.5 to the horn",0.043,CAD,Gear shop or stock m1.25 gear,Teeth not modelled (pitch-diameter envelope)
+AR-05,AR-05,Turntable with m1.25 z48 gear ring,1,Custom machined,Al 6061-T6 bar 95 mm,"Turn bearing bore (2 x 6805-2RS), hob z48 (or bolt on a bought gear), drill/tap",0.104,CAD,Local CNC/turning + gear shop,Internal circlip DIN 472-37
+AR-06,AR-06,Shoulder housing (2 x XM540),1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 3 mm,"Laser cut, 1 bend (R >= 3), countersink",0.081,CAD,Local laser + press-brake shop,
+AR-08,AR-08,Upper-arm clevis,1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 3 mm,"Laser cut, 2 bends",0.067,CAD,Local laser + press-brake shop,Horn pattern provisional
+AR-09,AR-09,Upper-arm tube,1,Custom machined,Al 6063-T6 RHS 40 x 20 x 2,"Saw cut to length, 4 x 3.4 mm cross holes",0.034,CAD,Aluminium section dealer (stock 6063-T6 tube),
+AR-10,AR-10,Elbow housing (J3 XM540),1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 2.5 mm,"Laser cut, 2 bends",0.03,CAD,Local laser + press-brake shop,Servo holes provisional
+AR-11,AR-11,Forearm clevis,1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 3 mm,"Laser cut, 2 bends",0.047,CAD,Local laser + press-brake shop,Horn and idler patterns provisional
+AR-12,AR-12,Forearm tube,1,Custom machined,Al 6063-T6 RHS 30 x 20 x 2,"Saw cut to length, 4 x 3.4 mm cross holes",0.023,CAD,Aluminium section dealer,
+AR-13,AR-13,Wrist pitch bracket (J4 XM540),1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 2.5 mm,"Laser cut, 2 bends",0.03,CAD,Local laser + press-brake shop,Holes provisional
+AR-14,AR-14,Wrist pitch yoke,1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 2.5 mm,"Laser cut, 2 bends",0.034,CAD,Local laser + press-brake shop,Horn and idler patterns provisional
+AR-15,AR-15,Wrist yaw yoke,1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 2.5 mm,"Laser cut, 3 bends",0.029,CAD,Local laser + press-brake shop,
+AR-16,AR-16,"Wrist roll flange, 44 x 4",1,"Custom sheet/plate (laser cut, bent)",Al 6061-T6 plate 4 mm,"Laser cut or turn, drill",0.015,CAD,Local laser or turning shop,J6 horn pattern provisional; DXF exported
+AR-17,AR-17,Gripper body,1,3D printed,PA12 (SLS) or PETG-CF (FDM),Print; 6 x M3 heat-set inserts,0.063,CAD,"Online SLS/FDM print service, or own printer (PETG-CF)",
+AR-18,AR-18,"Gripper pinion m1 z20, face 12",1,Custom machined,POM-C acetal rod 25 mm,"Hob, or re-bore a bought m1 z20 POM gear",0.005,CAD,Gear shop or stock POM gear,
+AR-19,AR-19,"Finger carriage, left",1,Custom machined,Al 6061-T6,CNC milled; 2 x 10 mm bores for bushings,0.023,CAD,Local CNC job shop,
+AR-20,AR-20,"Finger carriage, right",1,Custom machined,Al 6061-T6,CNC milled; 2 x 10 mm bores for bushings,0.023,CAD,Local CNC job shop,
+AR-21,AR-21,Finger,2,Custom machined,Al 6061-T6,CNC milled (or laser cut 3 mm and bent),0.012,CAD,Local CNC or laser shop,
+AR-23,AR-23,Finger pad,2,3D printed,TPU 95A,"FDM print, bond to finger",0.001,CAD,Own printer or print service,Ribs not modelled
+AR-24,AR-24,Camera tilt bracket (0-40 deg detents),1,"Custom sheet/plate (laser cut, bent)",Al 5052-H32 sheet 2.5 mm,"Laser cut, 2 bends",0.033,CAD,Local laser + press-brake shop,
+AR-25,AR-25,"Camera adapter, D435i",1,3D printed,PETG or PA12,"Print, 4 perimeters",0.022,CAD,Own printer or print service,Swap this part to change the camera
+AR-26,AR-26,J1 gear cover,1,3D printed,PETG,"Print, 3 perimeters, 30 % infill",0.008,CAD,Own printer,
+AR-27,AR-27,"Cable clip, 7 mm bundle",3,3D printed,PETG,Print,0.002,CAD,Own printer,Add one more per link if wanted
+AR-28A,AR-28,"Tube plug 36 x 16 x 10, lower",1,Custom machined,Al 6061-T6 bar,"Mill, 2 x M4 tapped + M3 cross tap; bond with Loctite 638",0.015,CAD,Local CNC job shop,
+AR-28B,AR-28,"Tube plug 36 x 16 x 10, upper",1,Custom machined,Al 6061-T6 bar,"Mill, 2 x M4 tapped + M3 cross tap; bond with Loctite 638",0.015,CAD,Local CNC job shop,
+AR-29A,AR-29,"Tube plug 26 x 16 x 10, lower",1,Custom machined,Al 6061-T6 bar,"Mill, 2 x M4 tapped + M3 cross tap; bond",0.011,CAD,Local CNC job shop,
+AR-29B,AR-29,"Tube plug 26 x 16 x 10, upper",1,Custom machined,Al 6061-T6 bar,"Mill, 2 x M4 tapped + M3 cross tap; bond",0.011,CAD,Local CNC job shop,
+PUR-12,PUR-12,"Bearing spacer, inner 25.2/29 x 14",1,Custom machined,Al tube,Cut and face,0.006,CAD,Make from tube,14 mm long since r5
+PUR-13,PUR-13,"Bearing spacer, outer 33/37 x 14",1,Custom machined,Al tube,Cut and face,0.008,CAD,Make from tube,14 mm long since r5
+REF-XM540,902-0137-000,ROBOTIS DYNAMIXEL XM540-W270-T,4,Off-the-shelf,-,"J2 (2), J3, J4",0.165,datasheet,"Mouser India: INR 47,058 each, 19 in stock (30 Oct 2026)",Horn/idler patterns to confirm on arrival
+REF-XM430,902-0135-000,ROBOTIS DYNAMIXEL XM430-W350-T,4,Off-the-shelf,-,"J1, J5, J6, gripper",0.082,datasheet,"ROBOTIS distributors; Mouser India lists XM430 models (W210-R at INR 32,489)",W350-T price not seen on the page checked
+REF-D435i,D435i,RealSense D435i depth camera,1,Off-the-shelf,-,-,0.075,assumed (D435 value),"ThinkRobotics India: INR 43,999.99, sold out on 30 Oct 2026",Or D405 for close range (new AR-25)
+PUR-11,61805-2RS,"Deep-groove ball bearing 6805-2RS, 25 x 37 x 7",2,Off-the-shelf,Steel,-,0.022,datasheet,"Moglix: FAG 61805-2RSR, pack of 5, INR 6,525 MRP; also sold as a bicycle bearing",
+PUR-21,-,"Linear rod 6 mm h6, hardened",2,Off-the-shelf,Steel,Cut to length,0.029,CAD,3D-printer parts suppliers,
+PUR-22,-,"Gear rack m1, 6 x 6, POM",2,Off-the-shelf,POM,Cut to 55 mm,0.003,CAD,Online gear-rack suppliers,
+PUR-23,-,Sintered bronze bushing 6 x 10 x 10,4,Off-the-shelf,Bronze (oil-impregnated),Press fit,0.004,CAD,3D-printer parts suppliers,
+FS-01,ISO 4762,"M5 x 25 socket head cap screw, 8.8",6,Off-the-shelf,Steel 8.8,-,0.006,CAD,Fastener shops / Moglix,Replaces the six Phase 1 CH-06 screws
+FS-02,ISO 7089,M5 washer,6,Off-the-shelf,"Steel, zinc",-,0.0004,CAD,Fastener shops,
+FS-03,ISO 10511,M5 nyloc nut,6,Off-the-shelf,"Steel, zinc",-,0.002,CAD,Fastener shops,
+FS-04,ISO 4762,"M3 x 10, A2",4,Off-the-shelf,A2 stainless,-,0.001,CAD,Fastener shops,
+FS-05,ISO 4762,"M3 x 8, A2",4,Off-the-shelf,A2 stainless,-,0.001,CAD,Fastener shops,
+FS-06,ISO 10642,"M3 x 8 countersunk, A2",4,Off-the-shelf,A2 stainless,-,0.001,CAD,Fastener shops,
+FS-07,ISO 10642,"M4 x 10 countersunk, A2",8,Off-the-shelf,A2 stainless,-,0.002,CAD,Fastener shops,
+FS-08,1/4-20 UNC,1/4-20 x 3/8 socket head screw,1,Off-the-shelf,Steel,-,0.006,CAD,Camera/tripod hardware shops,Max 5.5 mm into the camera
+NC-01,DIN 471,External circlip 25 mm,1,Off-the-shelf,Spring steel,-,,not modelled,Bearing/fastener shops,On AR-02
+NC-02,DIN 472,Internal circlip 37 mm,1,Off-the-shelf,Spring steel,-,,not modelled,Bearing/fastener shops,In AR-05
+NC-03,-,Heat-set inserts M3 x 5.7,8,Off-the-shelf,Brass,-,,not modelled,3D-printer parts suppliers,Gripper body
+NC-04,-,"M3 screws and nyloc nuts (rollers, camera pivot, fingers, plugs)",14,Off-the-shelf,A2 stainless,-,,not modelled,Fastener shops,See the fastener schedule
+NC-05,-,"ROBOTIS M2.5 bolt and nut sets (servo frames, horns, idlers)",1,Off-the-shelf,Steel,-,,not modelled,ROBOTIS distributors,Quantity per servo layout
+NC-06,-,U2D2 USB interface + power hub,1,Off-the-shelf,-,-,,not modelled,ROBOTIS distributors,12 V supply rated >= 15 A
+NC-07,-,"USB-C 3.x high-flex cable, 1.5-2 m",1,Off-the-shelf,-,-,,not modelled,Electronics stores,Camera to computer
+NC-08,-,"DYNAMIXEL TTL cables (chain + one long base run), spiral wrap",1,Off-the-shelf,-,-,0.1,estimate,ROBOTIS distributors,Mass included in the cable estimate
+NC-09,-,Loctite 243 (threadlocker) and Loctite 638 (retaining),1,Off-the-shelf,-,-,,not modelled,Hardware stores,

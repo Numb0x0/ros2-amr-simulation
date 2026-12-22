@@ -1,0 +1,103 @@
+name,expression,value_mm_or_unitless,unit,comment
+ifc_x,125 mm,125.0,mm,"Arm axis X = CH-06 centre (measured, Mecanum_Chassis_Assembly_v1 v2)"
+ifc_z,172 mm,172.0,mm,CH-06 top face above ground (measured)
+ifc_hx,55 mm,55.0,mm,CH-06 existing M5 grid pitch X (3 columns) - reused by the arm
+ifc_hy,120 mm,120.0,mm,CH-06 existing M5 grid pitch Y (2 rows) - reused by the arm
+z_ch02_bot,160 mm,160.0,mm,CH-02 underside above ground (measured) - M5 bolt heads
+m25_clear,2.7 mm,2.7,mm,M2.5 clearance
+m25_tap,2.05 mm,2.05,mm,M2.5 tap drill
+m3_clear,3.4 mm,3.4,mm,M3 clearance
+m3_tap,2.5 mm,2.5,mm,M3 tap drill
+m4_clear,4.5 mm,4.5,mm,M4 clearance
+m4_tap,3.3 mm,3.3,mm,M4 tap drill
+m5_clear,5.5 mm,5.5,mm,M5 clearance
+x430_w,28.5 mm,28.5,mm,X430 width (ROBOTIS e-manual)
+x430_h,46.5 mm,46.5,mm,X430 height (ROBOTIS)
+x430_d,34 mm,34.0,mm,X430 depth along horn axis (ROBOTIS)
+x430_e,12.5 mm,12.5,mm,PROVISIONAL X430 horn axis from top end - verify on ROBOTIS X430 drawing
+x430_ht,3.5 mm,3.5,mm,PROVISIONAL X430 horn protrusion
+x430_hd,22 mm,22.0,mm,PROVISIONAL X430 horn diameter
+x540_w,33.5 mm,33.5,mm,X540 width (ROBOTIS e-manual)
+x540_h,58.5 mm,58.5,mm,X540 height (ROBOTIS)
+x540_d,44 mm,44.0,mm,X540 depth along horn axis (ROBOTIS)
+x540_e,17 mm,17.0,mm,PROVISIONAL X540 horn axis from top end - verify on ROBOTIS X540 drawing
+x540_ht,4 mm,4.0,mm,PROVISIONAL X540 horn protrusion
+x540_hd,28 mm,28.0,mm,PROVISIONAL X540 horn diameter
+ad_t,5 mm,5.0,mm,"AR-01 base adapter thickness, Al 6061-T6"
+ad_lx,126 mm,126.0,mm,AR-01 length X
+ad_ly,136 mm,136.0,mm,AR-01 width Y
+ad_r,8 mm,8.0,mm,AR-01 corner radius
+z_ad,ifc_z + ad_t,177.0,mm,AR-01 top face
+crd_t,4 mm,4.0,mm,J1 servo cradle base thickness
+gear_m,1.25 mm,1.25,mm,J1 spur gear module
+pin_z,24,24.0,,J1 pinion teeth
+gear_z,48,48.0,,J1 gear teeth (2:1)
+gear_b,8 mm,8.0,mm,J1 gear face width
+j1_cd,gear_m * ( pin_z + gear_z ) / 2,45.0,mm,J1 gear centre distance
+z_j1s,z_ad + crd_t,181.0,mm,J1 servo underside
+z_gear,z_j1s + x430_d + x430_ht,218.5,mm,J1 gear mesh lower face
+brg_od,37 mm,37.0,mm,6805-2RS outer diameter
+brg_id,25 mm,25.0,mm,6805-2RS bore
+brg_w,7 mm,7.0,mm,6805-2RS width
+brg_sp,14 mm,14.0,mm,bearing spacer length (inner and outer rings); r5: 4 -> 14 mm doubles the moment arm of the J1 bearing pair
+z_ttf,z_gear + gear_b + 6 mm,232.5,mm,turntable flange underside
+ttf_t,5 mm,5.0,mm,turntable flange thickness
+ttf_d,70 mm,70.0,mm,turntable flange diameter
+tt_od,44 mm,44.0,mm,turntable bearing housing OD
+z_brg_hi,z_ttf - brg_w,225.5,mm,upper bearing lower face
+z_brg_lo,z_brg_hi - brg_sp - brg_w,204.5,mm,lower bearing lower face
+z_tt_bot,z_brg_lo - 3 mm,201.5,mm,turntable housing lower end (internal circlip)
+post_fl_d,44 mm,44.0,mm,post flange diameter
+post_fl_t,5 mm,5.0,mm,post flange thickness
+post_d1,30 mm,30.0,mm,post shoulder diameter
+post_bore,16 mm,16.0,mm,cable bore along the J1 axis
+z_post_top,z_ttf + 2 mm,234.5,mm,post top
+hs_t,3 mm,3.0,mm,"shoulder housing sheet, Al 5052-H32"
+z_hs,z_ttf + ttf_t,237.5,mm,shoulder housing underside
+z_J2,z_hs + hs_t + x540_w / 2,257.25,mm,J2 shoulder axis height
+j2_gap,16 mm,16.0,mm,gap between the two J2 servos (cable passage)
+t_clv,3 mm,3.0,mm,"clevis sheet thickness, Al 5052-H32"
+t_brk,2.5 mm,2.5,mm,"bracket sheet thickness, Al 5052-H32"
+clv_y,j2_gap / 2 + x540_d + x540_ht + 0.5 mm,56.5,mm,upper arm clevis cheek inner face |Y|
+arm_L2,150 mm,150.0,mm,DESIGN PARAMETER upper arm length J2-J3
+arm_L3,140 mm,140.0,mm,DESIGN PARAMETER forearm length J3-J4
+j4_w,x540_w,33.5,mm,J4 actuator width (XM540-W270)
+j4_h,x540_h,58.5,mm,J4 actuator height
+j4_d,x540_d,44.0,mm,J4 actuator depth along horn axis
+j4_e,x540_e,17.0,mm,PROVISIONAL J4 horn axis from top end
+j4_ht,x540_ht,4.0,mm,PROVISIONAL J4 horn protrusion
+j4_hd,x540_hd,28.0,mm,PROVISIONAL J4 horn diameter
+yk4_clear,25 mm,25.0,mm,J4 wrist yoke base inner face from J4 axis (J4 servo top corners at sqrt((j4_w/2)^2 + j4_e^2) = 23.9 mm)
+wy4_y,j4_d / 2 + j4_ht + 0.5 mm,26.5,mm,J4 wrist pitch yoke cheek inner face |Y|
+z_J3,z_J2 + arm_L2,407.25,mm,J3 elbow axis (candle pose)
+z_J4,z_J3 + arm_L3,547.25,mm,J4 wrist pitch axis (candle pose)
+fc_y,x540_d / 2 + x540_ht + 0.5 mm,26.5,mm,forearm clevis cheek inner face |Y|
+fc_base,46 mm,46.0,mm,forearm clevis base inner face from J3 (clears J3 servo body: elbow range)
+yk_clear,21 mm,21.0,mm,wrist yoke base inner face from joint axis (X430 top clearance)
+wy_y,x430_d / 2 + x430_ht + 0.5 mm,21.0,mm,wrist yoke cheek inner face offset
+z_J5,z_J4 + yk4_clear + t_brk + x430_h - x430_e,608.75,mm,J5 wrist yaw axis (candle pose)
+z_J6f,z_J5 + yk_clear + t_brk + x430_d + x430_ht,669.75,mm,J6 roll output face (tool flange)
+rf_t,4 mm,4.0,mm,roll flange thickness
+gb_t,4 mm,4.0,mm,gripper body base thickness
+z_gs,z_J6f + rf_t + gb_t,677.75,mm,gripper servo underside
+z_gp,z_gs + x430_d + x430_ht,715.25,mm,gripper pinion lower face
+gp_b,12 mm,12.0,mm,gripper pinion face width (two rack levels)
+z_rod,z_gp + gp_b / 2,721.25,mm,guide rod axis height
+rod_x,24 mm,24.0,mm,guide rod offset from tool axis
+rod_d,6 mm,6.0,mm,guide rod diameter (h6 steel)
+car_t,14 mm,14.0,mm,finger carriage thickness
+grip_max,70 mm,70.0,mm,max pad-to-pad opening
+grip_open,40 mm,40.0,mm,modelled pad-to-pad opening
+y_car,grip_open / 2 + 12 mm,32.0,mm,carriage inner face |Y| at modelled opening
+g_wall,grip_max / 2 + 12 mm + car_t + 1 mm,62.0,mm,gripper end wall inner face |Y|
+fing_l,30 mm,30.0,mm,finger blade length
+z_tip,z_gp + gp_b + 5 mm + fing_l,762.25,mm,fingertip height (candle pose)
+tcp_back,10 mm,10.0,mm,TCP below fingertips
+cam_l,90 mm,90.0,mm,D435i length (Intel)
+cam_hh,25 mm,25.0,mm,D435i height (Intel)
+cam_dd,25.05 mm,25.05,mm,D435i depth (realsense-ros _d435.urdf.xacro)
+cam_screw,14.9 mm,14.9,mm,1/4-20 mount behind front glass (realsense-ros xacro)
+z_cf,z_gs + 27 mm,704.75,mm,camera front glass height (untilted)
+cam_tilt,25 deg,0.4363,deg,camera tilt toward the tool axis (adjust 0-40 deg)
+arm_explode,0 mm,0.0,mm,exploded-view distance (configurations Assembled / Exploded)
+arm_payload,0.3 kg,0.3,kg,PROVISIONAL rated payload at TCP (documentation; used in calcs)
