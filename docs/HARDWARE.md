@@ -10,7 +10,9 @@ Prices are typical Indian retail prices as I know them (Robu, Robocraze, Silverl
 Amazon India), not quotes fetched today: check each line before ordering. The RealSense,
 the Jetson and the servos move the most.
 
-Wiring diagram: `docs/hardware/wiring_diagram.svg` (PNG copy next to it).
+Diagrams (SVG with a PNG copy next to each):
+- `docs/hardware/pin_wiring_diagram.svg`: **pin-level wiring**, every module with its own pins (VCC, GND, signal ...) and where each pin goes. Build from this one.
+- `docs/hardware/wiring_diagram.svg`: block overview of the power and data paths.
 
 ## 1. Components
 
@@ -44,7 +46,7 @@ Wiring diagram: `docs/hardware/wiring_diagram.svg` (PNG copy next to it).
 | 21 | E-stop mushroom button 22 mm (NC) + enclosure | 1 | 450 | 450 | |
 | 22 | Automotive power relay 40 A, 12 V coil, with socket | 1 | 400 | 400 | Cuts motion power when the E-stop opens |
 | 23 | Blade fuse box 6 way + fuses (30, 15, 10, 5 A) | 1 | 600 | 600 | |
-| 24 | Master switch 30 A, XT60 pairs, 12/16/22 AWG silicone wire, ferrules, DC voltmeter | 1 | 2,300 | 2,300 | |
+| 24 | Master switch 30 A, XT60 pairs, 12/16/22 AWG silicone wire, ferrules, DC voltmeter, PC817 optocoupler, 1N4007 diode, resistor kit | 1 | 2,300 | 2,300 | |
 | **Interaction** | | | | | |
 | 25 | USB microphone + small USB speaker | 1 | 2,000 | 2,000 | Voice stage (the desktop webcam is the laptop's own) |
 | **Mechanical** | | | | | |
@@ -85,8 +87,8 @@ Battery: 10.4 Ah x 14.8 V = 154 Wh. Typical draw about 80-100 W -> about 1.5 h.
 | Encoder RL A / B | 18 / 19 | |
 | Encoder RR A / B | 16 / 17 | |
 | I2C SDA / SCL | 21 / 22 | BNO085 (0x4A), ADS1115 (0x48); 4.7 k pull-ups to 3.3 V |
-| E-stop sense | 23 | switched 14.8 V through an optocoupler or a 47 k / 10 k divider |
-| USB | - | micro-ROS serial to the Jetson |
+| E-stop sense | 23 | PC817 optocoupler: LED from switched 14.8 V through 2.2 k to GND; collector to GPIO23 (INPUT_PULLUP), emitter to GND. LOW = motion power on. A plain resistor divider is not used: it cannot give a valid logic level over the whole 12.8-16.8 V battery range |
+| USB | - | micro-ROS serial to the Jetson, and the ESP32's only power source. Do not also feed the 5V/VIN pin: two 5 V sources would back-feed each other |
 
 Power the encoders from the ESP32's 3.3 V pin, not 5 V: the ESP32 inputs are not 5 V tolerant.
 Avoid GPIO 0, 2, 5, 12, 15 (boot strapping) and 6-11 (flash).
@@ -97,6 +99,23 @@ Calibrate each pad against a kitchen scale (FSRs are non-linear and drift: good 
 values in newtons on `/gripper/force_raw`; `gripper_force_controller` is started with
 `force_source:=topic` and nothing above it changes. The bus servos also report their load,
 which gives a second, independent grip estimate.
+
+## 3a. Why an ESP32 and not an STM32
+
+An STM32 is not required, and it is a sound alternative. Both run micro-ROS and both can do this job.
+
+| | ESP32-WROOM-32 (chosen) | STM32 (Nucleo-F446RE or Black Pill F411) |
+|---|---|---|
+| Price | about Rs 500 | about Rs 600 (Black Pill) to Rs 2,000 (Nucleo) |
+| 4 quadrature encoders | 8 pulse-counter units: enough | hardware encoder mode on timers: the cleaner solution, but pins must be planned around timer channels |
+| 5 V tolerant inputs | no (3.3 V only) | most pins yes |
+| Real-time behaviour | good enough for a 100 Hz wheel loop; Wi-Fi/RTOS jitter exists | better, deterministic |
+| Getting started | Arduino / PlatformIO, flashes over USB | CubeIDE or PlatformIO, ST-Link (on-board on a Nucleo) |
+| Wi-Fi / Bluetooth | built in | none |
+
+Choose the STM32 if you want stricter motor-control timing or want STM32 experience for
+embedded roles; the motor drivers, encoders, IMU, ADC and E-stop wiring stay the same, only
+the pin numbers change. Do not buy both for this robot: one low-level controller is enough.
 
 ## 4. Build order (each step is testable before the next)
 

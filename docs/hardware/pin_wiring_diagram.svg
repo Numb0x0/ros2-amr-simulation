@@ -1,0 +1,580 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2060 1640" font-family="Helvetica,Arial,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="2060" height="1640" fill="#fff"/>
+<text x="24" y="38" font-size="24" font-weight="bold">AMR mobile manipulator: pin-level wiring</text>
+<text x="24" y="62" font-size="13.5" fill="#444">Each module is drawn with its own pins. The coloured stub and label on a pin say exactly where that pin is wired. Every GND pin goes to one common ground (battery negative).</text>
+<rect x="20" y="78" width="2020" height="26" fill="#eceff1"/>
+<text x="30" y="96" font-size="14" font-weight="bold" fill="#263238">1  POWER   (+BAT = battery after the main fuse and master switch, always on.   +SW = after the relay: dead when the E-STOP is pressed)</text>
+<rect x="30" y="118" width="150" height="104" rx="6" fill="#ffebee" stroke="#c62828" stroke-width="1.8"/>
+<text x="105.0" y="138" font-size="14" font-weight="bold" text-anchor="middle">Battery</text>
+<text x="105.0" y="155" font-size="11" text-anchor="middle" fill="#555">4S Li-ion 14.8 V, XT60</text>
+<text x="173" y="180" font-size="12" font-weight="bold" text-anchor="end">+</text>
+<line x1="180" y1="176" x2="206" y2="176" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="206" cy="176" r="3.4" fill="#c62828"/>
+<text x="214" y="180" font-size="12" fill="#c62828">main fuse 30 A, then master switch = +BAT</text>
+<text x="173" y="203" font-size="12" font-weight="bold" text-anchor="end">-</text>
+<line x1="180" y1="199" x2="206" y2="199" stroke="#212121" stroke-width="3.2"/>
+<circle cx="206" cy="199" r="3.4" fill="#212121"/>
+<text x="214" y="203" font-size="12" fill="#212121">GND bus (single star point)</text>
+<rect x="30" y="258" width="150" height="104" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.8"/>
+<text x="105.0" y="278" font-size="14" font-weight="bold" text-anchor="middle">E-STOP button</text>
+<text x="105.0" y="295" font-size="11" text-anchor="middle" fill="#555">22 mm, NC contact</text>
+<text x="173" y="320" font-size="12" font-weight="bold" text-anchor="end">NC 1</text>
+<line x1="180" y1="316" x2="206" y2="316" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="206" cy="316" r="3.4" fill="#c62828"/>
+<text x="214" y="320" font-size="12" fill="#c62828">+BAT through a 1 A fuse</text>
+<text x="173" y="343" font-size="12" font-weight="bold" text-anchor="end">NC 2</text>
+<line x1="180" y1="339" x2="206" y2="339" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="206" cy="339" r="3.4" fill="#c62828"/>
+<text x="214" y="343" font-size="12" fill="#c62828">relay pin 86 (coil +)</text>
+<rect x="540" y="118" width="150" height="173" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.8"/>
+<text x="615.0" y="138" font-size="14" font-weight="bold" text-anchor="middle">Power relay</text>
+<text x="615.0" y="155" font-size="11" text-anchor="middle" fill="#555">automotive 40 A, 12 V coil</text>
+<text x="683" y="180" font-size="12" font-weight="bold" text-anchor="end">30</text>
+<line x1="690" y1="176" x2="716" y2="176" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="716" cy="176" r="3.4" fill="#c62828"/>
+<text x="724" y="180" font-size="12" fill="#c62828">+BAT (30 A fuse)</text>
+<text x="683" y="203" font-size="12" font-weight="bold" text-anchor="end">87</text>
+<line x1="690" y1="199" x2="716" y2="199" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="716" cy="199" r="3.4" fill="#ef6c00"/>
+<text x="724" y="203" font-size="12" fill="#ef6c00">+SW: both 12 V bucks, PC817 resistor</text>
+<text x="683" y="226" font-size="12" font-weight="bold" text-anchor="end">87a</text>
+<line x1="690" y1="222" x2="716" y2="222" stroke="#9e9e9e" stroke-width="3.2"/>
+<circle cx="716" cy="222" r="3.4" fill="#9e9e9e"/>
+<text x="724" y="226" font-size="12" fill="#9e9e9e">not connected</text>
+<text x="683" y="249" font-size="12" font-weight="bold" text-anchor="end">86</text>
+<line x1="690" y1="245" x2="716" y2="245" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="716" cy="245" r="3.4" fill="#c62828"/>
+<text x="724" y="249" font-size="12" fill="#c62828">E-STOP NC 2</text>
+<text x="683" y="272" font-size="12" font-weight="bold" text-anchor="end">85</text>
+<line x1="690" y1="268" x2="716" y2="268" stroke="#212121" stroke-width="3.2"/>
+<circle cx="716" cy="268" r="3.4" fill="#212121"/>
+<text x="724" y="272" font-size="12" fill="#212121">GND</text>
+<text x="540" y="323" font-size="11.5" fill="#444">1N4007 diode across the coil: cathode (stripe) on 86, anode on 85</text>
+<rect x="1040" y="118" width="150" height="150" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.8"/>
+<text x="1115.0" y="138" font-size="14" font-weight="bold" text-anchor="middle">Buck 12 V / 10 A</text>
+<text x="1115.0" y="155" font-size="11" text-anchor="middle" fill="#555">drive motors</text>
+<text x="1183" y="180" font-size="12" font-weight="bold" text-anchor="end">IN+</text>
+<line x1="1190" y1="176" x2="1216" y2="176" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1216" cy="176" r="3.4" fill="#ef6c00"/>
+<text x="1224" y="180" font-size="12" fill="#ef6c00">+SW through a 15 A fuse</text>
+<text x="1183" y="203" font-size="12" font-weight="bold" text-anchor="end">IN-</text>
+<line x1="1190" y1="199" x2="1216" y2="199" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1216" cy="199" r="3.4" fill="#212121"/>
+<text x="1224" y="203" font-size="12" fill="#212121">GND</text>
+<text x="1183" y="226" font-size="12" font-weight="bold" text-anchor="end">OUT+</text>
+<line x1="1190" y1="222" x2="1216" y2="222" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1216" cy="222" r="3.4" fill="#ef6c00"/>
+<text x="1224" y="226" font-size="12" fill="#ef6c00">12V-M: B+ of both motor drivers</text>
+<text x="1183" y="249" font-size="12" font-weight="bold" text-anchor="end">OUT-</text>
+<line x1="1190" y1="245" x2="1216" y2="245" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1216" cy="245" r="3.4" fill="#212121"/>
+<text x="1224" y="249" font-size="12" fill="#212121">GND</text>
+<rect x="1040" y="288" width="150" height="150" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.8"/>
+<text x="1115.0" y="308" font-size="14" font-weight="bold" text-anchor="middle">Buck 12 V / 10 A</text>
+<text x="1115.0" y="325" font-size="11" text-anchor="middle" fill="#555">arm servos</text>
+<text x="1183" y="350" font-size="12" font-weight="bold" text-anchor="end">IN+</text>
+<line x1="1190" y1="346" x2="1216" y2="346" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1216" cy="346" r="3.4" fill="#ef6c00"/>
+<text x="1224" y="350" font-size="12" fill="#ef6c00">+SW through a 10 A fuse</text>
+<text x="1183" y="373" font-size="12" font-weight="bold" text-anchor="end">IN-</text>
+<line x1="1190" y1="369" x2="1216" y2="369" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1216" cy="369" r="3.4" fill="#212121"/>
+<text x="1224" y="373" font-size="12" fill="#212121">GND</text>
+<text x="1183" y="396" font-size="12" font-weight="bold" text-anchor="end">OUT+</text>
+<line x1="1190" y1="392" x2="1216" y2="392" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1216" cy="392" r="3.4" fill="#ef6c00"/>
+<text x="1224" y="396" font-size="12" fill="#ef6c00">12V-S: servo adapter VIN</text>
+<text x="1183" y="419" font-size="12" font-weight="bold" text-anchor="end">OUT-</text>
+<line x1="1190" y1="415" x2="1216" y2="415" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1216" cy="415" r="3.4" fill="#212121"/>
+<text x="1224" y="419" font-size="12" fill="#212121">GND</text>
+<rect x="1540" y="118" width="150" height="150" rx="6" fill="#fffde7" stroke="#b8860b" stroke-width="1.8"/>
+<text x="1615.0" y="138" font-size="14" font-weight="bold" text-anchor="middle">Buck 5 V / 5 A</text>
+<text x="1615.0" y="155" font-size="11" text-anchor="middle" fill="#555">logic</text>
+<text x="1683" y="180" font-size="12" font-weight="bold" text-anchor="end">IN+</text>
+<line x1="1690" y1="176" x2="1716" y2="176" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="1716" cy="176" r="3.4" fill="#c62828"/>
+<text x="1724" y="180" font-size="12" fill="#c62828">+BAT through a 5 A fuse</text>
+<text x="1683" y="203" font-size="12" font-weight="bold" text-anchor="end">IN-</text>
+<line x1="1690" y1="199" x2="1716" y2="199" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1716" cy="199" r="3.4" fill="#212121"/>
+<text x="1724" y="203" font-size="12" fill="#212121">GND</text>
+<text x="1683" y="226" font-size="12" font-weight="bold" text-anchor="end">OUT+</text>
+<line x1="1690" y1="222" x2="1716" y2="222" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="1716" cy="222" r="3.4" fill="#b8860b"/>
+<text x="1724" y="226" font-size="12" fill="#b8860b">USB hub DC input +</text>
+<text x="1683" y="249" font-size="12" font-weight="bold" text-anchor="end">OUT-</text>
+<line x1="1690" y1="245" x2="1716" y2="245" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1716" cy="245" r="3.4" fill="#212121"/>
+<text x="1724" y="249" font-size="12" fill="#212121">USB hub DC input -</text>
+<rect x="1540" y="288" width="150" height="150" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.8"/>
+<text x="1615.0" y="308" font-size="14" font-weight="bold" text-anchor="middle">Jetson Orin Nano</text>
+<text x="1615.0" y="325" font-size="11" text-anchor="middle" fill="#555">DC jack 9-20 V</text>
+<text x="1683" y="350" font-size="12" font-weight="bold" text-anchor="end">DC +</text>
+<line x1="1690" y1="346" x2="1716" y2="346" stroke="#c62828" stroke-width="3.2"/>
+<circle cx="1716" cy="346" r="3.4" fill="#c62828"/>
+<text x="1724" y="350" font-size="12" fill="#c62828">+BAT through a 5 A fuse</text>
+<text x="1683" y="373" font-size="12" font-weight="bold" text-anchor="end">DC -</text>
+<line x1="1690" y1="369" x2="1716" y2="369" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1716" cy="369" r="3.4" fill="#212121"/>
+<text x="1724" y="373" font-size="12" fill="#212121">GND</text>
+<text x="1683" y="396" font-size="12" font-weight="bold" text-anchor="end">USB 1</text>
+<line x1="1690" y1="392" x2="1716" y2="392" stroke="#1565c0" stroke-width="3.2"/>
+<circle cx="1716" cy="392" r="3.4" fill="#1565c0"/>
+<text x="1724" y="396" font-size="12" fill="#1565c0">RealSense D435i (USB 3 cable)</text>
+<text x="1683" y="419" font-size="12" font-weight="bold" text-anchor="end">USB 2</text>
+<line x1="1690" y1="415" x2="1716" y2="415" stroke="#1565c0" stroke-width="3.2"/>
+<circle cx="1716" cy="415" r="3.4" fill="#1565c0"/>
+<text x="1724" y="419" font-size="12" fill="#1565c0">powered USB hub (upstream)</text>
+<text x="1540" y="470" font-size="11.5" fill="#444">Hub ports: ESP32 (USB = its power and data), RPLIDAR USB adapter,</text>
+<text x="1540" y="486" font-size="11.5" fill="#444">bus-servo adapter, microphone / speaker.</text>
+<rect x="20" y="510" width="2020" height="26" fill="#eceff1"/>
+<text x="30" y="528" font-size="14" font-weight="bold" fill="#263238">2  ESP32 AND DRIVE   (ESP32-WROOM-32 DevKit, 38 pin. It is powered by its USB cable from the hub: do NOT also feed its 5V/VIN pin)</text>
+<rect x="420" y="552" width="190" height="311" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="515.0" y="572" font-size="14" font-weight="bold" text-anchor="middle">ESP32 DevKit</text>
+<text x="515.0" y="589" font-size="11" text-anchor="middle" fill="#555">left-hand pins</text>
+<text x="427" y="614" font-size="12" font-weight="bold">3V3</text>
+<line x1="420" y1="610" x2="394" y2="610" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="394" cy="610" r="3.4" fill="#b8860b"/>
+<text x="386" y="614" font-size="12" fill="#b8860b" text-anchor="end">encoder VCC x4, IMU VIN, ADC VDD, FSR lead 1 x2</text>
+<text x="427" y="637" font-size="12" font-weight="bold">GND</text>
+<line x1="420" y1="633" x2="394" y2="633" stroke="#212121" stroke-width="3.2"/>
+<circle cx="394" cy="633" r="3.4" fill="#212121"/>
+<text x="386" y="637" font-size="12" fill="#212121" text-anchor="end">GND: drivers, encoders, IMU, ADC, PC817</text>
+<text x="427" y="660" font-size="12" font-weight="bold">GPIO25</text>
+<line x1="420" y1="656" x2="394" y2="656" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="656" r="3.4" fill="#2e7d32"/>
+<text x="386" y="660" font-size="12" fill="#2e7d32" text-anchor="end">driver 1 PWM1 (front-left speed)</text>
+<text x="427" y="683" font-size="12" font-weight="bold">GPIO26</text>
+<line x1="420" y1="679" x2="394" y2="679" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="679" r="3.4" fill="#2e7d32"/>
+<text x="386" y="683" font-size="12" fill="#2e7d32" text-anchor="end">driver 1 DIR1 (front-left direction)</text>
+<text x="427" y="706" font-size="12" font-weight="bold">GPIO27</text>
+<line x1="420" y1="702" x2="394" y2="702" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="702" r="3.4" fill="#2e7d32"/>
+<text x="386" y="706" font-size="12" fill="#2e7d32" text-anchor="end">driver 1 PWM2 (front-right speed)</text>
+<text x="427" y="729" font-size="12" font-weight="bold">GPIO14</text>
+<line x1="420" y1="725" x2="394" y2="725" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="725" r="3.4" fill="#2e7d32"/>
+<text x="386" y="729" font-size="12" fill="#2e7d32" text-anchor="end">driver 1 DIR2 (front-right direction)</text>
+<text x="427" y="752" font-size="12" font-weight="bold">GPIO32</text>
+<line x1="420" y1="748" x2="394" y2="748" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="748" r="3.4" fill="#2e7d32"/>
+<text x="386" y="752" font-size="12" fill="#2e7d32" text-anchor="end">driver 2 PWM1 (rear-left speed)</text>
+<text x="427" y="775" font-size="12" font-weight="bold">GPIO33</text>
+<line x1="420" y1="771" x2="394" y2="771" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="771" r="3.4" fill="#2e7d32"/>
+<text x="386" y="775" font-size="12" fill="#2e7d32" text-anchor="end">driver 2 DIR1 (rear-left direction)</text>
+<text x="427" y="798" font-size="12" font-weight="bold">GPIO13</text>
+<line x1="420" y1="794" x2="394" y2="794" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="794" r="3.4" fill="#2e7d32"/>
+<text x="386" y="798" font-size="12" fill="#2e7d32" text-anchor="end">driver 2 PWM2 (rear-right speed)</text>
+<text x="427" y="821" font-size="12" font-weight="bold">GPIO4</text>
+<line x1="420" y1="817" x2="394" y2="817" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="394" cy="817" r="3.4" fill="#2e7d32"/>
+<text x="386" y="821" font-size="12" fill="#2e7d32" text-anchor="end">driver 2 DIR2 (rear-right direction)</text>
+<text x="427" y="844" font-size="12" font-weight="bold">USB</text>
+<line x1="420" y1="840" x2="394" y2="840" stroke="#1565c0" stroke-width="3.2"/>
+<circle cx="394" cy="840" r="3.4" fill="#1565c0"/>
+<text x="386" y="844" font-size="12" fill="#1565c0" text-anchor="end">powered hub (5 V in + micro-ROS serial)</text>
+<rect x="610" y="552" width="190" height="311" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="705.0" y="572" font-size="14" font-weight="bold" text-anchor="middle"></text>
+<text x="705.0" y="589" font-size="11" text-anchor="middle" fill="#555">right-hand pins</text>
+<text x="793" y="614" font-size="12" font-weight="bold" text-anchor="end">GPIO34</text>
+<line x1="800" y1="610" x2="826" y2="610" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="610" r="3.4" fill="#2e7d32"/>
+<text x="834" y="614" font-size="12" fill="#2e7d32">FL encoder A  (+10 k pull-up to 3V3)</text>
+<text x="793" y="637" font-size="12" font-weight="bold" text-anchor="end">GPIO35</text>
+<line x1="800" y1="633" x2="826" y2="633" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="633" r="3.4" fill="#2e7d32"/>
+<text x="834" y="637" font-size="12" fill="#2e7d32">FL encoder B  (+10 k pull-up to 3V3)</text>
+<text x="793" y="660" font-size="12" font-weight="bold" text-anchor="end">GPIO36 / VP</text>
+<line x1="800" y1="656" x2="826" y2="656" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="656" r="3.4" fill="#2e7d32"/>
+<text x="834" y="660" font-size="12" fill="#2e7d32">FR encoder A  (+10 k pull-up to 3V3)</text>
+<text x="793" y="683" font-size="12" font-weight="bold" text-anchor="end">GPIO39 / VN</text>
+<line x1="800" y1="679" x2="826" y2="679" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="679" r="3.4" fill="#2e7d32"/>
+<text x="834" y="683" font-size="12" fill="#2e7d32">FR encoder B  (+10 k pull-up to 3V3)</text>
+<text x="793" y="706" font-size="12" font-weight="bold" text-anchor="end">GPIO18</text>
+<line x1="800" y1="702" x2="826" y2="702" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="702" r="3.4" fill="#2e7d32"/>
+<text x="834" y="706" font-size="12" fill="#2e7d32">RL encoder A</text>
+<text x="793" y="729" font-size="12" font-weight="bold" text-anchor="end">GPIO19</text>
+<line x1="800" y1="725" x2="826" y2="725" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="725" r="3.4" fill="#2e7d32"/>
+<text x="834" y="729" font-size="12" fill="#2e7d32">RL encoder B</text>
+<text x="793" y="752" font-size="12" font-weight="bold" text-anchor="end">GPIO16</text>
+<line x1="800" y1="748" x2="826" y2="748" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="748" r="3.4" fill="#2e7d32"/>
+<text x="834" y="752" font-size="12" fill="#2e7d32">RR encoder A</text>
+<text x="793" y="775" font-size="12" font-weight="bold" text-anchor="end">GPIO17</text>
+<line x1="800" y1="771" x2="826" y2="771" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="771" r="3.4" fill="#2e7d32"/>
+<text x="834" y="775" font-size="12" fill="#2e7d32">RR encoder B</text>
+<text x="793" y="798" font-size="12" font-weight="bold" text-anchor="end">GPIO21</text>
+<line x1="800" y1="794" x2="826" y2="794" stroke="#6a1b9a" stroke-width="3.2"/>
+<circle cx="826" cy="794" r="3.4" fill="#6a1b9a"/>
+<text x="834" y="798" font-size="12" fill="#6a1b9a">I2C SDA: BNO085 SDA + ADS1115 SDA</text>
+<text x="793" y="821" font-size="12" font-weight="bold" text-anchor="end">GPIO22</text>
+<line x1="800" y1="817" x2="826" y2="817" stroke="#6a1b9a" stroke-width="3.2"/>
+<circle cx="826" cy="817" r="3.4" fill="#6a1b9a"/>
+<text x="834" y="821" font-size="12" fill="#6a1b9a">I2C SCL: BNO085 SCL + ADS1115 SCL</text>
+<text x="793" y="844" font-size="12" font-weight="bold" text-anchor="end">GPIO23</text>
+<line x1="800" y1="840" x2="826" y2="840" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="826" cy="840" r="3.4" fill="#2e7d32"/>
+<text x="834" y="844" font-size="12" fill="#2e7d32">PC817 pin 4 (E-STOP sense, INPUT_PULLUP)</text>
+<rect x="1150" y="552" width="170" height="311" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="1235.0" y="572" font-size="14" font-weight="bold" text-anchor="middle">Motor driver 1</text>
+<text x="1235.0" y="589" font-size="11" text-anchor="middle" fill="#555">Cytron MDD10A</text>
+<text x="1313" y="614" font-size="12" font-weight="bold" text-anchor="end">B+</text>
+<line x1="1320" y1="610" x2="1346" y2="610" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1346" cy="610" r="3.4" fill="#ef6c00"/>
+<text x="1354" y="614" font-size="12" fill="#ef6c00">12V-M (motor buck OUT+)</text>
+<text x="1313" y="637" font-size="12" font-weight="bold" text-anchor="end">B-</text>
+<line x1="1320" y1="633" x2="1346" y2="633" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1346" cy="633" r="3.4" fill="#212121"/>
+<text x="1354" y="637" font-size="12" fill="#212121">GND</text>
+<text x="1313" y="660" font-size="12" font-weight="bold" text-anchor="end">M1A</text>
+<line x1="1320" y1="656" x2="1346" y2="656" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1346" cy="656" r="3.4" fill="#795548"/>
+<text x="1354" y="660" font-size="12" fill="#795548">FL motor M+</text>
+<text x="1313" y="683" font-size="12" font-weight="bold" text-anchor="end">M1B</text>
+<line x1="1320" y1="679" x2="1346" y2="679" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1346" cy="679" r="3.4" fill="#795548"/>
+<text x="1354" y="683" font-size="12" fill="#795548">FL motor M-</text>
+<text x="1313" y="706" font-size="12" font-weight="bold" text-anchor="end">M2A</text>
+<line x1="1320" y1="702" x2="1346" y2="702" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1346" cy="702" r="3.4" fill="#795548"/>
+<text x="1354" y="706" font-size="12" fill="#795548">FR motor M+</text>
+<text x="1313" y="729" font-size="12" font-weight="bold" text-anchor="end">M2B</text>
+<line x1="1320" y1="725" x2="1346" y2="725" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1346" cy="725" r="3.4" fill="#795548"/>
+<text x="1354" y="729" font-size="12" fill="#795548">FR motor M-</text>
+<text x="1313" y="752" font-size="12" font-weight="bold" text-anchor="end">GND</text>
+<line x1="1320" y1="748" x2="1346" y2="748" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1346" cy="748" r="3.4" fill="#212121"/>
+<text x="1354" y="752" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="1313" y="775" font-size="12" font-weight="bold" text-anchor="end">PWM1</text>
+<line x1="1320" y1="771" x2="1346" y2="771" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1346" cy="771" r="3.4" fill="#2e7d32"/>
+<text x="1354" y="775" font-size="12" fill="#2e7d32">ESP32 GPIO25</text>
+<text x="1313" y="798" font-size="12" font-weight="bold" text-anchor="end">DIR1</text>
+<line x1="1320" y1="794" x2="1346" y2="794" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1346" cy="794" r="3.4" fill="#2e7d32"/>
+<text x="1354" y="798" font-size="12" fill="#2e7d32">ESP32 GPIO26</text>
+<text x="1313" y="821" font-size="12" font-weight="bold" text-anchor="end">PWM2</text>
+<line x1="1320" y1="817" x2="1346" y2="817" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1346" cy="817" r="3.4" fill="#2e7d32"/>
+<text x="1354" y="821" font-size="12" fill="#2e7d32">ESP32 GPIO27</text>
+<text x="1313" y="844" font-size="12" font-weight="bold" text-anchor="end">DIR2</text>
+<line x1="1320" y1="840" x2="1346" y2="840" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1346" cy="840" r="3.4" fill="#2e7d32"/>
+<text x="1354" y="844" font-size="12" fill="#2e7d32">ESP32 GPIO14</text>
+<rect x="1580" y="552" width="170" height="311" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="1665.0" y="572" font-size="14" font-weight="bold" text-anchor="middle">Motor driver 2</text>
+<text x="1665.0" y="589" font-size="11" text-anchor="middle" fill="#555">Cytron MDD10A</text>
+<text x="1743" y="614" font-size="12" font-weight="bold" text-anchor="end">B+</text>
+<line x1="1750" y1="610" x2="1776" y2="610" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1776" cy="610" r="3.4" fill="#ef6c00"/>
+<text x="1784" y="614" font-size="12" fill="#ef6c00">12V-M (motor buck OUT+)</text>
+<text x="1743" y="637" font-size="12" font-weight="bold" text-anchor="end">B-</text>
+<line x1="1750" y1="633" x2="1776" y2="633" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1776" cy="633" r="3.4" fill="#212121"/>
+<text x="1784" y="637" font-size="12" fill="#212121">GND</text>
+<text x="1743" y="660" font-size="12" font-weight="bold" text-anchor="end">M1A</text>
+<line x1="1750" y1="656" x2="1776" y2="656" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1776" cy="656" r="3.4" fill="#795548"/>
+<text x="1784" y="660" font-size="12" fill="#795548">RL motor M+</text>
+<text x="1743" y="683" font-size="12" font-weight="bold" text-anchor="end">M1B</text>
+<line x1="1750" y1="679" x2="1776" y2="679" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1776" cy="679" r="3.4" fill="#795548"/>
+<text x="1784" y="683" font-size="12" fill="#795548">RL motor M-</text>
+<text x="1743" y="706" font-size="12" font-weight="bold" text-anchor="end">M2A</text>
+<line x1="1750" y1="702" x2="1776" y2="702" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1776" cy="702" r="3.4" fill="#795548"/>
+<text x="1784" y="706" font-size="12" fill="#795548">RR motor M+</text>
+<text x="1743" y="729" font-size="12" font-weight="bold" text-anchor="end">M2B</text>
+<line x1="1750" y1="725" x2="1776" y2="725" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1776" cy="725" r="3.4" fill="#795548"/>
+<text x="1784" y="729" font-size="12" fill="#795548">RR motor M-</text>
+<text x="1743" y="752" font-size="12" font-weight="bold" text-anchor="end">GND</text>
+<line x1="1750" y1="748" x2="1776" y2="748" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1776" cy="748" r="3.4" fill="#212121"/>
+<text x="1784" y="752" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="1743" y="775" font-size="12" font-weight="bold" text-anchor="end">PWM1</text>
+<line x1="1750" y1="771" x2="1776" y2="771" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1776" cy="771" r="3.4" fill="#2e7d32"/>
+<text x="1784" y="775" font-size="12" fill="#2e7d32">ESP32 GPIO32</text>
+<text x="1743" y="798" font-size="12" font-weight="bold" text-anchor="end">DIR1</text>
+<line x1="1750" y1="794" x2="1776" y2="794" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1776" cy="794" r="3.4" fill="#2e7d32"/>
+<text x="1784" y="798" font-size="12" fill="#2e7d32">ESP32 GPIO33</text>
+<text x="1743" y="821" font-size="12" font-weight="bold" text-anchor="end">PWM2</text>
+<line x1="1750" y1="817" x2="1776" y2="817" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1776" cy="817" r="3.4" fill="#2e7d32"/>
+<text x="1784" y="821" font-size="12" fill="#2e7d32">ESP32 GPIO13</text>
+<text x="1743" y="844" font-size="12" font-weight="bold" text-anchor="end">DIR2</text>
+<line x1="1750" y1="840" x2="1776" y2="840" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1776" cy="840" r="3.4" fill="#2e7d32"/>
+<text x="1784" y="844" font-size="12" fill="#2e7d32">ESP32 GPIO4</text>
+<rect x="30" y="900" width="170" height="196" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="115.0" y="920" font-size="14" font-weight="bold" text-anchor="middle">Front-left (FL) motor</text>
+<text x="115.0" y="937" font-size="11" text-anchor="middle" fill="#555">JGB37-520, 6-pin plug</text>
+<text x="193" y="962" font-size="12" font-weight="bold" text-anchor="end">M+</text>
+<line x1="200" y1="958" x2="226" y2="958" stroke="#795548" stroke-width="3.2"/>
+<circle cx="226" cy="958" r="3.4" fill="#795548"/>
+<text x="234" y="962" font-size="12" fill="#795548">driver 1 M1A</text>
+<text x="193" y="985" font-size="12" font-weight="bold" text-anchor="end">M-</text>
+<line x1="200" y1="981" x2="226" y2="981" stroke="#795548" stroke-width="3.2"/>
+<circle cx="226" cy="981" r="3.4" fill="#795548"/>
+<text x="234" y="985" font-size="12" fill="#795548">driver 1 M1B</text>
+<text x="193" y="1008" font-size="12" font-weight="bold" text-anchor="end">ENC VCC</text>
+<line x1="200" y1="1004" x2="226" y2="1004" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="226" cy="1004" r="3.4" fill="#b8860b"/>
+<text x="234" y="1008" font-size="12" fill="#b8860b">ESP32 3V3 (not 5 V)</text>
+<text x="193" y="1031" font-size="12" font-weight="bold" text-anchor="end">ENC GND</text>
+<line x1="200" y1="1027" x2="226" y2="1027" stroke="#212121" stroke-width="3.2"/>
+<circle cx="226" cy="1027" r="3.4" fill="#212121"/>
+<text x="234" y="1031" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="193" y="1054" font-size="12" font-weight="bold" text-anchor="end">ENC A</text>
+<line x1="200" y1="1050" x2="226" y2="1050" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="226" cy="1050" r="3.4" fill="#2e7d32"/>
+<text x="234" y="1054" font-size="12" fill="#2e7d32">ESP32 GPIO34</text>
+<text x="193" y="1077" font-size="12" font-weight="bold" text-anchor="end">ENC B</text>
+<line x1="200" y1="1073" x2="226" y2="1073" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="226" cy="1073" r="3.4" fill="#2e7d32"/>
+<text x="234" y="1077" font-size="12" fill="#2e7d32">ESP32 GPIO35</text>
+<rect x="530" y="900" width="170" height="196" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="615.0" y="920" font-size="14" font-weight="bold" text-anchor="middle">Front-right (FR) motor</text>
+<text x="615.0" y="937" font-size="11" text-anchor="middle" fill="#555">JGB37-520, 6-pin plug</text>
+<text x="693" y="962" font-size="12" font-weight="bold" text-anchor="end">M+</text>
+<line x1="700" y1="958" x2="726" y2="958" stroke="#795548" stroke-width="3.2"/>
+<circle cx="726" cy="958" r="3.4" fill="#795548"/>
+<text x="734" y="962" font-size="12" fill="#795548">driver 1 M2A</text>
+<text x="693" y="985" font-size="12" font-weight="bold" text-anchor="end">M-</text>
+<line x1="700" y1="981" x2="726" y2="981" stroke="#795548" stroke-width="3.2"/>
+<circle cx="726" cy="981" r="3.4" fill="#795548"/>
+<text x="734" y="985" font-size="12" fill="#795548">driver 1 M2B</text>
+<text x="693" y="1008" font-size="12" font-weight="bold" text-anchor="end">ENC VCC</text>
+<line x1="700" y1="1004" x2="726" y2="1004" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="726" cy="1004" r="3.4" fill="#b8860b"/>
+<text x="734" y="1008" font-size="12" fill="#b8860b">ESP32 3V3 (not 5 V)</text>
+<text x="693" y="1031" font-size="12" font-weight="bold" text-anchor="end">ENC GND</text>
+<line x1="700" y1="1027" x2="726" y2="1027" stroke="#212121" stroke-width="3.2"/>
+<circle cx="726" cy="1027" r="3.4" fill="#212121"/>
+<text x="734" y="1031" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="693" y="1054" font-size="12" font-weight="bold" text-anchor="end">ENC A</text>
+<line x1="700" y1="1050" x2="726" y2="1050" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="726" cy="1050" r="3.4" fill="#2e7d32"/>
+<text x="734" y="1054" font-size="12" fill="#2e7d32">ESP32 GPIO36</text>
+<text x="693" y="1077" font-size="12" font-weight="bold" text-anchor="end">ENC B</text>
+<line x1="700" y1="1073" x2="726" y2="1073" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="726" cy="1073" r="3.4" fill="#2e7d32"/>
+<text x="734" y="1077" font-size="12" fill="#2e7d32">ESP32 GPIO39</text>
+<rect x="1030" y="900" width="170" height="196" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="1115.0" y="920" font-size="14" font-weight="bold" text-anchor="middle">Rear-left (RL) motor</text>
+<text x="1115.0" y="937" font-size="11" text-anchor="middle" fill="#555">JGB37-520, 6-pin plug</text>
+<text x="1193" y="962" font-size="12" font-weight="bold" text-anchor="end">M+</text>
+<line x1="1200" y1="958" x2="1226" y2="958" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1226" cy="958" r="3.4" fill="#795548"/>
+<text x="1234" y="962" font-size="12" fill="#795548">driver 2 M1A</text>
+<text x="1193" y="985" font-size="12" font-weight="bold" text-anchor="end">M-</text>
+<line x1="1200" y1="981" x2="1226" y2="981" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1226" cy="981" r="3.4" fill="#795548"/>
+<text x="1234" y="985" font-size="12" fill="#795548">driver 2 M1B</text>
+<text x="1193" y="1008" font-size="12" font-weight="bold" text-anchor="end">ENC VCC</text>
+<line x1="1200" y1="1004" x2="1226" y2="1004" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="1226" cy="1004" r="3.4" fill="#b8860b"/>
+<text x="1234" y="1008" font-size="12" fill="#b8860b">ESP32 3V3 (not 5 V)</text>
+<text x="1193" y="1031" font-size="12" font-weight="bold" text-anchor="end">ENC GND</text>
+<line x1="1200" y1="1027" x2="1226" y2="1027" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1226" cy="1027" r="3.4" fill="#212121"/>
+<text x="1234" y="1031" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="1193" y="1054" font-size="12" font-weight="bold" text-anchor="end">ENC A</text>
+<line x1="1200" y1="1050" x2="1226" y2="1050" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1226" cy="1050" r="3.4" fill="#2e7d32"/>
+<text x="1234" y="1054" font-size="12" fill="#2e7d32">ESP32 GPIO18</text>
+<text x="1193" y="1077" font-size="12" font-weight="bold" text-anchor="end">ENC B</text>
+<line x1="1200" y1="1073" x2="1226" y2="1073" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1226" cy="1073" r="3.4" fill="#2e7d32"/>
+<text x="1234" y="1077" font-size="12" fill="#2e7d32">ESP32 GPIO19</text>
+<rect x="1530" y="900" width="170" height="196" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.8"/>
+<text x="1615.0" y="920" font-size="14" font-weight="bold" text-anchor="middle">Rear-right (RR) motor</text>
+<text x="1615.0" y="937" font-size="11" text-anchor="middle" fill="#555">JGB37-520, 6-pin plug</text>
+<text x="1693" y="962" font-size="12" font-weight="bold" text-anchor="end">M+</text>
+<line x1="1700" y1="958" x2="1726" y2="958" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1726" cy="958" r="3.4" fill="#795548"/>
+<text x="1734" y="962" font-size="12" fill="#795548">driver 2 M2A</text>
+<text x="1693" y="985" font-size="12" font-weight="bold" text-anchor="end">M-</text>
+<line x1="1700" y1="981" x2="1726" y2="981" stroke="#795548" stroke-width="3.2"/>
+<circle cx="1726" cy="981" r="3.4" fill="#795548"/>
+<text x="1734" y="985" font-size="12" fill="#795548">driver 2 M2B</text>
+<text x="1693" y="1008" font-size="12" font-weight="bold" text-anchor="end">ENC VCC</text>
+<line x1="1700" y1="1004" x2="1726" y2="1004" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="1726" cy="1004" r="3.4" fill="#b8860b"/>
+<text x="1734" y="1008" font-size="12" fill="#b8860b">ESP32 3V3 (not 5 V)</text>
+<text x="1693" y="1031" font-size="12" font-weight="bold" text-anchor="end">ENC GND</text>
+<line x1="1700" y1="1027" x2="1726" y2="1027" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1726" cy="1027" r="3.4" fill="#212121"/>
+<text x="1734" y="1031" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="1693" y="1054" font-size="12" font-weight="bold" text-anchor="end">ENC A</text>
+<line x1="1700" y1="1050" x2="1726" y2="1050" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1726" cy="1050" r="3.4" fill="#2e7d32"/>
+<text x="1734" y="1054" font-size="12" fill="#2e7d32">ESP32 GPIO16</text>
+<text x="1693" y="1077" font-size="12" font-weight="bold" text-anchor="end">ENC B</text>
+<line x1="1700" y1="1073" x2="1726" y2="1073" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1726" cy="1073" r="3.4" fill="#2e7d32"/>
+<text x="1734" y="1077" font-size="12" fill="#2e7d32">ESP32 GPIO17</text>
+<text x="30" y="1122" font-size="12" fill="#444">Motor plug order and wire colours differ between sellers: go by the labels printed on the encoder board (M1/M2, VCC, GND, C1/C2 or A/B), not by colour. If a wheel counts backwards, swap its A and B.</text>
+<rect x="20" y="1150" width="2020" height="26" fill="#eceff1"/>
+<text x="30" y="1168" font-size="14" font-weight="bold" fill="#263238">3  SENSORS, E-STOP SENSE AND ARM</text>
+<rect x="30" y="1192" width="150" height="150" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.8"/>
+<text x="105.0" y="1212" font-size="14" font-weight="bold" text-anchor="middle">IMU BNO085</text>
+<text x="105.0" y="1229" font-size="11" text-anchor="middle" fill="#555">I2C address 0x4A</text>
+<text x="173" y="1254" font-size="12" font-weight="bold" text-anchor="end">VIN</text>
+<line x1="180" y1="1250" x2="206" y2="1250" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="206" cy="1250" r="3.4" fill="#b8860b"/>
+<text x="214" y="1254" font-size="12" fill="#b8860b">ESP32 3V3</text>
+<text x="173" y="1277" font-size="12" font-weight="bold" text-anchor="end">GND</text>
+<line x1="180" y1="1273" x2="206" y2="1273" stroke="#212121" stroke-width="3.2"/>
+<circle cx="206" cy="1273" r="3.4" fill="#212121"/>
+<text x="214" y="1277" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="173" y="1300" font-size="12" font-weight="bold" text-anchor="end">SDA</text>
+<line x1="180" y1="1296" x2="206" y2="1296" stroke="#6a1b9a" stroke-width="3.2"/>
+<circle cx="206" cy="1296" r="3.4" fill="#6a1b9a"/>
+<text x="214" y="1300" font-size="12" fill="#6a1b9a">ESP32 GPIO21</text>
+<text x="173" y="1323" font-size="12" font-weight="bold" text-anchor="end">SCL</text>
+<line x1="180" y1="1319" x2="206" y2="1319" stroke="#6a1b9a" stroke-width="3.2"/>
+<circle cx="206" cy="1319" r="3.4" fill="#6a1b9a"/>
+<text x="214" y="1323" font-size="12" fill="#6a1b9a">ESP32 GPIO22</text>
+<rect x="430" y="1192" width="150" height="242" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.8"/>
+<text x="505.0" y="1212" font-size="14" font-weight="bold" text-anchor="middle">ADC ADS1115</text>
+<text x="505.0" y="1229" font-size="11" text-anchor="middle" fill="#555">I2C address 0x48</text>
+<text x="573" y="1254" font-size="12" font-weight="bold" text-anchor="end">VDD</text>
+<line x1="580" y1="1250" x2="606" y2="1250" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="606" cy="1250" r="3.4" fill="#b8860b"/>
+<text x="614" y="1254" font-size="12" fill="#b8860b">ESP32 3V3</text>
+<text x="573" y="1277" font-size="12" font-weight="bold" text-anchor="end">GND</text>
+<line x1="580" y1="1273" x2="606" y2="1273" stroke="#212121" stroke-width="3.2"/>
+<circle cx="606" cy="1273" r="3.4" fill="#212121"/>
+<text x="614" y="1277" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="573" y="1300" font-size="12" font-weight="bold" text-anchor="end">SDA</text>
+<line x1="580" y1="1296" x2="606" y2="1296" stroke="#6a1b9a" stroke-width="3.2"/>
+<circle cx="606" cy="1296" r="3.4" fill="#6a1b9a"/>
+<text x="614" y="1300" font-size="12" fill="#6a1b9a">ESP32 GPIO21</text>
+<text x="573" y="1323" font-size="12" font-weight="bold" text-anchor="end">SCL</text>
+<line x1="580" y1="1319" x2="606" y2="1319" stroke="#6a1b9a" stroke-width="3.2"/>
+<circle cx="606" cy="1319" r="3.4" fill="#6a1b9a"/>
+<text x="614" y="1323" font-size="12" fill="#6a1b9a">ESP32 GPIO22</text>
+<text x="573" y="1346" font-size="12" font-weight="bold" text-anchor="end">ADDR</text>
+<line x1="580" y1="1342" x2="606" y2="1342" stroke="#212121" stroke-width="3.2"/>
+<circle cx="606" cy="1342" r="3.4" fill="#212121"/>
+<text x="614" y="1346" font-size="12" fill="#212121">GND (selects 0x48)</text>
+<text x="573" y="1369" font-size="12" font-weight="bold" text-anchor="end">A0</text>
+<line x1="580" y1="1365" x2="606" y2="1365" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="606" cy="1365" r="3.4" fill="#2e7d32"/>
+<text x="614" y="1369" font-size="12" fill="#2e7d32">left FSR lead 2</text>
+<text x="573" y="1392" font-size="12" font-weight="bold" text-anchor="end">A1</text>
+<line x1="580" y1="1388" x2="606" y2="1388" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="606" cy="1388" r="3.4" fill="#2e7d32"/>
+<text x="614" y="1392" font-size="12" fill="#2e7d32">right FSR lead 2</text>
+<text x="573" y="1415" font-size="12" font-weight="bold" text-anchor="end">A2, A3, ALRT</text>
+<line x1="580" y1="1411" x2="606" y2="1411" stroke="#9e9e9e" stroke-width="3.2"/>
+<circle cx="606" cy="1411" r="3.4" fill="#9e9e9e"/>
+<text x="614" y="1415" font-size="12" fill="#9e9e9e">not connected</text>
+<rect x="830" y="1192" width="150" height="104" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.8"/>
+<text x="905.0" y="1212" font-size="14" font-weight="bold" text-anchor="middle">Left finger FSR 402</text>
+<text x="905.0" y="1229" font-size="11" text-anchor="middle" fill="#555">2 leads, no polarity</text>
+<text x="973" y="1254" font-size="12" font-weight="bold" text-anchor="end">lead 1</text>
+<line x1="980" y1="1250" x2="1006" y2="1250" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="1006" cy="1250" r="3.4" fill="#b8860b"/>
+<text x="1014" y="1254" font-size="12" fill="#b8860b">ESP32 3V3</text>
+<text x="973" y="1277" font-size="12" font-weight="bold" text-anchor="end">lead 2</text>
+<line x1="980" y1="1273" x2="1006" y2="1273" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1006" cy="1273" r="3.4" fill="#2e7d32"/>
+<text x="1014" y="1277" font-size="12" fill="#2e7d32">ADS1115 A0, and 10 k resistor to GND</text>
+<rect x="830" y="1322" width="150" height="104" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.8"/>
+<text x="905.0" y="1342" font-size="14" font-weight="bold" text-anchor="middle">Right finger FSR 402</text>
+<text x="905.0" y="1359" font-size="11" text-anchor="middle" fill="#555">2 leads, no polarity</text>
+<text x="973" y="1384" font-size="12" font-weight="bold" text-anchor="end">lead 1</text>
+<line x1="980" y1="1380" x2="1006" y2="1380" stroke="#b8860b" stroke-width="3.2"/>
+<circle cx="1006" cy="1380" r="3.4" fill="#b8860b"/>
+<text x="1014" y="1384" font-size="12" fill="#b8860b">ESP32 3V3</text>
+<text x="973" y="1407" font-size="12" font-weight="bold" text-anchor="end">lead 2</text>
+<line x1="980" y1="1403" x2="1006" y2="1403" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1006" cy="1403" r="3.4" fill="#2e7d32"/>
+<text x="1014" y="1407" font-size="12" fill="#2e7d32">ADS1115 A1, and 10 k resistor to GND</text>
+<rect x="1280" y="1192" width="150" height="150" rx="6" fill="#fff3e0" stroke="#e65100" stroke-width="1.8"/>
+<text x="1355.0" y="1212" font-size="14" font-weight="bold" text-anchor="middle">Optocoupler PC817</text>
+<text x="1355.0" y="1229" font-size="11" text-anchor="middle" fill="#555">E-STOP sense, isolated</text>
+<text x="1423" y="1254" font-size="12" font-weight="bold" text-anchor="end">1 anode</text>
+<line x1="1430" y1="1250" x2="1456" y2="1250" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1456" cy="1250" r="3.4" fill="#ef6c00"/>
+<text x="1464" y="1254" font-size="12" fill="#ef6c00">+SW through a 2.2 k resistor</text>
+<text x="1423" y="1277" font-size="12" font-weight="bold" text-anchor="end">2 cathode</text>
+<line x1="1430" y1="1273" x2="1456" y2="1273" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1456" cy="1273" r="3.4" fill="#212121"/>
+<text x="1464" y="1277" font-size="12" fill="#212121">GND</text>
+<text x="1423" y="1300" font-size="12" font-weight="bold" text-anchor="end">4 collector</text>
+<line x1="1430" y1="1296" x2="1456" y2="1296" stroke="#2e7d32" stroke-width="3.2"/>
+<circle cx="1456" cy="1296" r="3.4" fill="#2e7d32"/>
+<text x="1464" y="1300" font-size="12" fill="#2e7d32">ESP32 GPIO23</text>
+<text x="1423" y="1323" font-size="12" font-weight="bold" text-anchor="end">3 emitter</text>
+<line x1="1430" y1="1319" x2="1456" y2="1319" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1456" cy="1319" r="3.4" fill="#212121"/>
+<text x="1464" y="1323" font-size="12" fill="#212121">ESP32 GND</text>
+<text x="1280" y="1364" font-size="11.5" fill="#444">GPIO23 reads LOW while motion power is on,</text>
+<text x="1280" y="1380" font-size="11.5" fill="#444">HIGH when the E-STOP is pressed.</text>
+<rect x="1700" y="1192" width="150" height="127" rx="6" fill="#ede7f6" stroke="#4527a0" stroke-width="1.8"/>
+<text x="1775.0" y="1212" font-size="14" font-weight="bold" text-anchor="middle">Bus-servo adapter</text>
+<text x="1775.0" y="1229" font-size="11" text-anchor="middle" fill="#555">USB to half-duplex TTL</text>
+<text x="1843" y="1254" font-size="12" font-weight="bold" text-anchor="end">VIN +</text>
+<line x1="1850" y1="1250" x2="1876" y2="1250" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1876" cy="1250" r="3.4" fill="#ef6c00"/>
+<text x="1884" y="1254" font-size="12" fill="#ef6c00">12V-S (servo buck OUT+)</text>
+<text x="1843" y="1277" font-size="12" font-weight="bold" text-anchor="end">VIN -</text>
+<line x1="1850" y1="1273" x2="1876" y2="1273" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1876" cy="1273" r="3.4" fill="#212121"/>
+<text x="1884" y="1277" font-size="12" fill="#212121">GND</text>
+<text x="1843" y="1300" font-size="12" font-weight="bold" text-anchor="end">USB</text>
+<line x1="1850" y1="1296" x2="1876" y2="1296" stroke="#1565c0" stroke-width="3.2"/>
+<circle cx="1876" cy="1296" r="3.4" fill="#1565c0"/>
+<text x="1884" y="1300" font-size="12" fill="#1565c0">powered hub</text>
+<rect x="1700" y="1342" width="150" height="127" rx="6" fill="#ede7f6" stroke="#4527a0" stroke-width="1.8"/>
+<text x="1775.0" y="1362" font-size="14" font-weight="bold" text-anchor="middle">Servo port (3 pin)</text>
+<text x="1775.0" y="1379" font-size="11" text-anchor="middle" fill="#555">same on every servo</text>
+<text x="1843" y="1404" font-size="12" font-weight="bold" text-anchor="end">GND</text>
+<line x1="1850" y1="1400" x2="1876" y2="1400" stroke="#212121" stroke-width="3.2"/>
+<circle cx="1876" cy="1400" r="3.4" fill="#212121"/>
+<text x="1884" y="1404" font-size="12" fill="#212121">servo GND</text>
+<text x="1843" y="1427" font-size="12" font-weight="bold" text-anchor="end">VCC</text>
+<line x1="1850" y1="1423" x2="1876" y2="1423" stroke="#ef6c00" stroke-width="3.2"/>
+<circle cx="1876" cy="1423" r="3.4" fill="#ef6c00"/>
+<text x="1884" y="1427" font-size="12" fill="#ef6c00">servo power, 12 V</text>
+<text x="1843" y="1450" font-size="12" font-weight="bold" text-anchor="end">SIGNAL</text>
+<line x1="1850" y1="1446" x2="1876" y2="1446" stroke="#1565c0" stroke-width="3.2"/>
+<circle cx="1876" cy="1446" r="3.4" fill="#1565c0"/>
+<text x="1884" y="1450" font-size="12" fill="#1565c0">servo DATA (one wire)</text>
+<text x="1560" y="1492" font-size="11.5" fill="#444">Each servo has two identical 3-pin sockets: chain adapter -> servo 1 -> servo 2 ... -> servo 8.</text>
+<text x="1560" y="1508" font-size="11.5" fill="#444">Give every servo its own ID (1-8) one at a time before chaining them.</text>
+<rect x="20" y="1540" width="2020" height="84" rx="6" fill="#fafafa" stroke="#bdbdbd"/>
+<line x1="40" y1="1568" x2="80" y2="1568" stroke="#c62828" stroke-width="4"/>
+<text x="90" y="1572" font-size="13">+BAT 14.8 V (always on)</text>
+<line x1="440" y1="1568" x2="480" y2="1568" stroke="#ef6c00" stroke-width="4"/>
+<text x="490" y="1572" font-size="13">+SW 14.8 V and regulated 12 V (motion power)</text>
+<line x1="840" y1="1568" x2="880" y2="1568" stroke="#b8860b" stroke-width="4"/>
+<text x="890" y="1572" font-size="13">3.3 V / 5 V logic supply</text>
+<line x1="1240" y1="1568" x2="1280" y2="1568" stroke="#212121" stroke-width="4"/>
+<text x="1290" y="1572" font-size="13">GND</text>
+<line x1="1640" y1="1568" x2="1680" y2="1568" stroke="#2e7d32" stroke-width="4"/>
+<text x="1690" y="1572" font-size="13">GPIO signal</text>
+<line x1="40" y1="1596" x2="80" y2="1596" stroke="#6a1b9a" stroke-width="4"/>
+<text x="90" y="1600" font-size="13">I2C</text>
+<line x1="440" y1="1596" x2="480" y2="1596" stroke="#1565c0" stroke-width="4"/>
+<text x="490" y="1600" font-size="13">USB / serial data</text>
+<line x1="840" y1="1596" x2="880" y2="1596" stroke="#795548" stroke-width="4"/>
+<text x="890" y="1600" font-size="13">motor winding</text>
+<line x1="1240" y1="1596" x2="1280" y2="1596" stroke="#9e9e9e" stroke-width="4"/>
+<text x="1290" y="1600" font-size="13">not connected</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjNGY2NWIwNC0yODI1LTRmZmMtODIwOC0yOGE1MDUwMmM1NjgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMmTSWfxhhcooRDKP49sQ/EAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxYThkZDQwNy0xN2YwLTQ5NTEtOTkzOS01ZjI4YWZlNWU2NmNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoguT0BXuYkleUdWWVEZPcMAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdlNXH+5cyDR0bfXMNhCdt/9QXCfsXPt2JMxyasHPjCKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBd+j5cNhfOQwKPIPh8SYAsAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIH3eJHRBeZ+OJaB1S9IT70jGl1Jujg5BuhCs8Rs2X4PsZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GbQoZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM0ZjY1YjA0LTI4MjUtNGZmYy04MjA4LTI4YTUwNTAyYzU2OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmU1MzMxZGMzLTcxMGQtNDRiZC1hNThjLTY4MjU2OTBkZjE2NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB2U1cf7lzINHRt9cw2EJ23/1BcJ+xc+3YkzHJqwc+MIqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggTf8s5EElkG8aOxcxBvXBdFoaYDrB6GmouM2edtCvC9SiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg5h4zIe1eV7jg68N4sT9At5lJi4t8A4any5LjGrJZbTp0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQB1ljYaNxp7Ym1m6FxUC5DQMFQDAPMwJmmhIYALdZSew4D6YD8FqrjjPgBzuqEiNBKlEg+XR/UeKMJ9mES9+hko=</c2pa:manifest></metadata></svg>
