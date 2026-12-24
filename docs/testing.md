@@ -54,9 +54,9 @@ Run after the driving fix, on the development machine. Every value is compared w
 | Test | Result |
 |---|---|
 | Room tour, 20 legs, 78 m | 20 / 20 goals, no recoveries, 0.0° between heading and motion |
-| Full mission, red box, Room A → Room E table | Pass in 233 s, first-attempt grasp at 5.0 / 5.0 N, box 3 cm from the target point |
+| Three deliveries in a row: red A → E (table), blue C → A, green F → D | 3 / 3, every grasp on the first attempt at 5.0 / 5.0 N, no navigation recoveries. The computer was overloaded and the simulation ran at 40% speed |
 | 0.3 m box, not on the map, beside the corridor centre | Avoided on all 3 passes, smallest gap 0.29 m |
-| 0.4 m box, not on the map, exactly in the centre | Passed without contact, smallest gap 0.10 m, but one pass needed 71 s and several recoveries. The old controller hit the box and lost its position |
+| 0.4 m box, not on the map, exactly in the centre | Passed without contact on all 8 passes, 21 to 32 s each, smallest gap 0.14 m, 2 recoveries in total. The old controller hit the box and lost its position |
 | Box moved secretly to 3 random places in Room B | Found 3 / 3, errors of 5 to 9 cm |
 | Red can placed instead of the red box | Reported as "red box found": the detector knows colour and size, not type |
 | Search for an object that is not there, Room A | Correctly reported as not found. The camera had covered 88% of the free floor within its 2.3 m detection range |
@@ -70,6 +70,7 @@ Run after the driving fix, on the development machine. Every value is compared w
 | Object dropped in a doorway while carried by friction | It creeps down the pads as the base moves | Simulator lock for the carry by default. A drop is now detected and reported |
 | After "resume", every grasp was refused | The mission node released its own stop but did not publish it | Stop and resume are always published on `/estop` |
 | Every goal rejected after launch | Nav2 start-up lost a lifecycle reply under load, about 1 launch in 12 | Clear error message, and the test scripts relaunch. The cause is still open |
+| A mission was dropped at a door with "Nav2 returned status 6" | Nav2's planner had 20 ms to acknowledge a request. On a busy computer one reply came late, and Nav2 aborted the goal without a retry | `default_server_timeout` raised to 1000 ms |
 
 ## Known limits
 

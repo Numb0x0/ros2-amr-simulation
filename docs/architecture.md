@@ -111,6 +111,8 @@ With the tool pointing straight down, the limit of joint 4 (±100°) keeps the t
 **A fix that failed.** Making the heading critic stricter while keeping `Omni` gave 43°, worse than before.
 **Fix.** Travel now uses the `DiffDrive` model, which has no sideways velocity, behind a `RotationShimController` that turns the robot on the spot first. The last centimetres at an object or a table still use sideways motion, driven by `mission_executive.drive_to()`. The goal tolerance went from 0.25 to 0.10 m and the inflation radius from 0.30 to 0.70 m, so the robot also stays near the middle of doors and corridors.
 
+**The hard case: a box in the exact middle of the corridor.** Left and right cost the same, so the planner, which makes a new path every second, kept changing sides, and the robot turned back and forth. Two settings solved it: turn on the spot only for a new goal (`rotate_to_heading_once`), and a steeper cost slope (`cost_scaling_factor` 3 → 6), which keeps a 0.7 m gap cheap enough to use. Keeping the path until it is blocked looked better in this test, but failed a full mission: the robot stopped beside a door point, and nothing was blocked, so it never asked for a new path.
+
 ![Corridor drive before and after](media/driving_before_after.png)
 
 *True poses from Gazebo on the same leg, before and after.*
@@ -119,10 +121,10 @@ With the tool pointing straight down, the limit of joint 4 (±100°) keeps the t
 |---|---|---|
 | Angle between heading and motion, corridor mean | 35.4° | 0.0° |
 | Corridor distance travelled sideways | 53% | 0% |
-| Mean distance from the corridor centre line | 24 cm | 6 cm |
+| Mean distance from the corridor centre line | 24 cm | 7 cm |
 | Goals reached | 14 / 14 | 20 / 20 |
 
-**Evidence.** `scripts/straightness_test.sh`.
+**Evidence.** `2026-12-24_straightness_before.log`, `2026-12-24_straightness_after.log` and `2026-12-24_box_in_corridor_centre.log`. Repeat with `scripts/straightness_test.sh`.
 
 ### 7. Odometry under-reported every turn
 
@@ -136,5 +138,5 @@ With the tool pointing straight down, the limit of joint 4 (±100°) keeps the t
 | 5 mm | 0.992 | 0.992 |
 | 2 mm (now) | 0.997 | 0.997 |
 
-**Fix.** Each wheel touches the ground with a 2 mm disc at its centre, where real rollers touch. A full-width guard, 2 mm above the floor, keeps side collisions realistic. The ratio over a full route is now 1.000, and the mean heading error of the localisation, measured when the robot is not turning, fell from 1.2° to 0.7°.
+**Fix.** Each wheel touches the ground with a 2 mm disc at its centre, where real rollers touch. A full-width guard, 2 mm above the floor, keeps side collisions realistic. The ratio over a full route is now 1.000, and the mean heading error of the localisation, measured when the robot is not turning, fell from 1.2° to 0.8°.
 **On real hardware.** Turn ten times on the spot, compare with odometry, and correct `lx + ly`.

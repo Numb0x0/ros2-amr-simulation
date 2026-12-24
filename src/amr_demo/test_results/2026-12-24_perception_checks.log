@@ -55,7 +55,7 @@ SUCCESS: red box found in Room A at (-6.16, 3.61) map, 1.51 m from me
 A message was lost!!!
 	total count change:1
 	total count: 1---
-saved /home/ubuntu/ayush_workspace/.agent/out/mission/can_raw.png
+saved can_raw.png
 
 ##### COMMAND: find the yellow box in Room A
 Command: "find the yellow box in Room A"
