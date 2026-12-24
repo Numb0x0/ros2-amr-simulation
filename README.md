@@ -31,7 +31,7 @@ That task needs four things to work together: navigation, perception, manipulati
 |---|---|---|---|
 | **Mobile base** | Mecanum drive with real strafing, SLAM map of a six-room building, Nav2 room-to-room navigation | Nav2 collision monitor (disabled, cause not isolated) | Real motor control with wheel encoders and IMU |
 | **Arm and gripper** | MoveIt 2 planning, top-down pick and place, 5 N force-controlled grasp | Carrying by friction alone (5 of 6 carries succeeded) | Physical arm |
-| **Perception** | Red, green and blue object detection with 3D position; animal detection (YOLOv8n, tested on horses only) | | **Waste-type classifier** (for example plastic, paper, metal, organic) |
+| **Perception** | Red, green and blue object detection with 3D position; map of the floor already seen, with next-best-view search; animal detection (YOLOv8n, tested on horses only) | | **Waste-type classifier** (for example plastic, paper, metal, organic) |
 | **Task layer** | Rule-based English commands, mission state machine, emergency stop, terminal interface | Webcam gestures and face greeting: code written, never run with a real camera | Voice input, multi-object missions |
 | **Segregation** | Delivery by colour to a chosen room or table | | **Compartments on the robot and type-to-compartment sorting** |
 | **Hardware** | CAD of chassis and arm, drawings, component list, pin-level wiring diagram | | Fabrication, assembly and bring-up |
@@ -44,11 +44,18 @@ All results are from Gazebo. End positions were checked against the simulator's 
 |---|---|
 | Room-to-room tour while building the SLAM map | 17 / 17 goals reached |
 | Pick and deliver by colour: B→E, C→A, F→D, B→F | 4 / 4 delivered, 183 to 260 s each |
+| Find a box hidden behind cabinets, in floor that is missing from the map | Found, grasped on the first attempt, delivered |
+| Search without a room name: "Bring the red box to Room E" | Room B searched completely, box found in Room A, delivered |
+| Share of a room's floor the robot says it has seen, against the simulator's truth | 96 to 99% claimed, 97 to 99% true, in three rooms |
 | Choose the requested colour among red, green and blue in one room | Correct object taken, others untouched |
 | Grip force at a 5.0 N target | 4.88 to 4.99 N per finger, limit 6 N |
 | MoveIt arm motion sequence | 13 / 13 steps, within 2 mm |
 | Animal inspection, two horses in Room D | Both reported (confidence 0.89 and 0.75); robot stayed in the doorway |
 | Emergency stop during navigation (simulated gesture event) | Base stopped, mission aborted, next command refused until "resume" |
+
+![Floor coverage: the robot looks behind the cabinets of Room C](docs/media/floor_coverage.png)
+
+*Left: floor the robot knows it has seen after "Explore Room C". Right: the same search strategy against fixed viewpoints. Method: [docs/architecture.md](docs/architecture.md#searching-what-was-seen-what-is-left-where-to-look-next).*
 
 These are single runs per case, not a measured success rate. Failures and limits are listed in [docs/testing.md](docs/testing.md).
 
@@ -98,9 +105,9 @@ The colour detector also feeds `manipulation_server` directly for the final gras
 
 **What happens in one mission**
 
-1. `task_parser` turns the sentence into a structured task. If the colour, source or destination is unclear, it asks instead of guessing.
-2. Nav2 drives to the source room, going through the doorways.
-3. The arm raises the wrist camera, the base turns, and the colour detector reports the object's 3D position.
+1. `task_parser` turns the sentence into a structured task. If the colour or destination is unclear, it asks instead of guessing.
+2. Nav2 drives to the source room, going through the doorways. If no room was named, it searches the rooms one by one.
+3. The robot keeps a map of the floor its camera has seen and always moves to the view that shows the most new floor per second, until the colour detector reports the object's 3D position.
 4. The base lines up. The arm moves above the object, corrects its aim from the camera, descends, and closes until the finger pads measure 5 N.
 5. The robot lifts 3 cm and checks the grip before driving off.
 6. It delivers to a table, aligned by fitting the table edge in the lidar scan, or to a floor drop zone.
@@ -191,6 +198,9 @@ ros2 run amr_demo robot_cli
 
 ```text
 robot> pick up the green object from Room B and deliver it to Room F
+robot> bring the red box to Room E
+robot> explore Room C
+robot> what is left to cover?
 robot> go to Room D and inspect for animals
 robot> where are you
 robot> stop
@@ -200,7 +210,8 @@ robot> resume
 Tests that need no simulator:
 
 ```bash
-python3 src/amr_demo/test/test_task_parser.py   # 39 command-parsing cases (needs pytest)
+python3 src/amr_demo/test/test_task_parser.py      # 49 command-parsing cases (needs pytest)
+python3 src/amr_demo/test/test_floor_coverage.py   # 8 tests of the search planner in a small simulated room
 python3 hri/test_gesture_logic.py                  # 14 gesture-logic cases
 ```
 
@@ -209,6 +220,7 @@ python3 hri/test_gesture_logic.py                  # 14 gesture-logic cases
 - **The robot reported strafing but did not strafe.** Odometry said 0.73 m sideways while the true motion was 0.00 m. Comparing with the simulator's ground truth exposed the wheel friction model as the cause.
 - **The robot drove diagonally.** The controller was allowed 0.71 m/s at 45° but only 0.50 m/s straight ahead, so it chose diagonal. The angle between heading and motion went from 35° to 0°.
 - **Odometry missed 7% of every turn.** The error was constant, so it was geometry: simulated wheels gripped at their inner edge. The prediction matched the measurement at four contact widths.
+- **The robot could not say what it had not looked at.** It now measures the floor it has seen, plans its next view from that, and reports what is left. An independent check against the simulator agrees to within 2 percentage points in three rooms.
 - **The lidar saw the robot's own chassis.** Six standoffs sit in the scan plane. The robot could not leave its start point, and SLAM maps came out rotated. Ignoring returns below 0.45 m took the same kind of tour to 17/17 goals.
 - **Grasp corrections overshot.** Camera images were being combined with arm poses that were seconds old, because TF updates queued behind image processing. A multi-threaded executor fixed it.
 
@@ -221,7 +233,7 @@ The causes, evidence and fixes are in [docs/architecture.md](docs/architecture.m
 3. Remove the simulator grasp lock: better finger pads or shape, so friction alone holds reliably.
 4. Add a forward camera and re-enable the collision monitor for safety while driving.
 5. Build the hardware in the staged order in [docs/hardware.md](docs/hardware.md#build-order).
-6. Autonomous collection rounds without a command for each item.
+6. Autonomous collection rounds without a command for each item. Exploring a room and listing its objects already works.
 
 ## Team and acknowledgements
 

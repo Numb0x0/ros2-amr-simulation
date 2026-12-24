@@ -1,0 +1,69 @@
+# Red box: no room given. red_box_b of Room B was taken away first
+# Simulation run of 24 December 2026, Gazebo Harmonic, headless. Lines "Room X: ... poses" come from
+# scripts/coverage_check.py, which uses the true robot pose and the true furniture.
+
+camera pitch after "arrived": -0.06s:33.35 +0.20s:34.13 +0.45s:34.18 +0.70s:34.18 +0.95s:34.18 +1.20s:34.18 +1.45s:34.18 +1.71s:34.18 +1.96s:34.18 +2.21s:34.18 +2.46s:34.18
+camera pitch after "arrived": -0.03s:35.49 +0.22s:35.08 +0.47s:35.05 +0.72s:35.05 +0.97s:35.05 +1.22s:35.05 +1.47s:35.05 +1.72s:35.05 +1.97s:35.05 +2.22s:35.05 +2.47s:35.05
+data: true SECRET MOVE red_box_b -> (8.0, 0.45)
+=== Bring the red box to Room E
+Command: "Bring the red box to Room E"
+  [PARSING] Bring the red box to Room E
+  [PARSED] {"intent": "pick_and_place", "object_colour": "red", "object_type": "box", "source_room": null, "destination_room": "E", "surface": "table_E"}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room B
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [SEARCH] looking for a red object in Room B
+  [SEARCH] Room B: 47% of the floor seen; look towards 15 deg, expecting 2.5 m2 of new floor
+  [SEARCH] Room B: 58% of the floor seen; look towards 0 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room B: 61% of the floor seen; look towards -165 deg, expecting 2.5 m2 of new floor
+  [SEARCH] Room B: 70% of the floor seen; look towards 165 deg, expecting 1.1 m2 of new floor
+  [SEARCH] Room B: 76% of the floor seen; drive to (-1.8, 2.1), look towards 120 deg, expecting 2.2 m2 of new floor
+  [SEARCH] Room B: 84% of the floor seen; drive to (-0.6, 3.8), look towards 15 deg, expecting 1.7 m2 of new floor
+  [SEARCH] Room B: 91% of the floor seen; drive to (-0.2, 4.2), look towards 30 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room B: 93% of the floor seen; drive to (0.0, 4.5), look towards 135 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room B: 95% of the floor seen; drive to (1.5, 5.4), look towards 150 deg, expecting 0.6 m2 of new floor
+  [SEARCH] Room B: 95% of the floor seen; drive to (0.9, 4.5), look towards -105 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room B: 96% of the floor seen; drive to (2.0, 5.4), look towards 150 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room B: 97% of the floor seen; drive to (-1.8, 3.3), look towards 90 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room B: 98% of the floor seen after 13 views; no view would show more
+  [NAV_TO_SOURCE] Room A
+  [NAVIGATING] out of Room B (0.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [FOUND] camera: red box at (-6.30, 3.52) odom, 3.53 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] red_object at (-6.297, 3.542) odom (attempt 1)
+  [PICKED] red_object [red_box] grasped (camera fix moved the target 3 + 0 mm, face yaw -4 deg); finger gap 40.3 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 28 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_DESTINATION] Room E, table_E
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] to the Room E door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, -3.6)
+  [APPROACH_SURFACE] lidar fit of the table edge
+  [ALIGNED] edge 0.964 m ahead, slope 0.2 deg, width 0.78 m (54 points); moved 0.699 m forward, +0.001 m sideways
+  [PLACE] red box on table_E, 6 cm inside the edge
+  [PLACED] red_object [red_box] released; simulator pose (-0.000, -4.540, 0.170), 13 mm from the requested point
+  [VERIFY] backing off and looking at the table
+  [DONE] red box placed on table_E in Room E; camera sees it at (0.01, -4.51, 0.18) map; total 877 s
+SUCCESS: red box placed on table_E in Room E; camera sees it at (0.01, -4.51, 0.18) map; total 877 s
+recording
+Room B: 1747 poses, 462 different views, credited range 2.9 m
+  true free floor         26.34 m2
+  really seen              98.6 %
+  robot says seen          98.5 %
+  said seen but was not     0.8 %  (0.2 % when 5 cm of position error is allowed)
+  chassis drove over       18.2 %
+  amr          ( -0.004,  -3.885, -0.000)  Room E
+  red_box      ( -0.000,  -4.540,  0.170)  Room E  moved 10.29 m from its start
+  red_box_b    (  8.000,   0.450,  0.020)  corridor  moved 9.06 m from its start
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  1.418,   4.970,  0.020)  Room B  moved 1.61 m from its start
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+
+recording
+Room B: 1747 poses, 462 different views, credited range 2.9 m
+  true free floor         26.34 m2
+  really seen              98.6 %
+  robot says seen          98.5 %
+  said seen but was not     0.8 %  (0.2 % when 5 cm of position error is allowed)
+  chassis drove over       18.2 %

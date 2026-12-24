@@ -17,6 +17,8 @@ Publishes
                        published for every processed frame (an empty list = nothing seen
                        in THIS frame; it does not mean the room is clear)
   /safety/debug_image  sensor_msgs/Image     boxes and labels
+  /safety/looked       sensor_msgs/Image     reduced depth image of this frame, only while an
+                       inspection keeps track of the floor (floor_watch.py)
 Extending to other hazards: add COCO class names to `hazard_classes` (e.g. person) or
 swap the model file for one trained on other classes; the message format stays the same.
 """
@@ -39,6 +41,8 @@ from sensor_msgs.msg import CameraInfo, Image
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 import tf2_geometry_msgs
+
+from amr_demo.floor_watch import LOOKED, looked_image
 
 COCO = ['person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat',
         'traffic light', 'fire hydrant', 'stop sign', 'parking meter', 'bench', 'bird', 'cat',
@@ -118,6 +122,7 @@ class HazardDetector(Node):
         self.sync.registerCallback(self.on_frames)
         self.pub = self.create_publisher(String, '/safety/detections', 10)
         self.pub_dbg = self.create_publisher(Image, '/safety/debug_image', 2)
+        self.pub_looked = self.create_publisher(Image, LOOKED['hazards'], 10)
         if self.session:
             self.get_logger().info(
                 f'hazard_detector ready: {os.path.basename(path)}, classes '
@@ -186,6 +191,8 @@ class HazardDetector(Node):
         self.pub.publish(String(data=json.dumps({
             'stamp': rgb_msg.header.stamp.sec + rgb_msg.header.stamp.nanosec * 1e-9,
             'detections': dets})))
+        if self.pub_looked.get_subscription_count():
+            self.pub_looked.publish(looked_image(depth, depth_msg.header))
         out = self.bridge.cv2_to_imgmsg(dbg, 'bgr8')
         out.header = rgb_msg.header
         self.pub_dbg.publish(out)

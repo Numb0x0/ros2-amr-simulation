@@ -1,0 +1,5 @@
+# Idle demo, alternating runs: /clock at every 1 ms step (clock step 0.0) and every 5 ms
+clock step 0.0: sim advance 2.71 s in 11.62 s real -> RTF 0.23 | cores used 7.2
+clock step 0.005: sim advance 3.49 s in 11.57 s real -> RTF 0.30 | cores used 6.0
+clock step 0.0: sim advance 2.56 s in 11.46 s real -> RTF 0.22 | cores used 7.3
+clock step 0.005: sim advance 3.80 s in 11.76 s real -> RTF 0.32 | cores used 6.1

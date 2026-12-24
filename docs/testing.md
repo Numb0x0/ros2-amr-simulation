@@ -25,7 +25,8 @@ Logs: tests 1, 4 and 6 in `2026-11-10_final_test1_test4_test6.log`, tests 2 and 
 
 | Test | Result | Log |
 |---|---|---|
-| Command parser | 39 / 39 | Run `src/amr_demo/test/test_task_parser.py` |
+| Command parser | 49 / 49 | Run `src/amr_demo/test/test_task_parser.py` |
+| Floor coverage and view planning, simulated room | 8 / 8 | Run `src/amr_demo/test/test_floor_coverage.py` |
 | Gesture logic | 14 / 14 | Run `hri/test_gesture_logic.py` |
 | MoveIt arm sequence | 13 / 13 steps, within 2 mm | `2026-10-30_arm_moveit_test.log` |
 | Pick, carry and place without navigation | 4 / 4 steps | `2026-10-30_manip_test.log` |
@@ -49,6 +50,8 @@ The complete missions in the first table ran on the development machine on 10 No
 
 ## Driving and perception checks (24 December 2026)
 
+These ran before the search was rewritten. The last two rows led to the next section.
+
 Run after the driving fix, on the development machine. Every value is compared with Gazebo's true poses.
 
 | Test | Result |
@@ -62,6 +65,32 @@ Run after the driving fix, on the development machine. Every value is compared w
 | Search for an object that is not there, Room A | Correctly reported as not found. The camera had covered 88% of the free floor within its 2.3 m detection range |
 | Animal inspection of Room C, coverage claim | Reported 99%. True line of sight past the cabinets was about 75% |
 
+## Search and floor coverage (24 December 2026)
+
+"Really seen" is computed by `scripts/coverage_check.py` from Gazebo's true robot pose and the true furniture, by exact ray casting. The robot has neither. Percentages refer to the true free floor of the room.
+
+| Task | Robot says seen | Really seen | Claimed wrongly |
+|---|---|---|---|
+| Find a green object in Room A, where there is none | 96.0% | 97.4% | 0.9% |
+| Explore Room B | 98.5% | 99.1% | 0.3% |
+| Explore Room C, whose floor behind two cabinets is missing from the map | 96.2% | 98.0% | 1.0% |
+
+Most of the wrongly claimed floor lies at the edge of a view and disappears when 5 cm of position error is allowed.
+
+| Mission | Result |
+|---|---|
+| Blue box moved secretly behind the cabinets of Room C, deliver to Room A | Found at (5.02, 4.86), true position (5.00, 4.90). Grasped on the first attempt, delivered |
+| "Bring the red box to Room E", no room given | Room B searched (98% seen), box spotted in Room A from its doorway, placed 13 mm from the target point |
+| "Bring the green box to Room A", no room given | Found after 3 views, grasped on the first attempt, delivered |
+| Do the boxes of Room B stay in place during a full search? | First version: one was pushed 1.6 m. With keep-out zones: all three untouched |
+| Share of frames in which a 4 cm box is detected | 320 × 240: 100% up to 2.0 m, about half at 2.3 m. 480 × 360: 100% up to 3.0 m |
+| Inspect Room C for animals | Nothing found. Reported 97% of the floor seen, really 96.1% within the credited 5 m. In the morning the old calculation had reported 99% with about 75% really in view |
+| Inspect Room D for animals | Both horses reported from the doorway at 4 m (confidence 0.78 and 0.76). The robot stayed outside |
+
+Logs: `2026-12-24_search_missing_object.log`, `…_explore_and_inspect.log`, `…_hidden_box_mission.log`, `…_search_without_room.log`, `…_detection_range.log` and `…_clock_throttle.log`.
+
+Offline, the planner searched all six rooms 18 times per rule. The table is in [architecture.md](architecture.md#searching-what-was-seen-what-is-left-where-to-look-next).
+
 ## Failures that shaped the design
 
 | What happened | Cause | Change |
@@ -70,6 +99,10 @@ Run after the driving fix, on the development machine. Every value is compared w
 | Object dropped in a doorway while carried by friction | It creeps down the pads as the base moves | Simulator lock for the carry by default. A drop is now detected and reported |
 | After "resume", every grasp was refused | The mission node released its own stop but did not publish it | Stop and resume are always published on `/estop` |
 | Every goal rejected after launch | Nav2 start-up lost a lifecycle reply under load, about 1 launch in 12 | Clear error message, and the test scripts relaunch. The cause is still open |
+| The search expected 4 m² of new floor and got none | Large depth images were lost on the way, and the camera pose was read while the arm was still settling | The detector passes on a small copy, and poses are taken at the time stamp of the image |
+| A box was pushed 1.6 m during a search | The lidar passes over 4 cm objects, and the chassis clears only 3.5 cm | Small objects seen by the depth camera become keep-out zones for Nav2 |
+| The robot could not turn between two boxes | The keep-out zones already contained the robot's radius, and Nav2 added it again | Only the object itself is forbidden, the ring around it is expensive |
+| The robot could not leave a gap between two cabinets ("Failed to make progress") | It stood 0.35 m from them, at the edge of what Nav2 calls a collision | Standing points keep 0.42 m |
 | A mission was dropped at a door with "Nav2 returned status 6" | Nav2's planner had 20 ms to acknowledge a request. On a busy computer one reply came late, and Nav2 aborted the goal without a retry | `default_server_timeout` raised to 1000 ms |
 
 ## Known limits
@@ -88,13 +121,16 @@ Run after the driving fix, on the development machine. Every value is compared w
 
 **Perception and safety**
 
-- The robot does not track which floor it has seen, so it cannot plan a complete search. The coverage figure of an inspection ignores furniture and is too high in cluttered rooms.
-- Objects are recognised by colour and size only, and the command must name the room.
+- Floor behind furniture that no free standing point can see stays unseen. The robot reports it, but it cannot move furniture or look with the arm from another angle.
+- The credited search range (2.9 m) was measured for 4 cm red, green and blue boxes in simulated light. Other objects and real light need their own measurement.
+- The 5 m range credited to an animal inspection is an assumption. It has not been measured per species.
+- An animal within 1.5 m ends the whole mission, also a search through several rooms.
+- Objects are recognised by colour and size only.
 - The animal detector covers ten animal classes, but only horses were tested.
 - Animals are not watched for while the robot carries something, because the wrist camera then points at the floor.
 - The Nav2 collision monitor's scan source is disabled. When enabled it blocked every motion command, and the cause has not been isolated.
 - An emergency stop halts the base at once, but an arm motion already running still finishes.
-- The lidar passes over objects 4 cm tall, so Nav2 cannot avoid them.
+- The lidar passes over objects 4 cm tall. Nav2 avoids those that the wrist camera has seen during a search, but not one that the robot meets for the first time while driving with the arm folded.
 
 **Commands**
 
@@ -112,6 +148,10 @@ bash src/amr_demo/scripts/arm_moveit_test.sh           # arm motion sequence
 bash src/amr_demo/scripts/manip_test.sh                # grasp and force, no navigation
 bash src/amr_demo/scripts/demo_test.sh "go to Room C"  # end to end, any command
 bash src/amr_demo/scripts/estop_hri_test.sh            # simulated gestures and emergency stop
+
+# with demo.launch.py running:
+python3 src/amr_demo/scripts/detection_range_test.py                # at what distance is a 4 cm box still seen?
+python3 src/amr_demo/scripts/coverage_check.py C out/roomC out/stop # is the claimed coverage of Room C true?
 ```
 
 Options are set as environment variables, for example `GUI=true` to show Gazebo, or `X=3 Y=0 YAW=3.14` for a different start pose.

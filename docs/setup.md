@@ -73,7 +73,7 @@ ros2 run amr_demo robot_cli
 | Launch option | Effect |
 |---|---|
 | `gui:=false` | No Gazebo window, runs faster |
-| `use_rviz:=false` | No RViz |
+| `use_rviz:=true` | RViz with the map and the floor coverage. Off by default, because it slows the simulation down |
 | `x:=3 y:=0 yaw:=3.14` | Different start pose. Also run `python3 src/amr_demo/scripts/set_initial_pose.py 3 0 3.14` |
 
 To see what the robot sees:

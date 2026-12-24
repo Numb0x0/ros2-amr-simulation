@@ -13,7 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/urdf', glob('urdf/*.urdf') + glob('urdf/*.xacro')),
         ('share/' + package_name + '/launch', glob('launch/*.py')),
-        ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/config', glob('config/*.yaml') + glob('config/*.rviz')),
         ('share/' + package_name + '/worlds', glob('worlds/*.sdf')),
         ('share/' + package_name + '/meshes', glob('meshes/*.stl')),
         ('share/' + package_name + '/models', glob('models/*.onnx')),
@@ -35,6 +35,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+                'clock_throttle = amr_demo.clock_throttle:main',
                 'counter_publisher = amr_demo.counter_publisher:main',
                 'counter_subscriber = amr_demo.counter_subscriber:main',
                 'fake_lidar = amr_demo.fake_lidar:main',

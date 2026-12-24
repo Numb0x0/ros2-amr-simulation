@@ -13,7 +13,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription,
+                            SetLaunchConfiguration, TimerAction)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
@@ -34,7 +35,7 @@ def generate_launch_description():
                                                                  'building_map_cad.yaml')),
         DeclareLaunchArgument('params_file', default_value=os.path.join(pkg, 'config',
                                                                          'nav2_params.yaml')),
-        DeclareLaunchArgument('use_rviz', default_value='true'),
+        DeclareLaunchArgument('use_rviz', default_value='false'),   # true: map and floor coverage
         DeclareLaunchArgument('hri_host', default_value='host.docker.internal'),
         DeclareLaunchArgument('gui', default_value='true'),
         DeclareLaunchArgument('x', default_value='0.0'),     # spawn pose; if not the origin,
@@ -44,11 +45,15 @@ def generate_launch_description():
     gz_flags = PythonExpression(["'-r ' if '", LaunchConfiguration('gui'),
                                  "' == 'true' else '-s -r '"])
 
+    # an included launch file shares our settings: the 'use_rviz': 'false' it gets would also
+    # switch RViz off here, so the user's choice is kept under another name first
+    keep_rviz = SetLaunchConfiguration('demo_rviz', LaunchConfiguration('use_rviz'))
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg, 'launch', 'gazebo.launch.py')),
         launch_arguments={'gz_args': [gz_flags, LaunchConfiguration('world')],
                           'use_rviz': 'false', 'x': LaunchConfiguration('x'),
-                          'y': LaunchConfiguration('y'), 'yaw': LaunchConfiguration('yaw')}.items())
+                          'y': LaunchConfiguration('y'),
+                          'yaw': LaunchConfiguration('yaw')}.items())
 
     nav = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(nav2, 'launch', 'bringup_launch.py')),
@@ -60,9 +65,9 @@ def generate_launch_description():
                           'params_file': LaunchConfiguration('params_file')}.items())
 
     rviz = Node(package='rviz2', executable='rviz2', output='screen',
-                arguments=['-d', os.path.join(nav2, 'rviz', 'nav2_default_view.rviz')],
+                arguments=['-d', os.path.join(pkg, 'config', 'demo.rviz')],
                 parameters=[{'use_sim_time': True}],
-                condition=IfCondition(LaunchConfiguration('use_rviz')))
+                condition=IfCondition(LaunchConfiguration('demo_rviz')))
 
     executive = Node(package='amr_demo', executable='mission_executive', output='screen',
                      parameters=[{'use_sim_time': True}])
@@ -84,6 +89,7 @@ def generate_launch_description():
                parameters=[{'use_sim_time': True, 'host': LaunchConfiguration('hri_host')}])
 
     return LaunchDescription(args + [
+        keep_rviz,
         sim,
         TimerAction(period=15.0, actions=[nav, rviz]),
         TimerAction(period=30.0, actions=[moveit]),

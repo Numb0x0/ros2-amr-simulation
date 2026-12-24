@@ -1,4 +1,4 @@
-"""Command parser tests: 29 commands it must understand and 10 it must refuse.
+"""Command parser tests: commands it must understand and commands it must refuse.
 
 Run with `colcon test --packages-select amr_demo`, `python3 -m pytest`, or directly:
     python3 src/amr_demo/test/test_task_parser.py
@@ -47,8 +47,18 @@ CASES = [
  ("Return to the home position.", dict(intent='home')),
  ("go home", dict(intent='home')),
  ("Hi!", dict(intent='greet')),
+ ("Bring the red box to Room E", dict(intent=PP, object_colour='red', source_room=None, destination_room='E', surface='table_E')),
+ ("Find the red box", dict(intent='find', object_colour='red', room=None)),
+ ("where is the blue object?", dict(intent='find', object_colour='blue', room=None)),
+ ("Explore Room A", dict(intent='explore', rooms=['A'])),
+ ("Cover room B without leaving any space", dict(intent='explore', rooms=['B'])),
+ ("explore rooms", dict(intent='explore', rooms=list('ABCDEF'))),
+ ("Explore the whole building", dict(intent='explore', rooms=list('ABCDEF'))),
+ ("What is left to cover?", dict(intent='coverage')),
+ ("how much of the room have you covered", dict(intent='coverage')),
+ ("which part of the room is left?", dict(intent='coverage')),
  ("Go to Room B and bring me the blue object", 'error'),
- ("Bring the red box to Room E", 'error'),
+ ("explore", 'error'),
  ("pick up the object from room B and deliver it to room E", 'error'),
  ("pick up the yellow object from room B and deliver it to room E", 'error'),
  ("pick up the red and blue objects from room B and deliver them to room E", 'error'),

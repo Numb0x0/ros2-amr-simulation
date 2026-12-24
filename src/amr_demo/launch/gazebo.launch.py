@@ -4,6 +4,7 @@
     model:=<xacro>       amr_cad.urdf.xacro (default, Fusion 360 robot + arm)
                          amr.urdf.xacro     (earlier primitive mecanum base, no arm)
     use_rviz:=false      for automated tests
+    clock_step:=0.005    /clock resolution in s (0 = every physics step, 1000 per second)
 """
 import os
 
@@ -27,6 +28,7 @@ def generate_launch_description():
         DeclareLaunchArgument('gz_args', default_value='-r -s empty.sdf'),
         DeclareLaunchArgument('use_rviz', default_value='true'),
         DeclareLaunchArgument('model', default_value=os.path.join(pkg, 'urdf', 'amr_cad.urdf.xacro')),
+        DeclareLaunchArgument('clock_step', default_value='0.005'),
         DeclareLaunchArgument('x', default_value='0.0'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
@@ -51,12 +53,12 @@ def generate_launch_description():
 
     bridge = Node(
         package='ros_gz_bridge', executable='parameter_bridge', output='screen',
-        parameters=[{'use_sim_time': True}],
         arguments=[
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
             '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+            # only the earlier model without an arm; the CAD robot uses ros2_control for this
             '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
             '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
             '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
@@ -64,7 +66,12 @@ def generate_launch_description():
             '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
             '/gripper/left_contacts@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts',
             '/gripper/right_contacts@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts',
-        ])
+        ],
+        remappings=[('/clock', '/clock_raw')])        # see clock_throttle.py
+
+    clock = Node(package='amr_demo', executable='clock_throttle', output='screen',
+                 parameters=[{'step_s': ParameterValue(LaunchConfiguration('clock_step'),
+                                                       value_type=float)}])
 
     # finger force control + contact-force measurement (needs the gripper_controller)
     gripper = Node(package='amr_demo', executable='gripper_force_controller', output='screen',
@@ -89,4 +96,5 @@ def generate_launch_description():
     models = AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH',
                                        os.path.join(pkg, 'gz_models'))
 
-    return LaunchDescription(args + [models, gz, rsp, spawn, bridge, controllers, gripper, rviz])
+    return LaunchDescription(args + [models, gz, rsp, spawn, bridge, clock, controllers, gripper,
+                                     rviz])

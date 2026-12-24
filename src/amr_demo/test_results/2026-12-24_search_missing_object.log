@@ -1,0 +1,35 @@
+# Green object searched in Room A, where there is none
+# Simulation run of 24 December 2026, Gazebo Harmonic, headless. Lines "Room X: ... poses" come from
+# scripts/coverage_check.py, which uses the true robot pose and the true furniture.
+
+=== find the green object in Room A
+Command: "find the green object in Room A"
+  [PARSING] find the green object in Room A
+  [PARSED] {"intent": "find", "object_colour": "green", "object_type": "object", "room": "A"}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room A
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [SEARCH] looking for a green object in Room A
+  [SEARCH] Room A: 52% of the floor seen; look towards 15 deg, expecting 3.8 m2 of new floor
+  [SEARCH] Room A: 66% of the floor seen; look towards 0 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room A: 70% of the floor seen; look towards 150 deg, expecting 1.7 m2 of new floor
+  [SEARCH] Room A: 77% of the floor seen; drive to (-6.3, 2.7), look towards 105 deg, expecting 1.4 m2 of new floor
+  [SEARCH] Room A: 82% of the floor seen; drive to (-7.5, 2.8), look towards -135 deg, expecting 1.1 m2 of new floor
+  [SEARCH] Room A: 87% of the floor seen; drive to (-8.4, 2.4), look towards 120 deg, expecting 0.9 m2 of new floor
+  [SEARCH] Room A: 87% of the floor seen; look towards 105 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room A: 87% of the floor seen; drive to (-3.6, 2.7), look towards 75 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room A: 90% of the floor seen; drive to (-4.4, 2.4), look towards -135 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room A: 92% of the floor seen; drive to (-5.4, 1.8), look towards -150 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room A: 92% of the floor seen; drive to (-8.4, 2.1), look towards 120 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room A: 94% of the floor seen; drive to (-7.1, 5.4), look towards 15 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room A: 95% of the floor seen after 13 views; no view would show more
+  [FAILED] SEARCH: no green object seen in Room A. Room A: 95% of the floor seen (25.5 m2), 1.2 m2 left near (-8.6, 3.5), (-4.1, 5.3), (-7.8, 1.4), (-8.7, 4.2), hidden behind or inside furniture.
+FAILED: SEARCH: no green object seen in Room A. Room A: 95% of the floor seen (25.5 m2), 1.2 m2 left near (-8.6, 3.5), (-4.1, 5.3), (-7.8, 1.4), (-8.7, 4.2), hidden behind or inside furniture.
+recording
+Room A: 1009 poses, 407 different views, credited range 2.9 m
+  true free floor         25.87 m2
+  really seen              97.4 %
+  robot says seen          96.0 %
+  said seen but was not     0.9 %  (0.2 % when 5 cm of position error is allowed)
+  chassis drove over       19.3 %

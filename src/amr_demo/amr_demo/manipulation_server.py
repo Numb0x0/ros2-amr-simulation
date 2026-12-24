@@ -4,7 +4,8 @@
 Services
   /manipulation/pick      amr_interfaces/PickObject   object pose (any TF frame) + size
   /manipulation/place     amr_interfaces/PlaceObject  place pose (object centre), any frame
-  /manipulation/arm_pose  amr_interfaces/SetArmPose   tuck | look | scan | candle
+  /manipulation/arm_pose  amr_interfaces/SetArmPose   tuck | look | scan | survey |
+                                                    survey_far | candle
 
 Pick - the object is never moved by anything but the gripper:
   1 open the gripper, move the TCP 0.12 m above the object, tool pointing down
@@ -60,6 +61,10 @@ NAMED = {                             # joint-space named poses (arm_joint1..6)
     'tuck': [math.pi / 2, 0.132, 1.314, 1.682, 0.0, 0.0],   # top-down, 0.16 m left of J1
     'look': [0.0, 0.0, 0.3, 1.445, 0.0, 0.0],               # wrist camera 0.56 m, 35 deg down
     'scan': [0.0, 0.0, 0.3, 1.044, 0.0, 0.0],               # same, 12 deg down: room scan
+    # same camera views with the arm leaned back: nothing reaches past 0.28 m from the base
+    # centre, inside the 0.29 m Nav2 radius, so the robot can drive while the camera looks
+    'survey': [0.0, -0.45, 0.5, 1.695, 0.0, 0.0],           # camera 0.555 m, 35 deg down
+    'survey_far': [0.0, -0.45, 0.5, 1.294, 0.0, 0.0],       # camera 0.617 m, 12 deg down
     'candle': [0.0] * 6,
 }
 OPEN, CLOSE = 0.014, -0.008           # finger targets (m): 68 mm opening / squeeze

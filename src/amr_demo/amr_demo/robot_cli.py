@@ -37,10 +37,12 @@ from amr_demo.task_parser import ParseError, parse
 from amr_demo.workspace import workspace_root
 from amr_interfaces.action import ExecuteTask
 
-QUICK = ('stop', 'resume', 'status', 'greet', 'camera')   # answered while a mission runs
+QUICK = ('stop', 'resume', 'status', 'coverage', 'greet', 'camera')   # answered while a mission runs
 HELP = """Examples
   go to Room A
-  find the red object in Room C
+  find the red object in Room C            (or without a room: searches the building)
+  explore Room A                           (look at all floor; also: explore all rooms)
+  what is left to cover?
   pick up the green object from Room B and deliver it to Room E
   go to Room D and inspect for animals
   tell me your current location

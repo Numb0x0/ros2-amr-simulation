@@ -6,12 +6,14 @@ All project nodes are in `src/amr_demo/amr_demo/` and written in Python with `rc
 |---|---|
 | [`task_parser.py`](#command-understanding) | English command to structured task. No ROS dependency |
 | [`mission_executive.py`](#mission-executive) | Runs the mission as a state machine |
+| [`floor_coverage.py`, `floor_watch.py`](#searching) | Map of the floor the camera has seen, and the choice of the next view |
 | [`colour_object_detector.py`](#object-detection) | Finds red, green and blue objects in 3D |
 | [`hazard_detector.py`](#animal-detection) | Finds animals with YOLOv8n |
 | [`manipulation_server.py`, `arm_client.py`](#pick-and-place) | Pick, place and named arm poses through MoveIt 2 |
 | [`gripper_force_controller.py`](#force-controlled-gripper) | Measures and regulates grip force |
 | [`robot_cli.py`, `send_task.py`](#interfaces) | Terminal interface |
 | [`hri_bridge.py`](#interfaces) | Receives gesture and face events from `hri/` |
+| `clock_throttle.py` | Passes the simulated time on in 5 ms steps, so idle nodes do not wake up 1000 times per second |
 | `workspace.py` | Finds the workspace folder, wherever the repository was cloned |
 | `red_object_detector.py` | Older name for the colour detector, still used by two test scripts |
 | `obstacle_avoidance.py`, `fake_lidar.py`, `keyboard_teleop.py`, `counter_*.py` | First-phase learning nodes. The demo does not use them |
@@ -25,16 +27,32 @@ All project nodes are in `src/amr_demo/amr_demo/` and written in Python with `rc
 → {intent: pick_and_place, object_colour: blue, source_room: B, destination_room: F, surface: None}
 ```
 
-There are ten intents: `pick_and_place`, `find`, `inspect`, `navigate`, `home`, `status`, `camera`, `stop`, `resume` and `greet`. The words before each room name decide its role: "from" marks a source, "deliver it to" a destination. Missing or conflicting information raises a `ParseError` with a question for the user, such as "which room is the blue object in?".
+There are twelve intents: `pick_and_place`, `find`, `explore`, `inspect`, `navigate`, `home`, `status`, `coverage`, `camera`, `stop`, `resume` and `greet`. The words before each room name decide its role: "from" marks a source, "deliver it to" a destination. The room of the object may be left out, and the robot then searches room by room. Other missing or conflicting information raises a `ParseError` with a question for the user, such as "where should I deliver it?".
 
 ## Mission executive
 
-The executive offers the `/execute_task` action and streams its state as feedback. `stop`, `resume`, `status`, `camera` and `greet` are answered at once, even during a mission.
+The executive offers the `/execute_task` action and streams its state as feedback. `stop`, `resume`, `status`, `coverage`, `camera` and `greet` are answered at once, even during a mission.
 
 - **Driving.** Nav2 handles room-to-room motion. The route goes through the doorway positions in `rooms.yaml`, because the planner's shortest path cut a door corner and wedged the robot. For the last few centimetres, where Nav2's 0.10 m goal tolerance is too coarse, the executive drives the base itself using odometry.
-- **Searching.** With the arm in the `look` pose, the base turns through five headings. If nothing is seen, it moves to the centre of the room and makes a full turn. Detections outside the commanded room are ignored.
+- **Searching.** See [below](#searching). Detections outside the searched rooms are ignored.
+- **Approach.** If furniture stands on the straight line to the object, Nav2 first drives to a free point 0.8 m from it.
+- **Timeouts** run on simulated time. A limit in wall-clock seconds gave up too early whenever the simulation was slow.
 - **Table approach.** A straight line is fitted to the table edge in the lidar scan. The base squares up to it, centres itself and moves in.
 - **Verification.** After placing, the robot backs off 0.35 m and must see the object at the expected place.
+
+## Searching
+
+`FloorCoverage` holds the map of seen floor and plans the next view. `FloorWatch` feeds it with the images the detector has examined, the poses at their time stamps, and the lidar. The method, the formulas and the comparison with other rules are in [architecture.md](architecture.md#searching-what-was-seen-what-is-left-where-to-look-next).
+
+| Command | What the robot does |
+|---|---|
+| "Find the red box in Room A" | Looks until it sees the box, or until no view shows new floor |
+| "Find the red box", "Bring the red box to Room E" | The same, room by room, nearest first |
+| "Explore Room A", "Explore all rooms" | Looks at all floor, then reports what was seen, what is left and where, and which objects are there |
+| "What is left to cover?" | Answered at once, also during a search |
+| "Inspect Room D for animals" | Looks in from the door first. Uses the animal detector and a 5 m range |
+
+To watch it, start the demo with `use_rviz:=true`: blue floor is seen, red floor is left.
 
 ## Navigation
 
@@ -64,11 +82,11 @@ For each RGB-D frame:
 5. Back-project the centre to 3D: `X = (u − cx) · z / fx`, `Y = (v − cy) · z / fy`, `Z = z`.
 6. Transform to the `map`, `odom` and `base_link` frames, and publish the requested colour.
 
-A 4 cm box is found reliably up to about 2.3 m at 320 × 240.
+A 4 cm box is found in every frame up to 3.0 m at 480 × 360, the limit set in the detector (`scripts/detection_range_test.py`). At 320 × 240 it was 2.0 m.
 
 ## Animal detection
 
-YOLOv8n runs on the CPU through ONNX Runtime, at up to 3 frames per second on 640 × 640 input. Range comes from the median depth inside the box. During an inspection the robot first looks in from the doorway and enters only if it sees nothing. An animal must appear in at least two frames to be reported. A clear scan is reported with the share of the floor covered, and never as "safe".
+YOLOv8n runs on the CPU through ONNX Runtime, at up to 3 frames per second on 640 × 640 input. Range comes from the median depth inside the box. During an inspection the robot first looks in from the doorway and enters only if it sees nothing. An animal must appear in at least two frames to be reported. If the doorway view is clear, it enters and looks at all floor. A clear scan is reported with the share of the floor that was really in view, and never as "safe".
 
 If the model file or `onnxruntime` is missing, the node logs an error and the rest of the system keeps running.
 

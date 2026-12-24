@@ -8,11 +8,16 @@ Turns a command into a structured task, e.g.
 Intents
     pick_and_place  colour + source room + destination room (+ surface if a table is named
                     or the destination room has one)
+                    source room None = not given: search the building
     find            "find the red object in Room C"         (navigate, look, report)
+                    "find the red object"                   (room None: search the building)
+    explore         "explore Room A", "explore all rooms"   (look at all floor, report what
+                    was seen, what is left and which objects are there; rooms = list)
     inspect         "go to Room D and inspect for animals"  (navigate, scan, report hazards)
     navigate        "go to Room A"
     home            "return to the home position"
     status          "tell me your current location"
+    coverage        "what is left to cover?"
     camera          "show me what your camera sees"
     stop            "stop the robot"
     resume          "resume" / "clear the emergency stop"
@@ -20,7 +25,7 @@ Intents
 
 The parser knows the building (rooms and furniture, config/rooms.yaml) but NOT where the
 objects are: that comes from the camera at run time. If a command is ambiguous (no colour,
-no source room, no destination, two different sources ...) it raises ParseError with the
+no destination, two different sources ...) it raises ParseError with the
 reason, and the robot reports it instead of guessing.
 
 Deliberately rule-based: a fixed grammar is predictable and explainable. An LLM parser
@@ -40,6 +45,8 @@ DELIVER = r'(?:place|put|drop|leave|set|deliver|bring|take|move|carry|transport)
 PICK = r'(?:pick|grab|fetch|take|get|bring|carry|collect|deliver|transport|move)'
 FIND = r'(?:find|locate|search|look\s+for|identify|detect|where\s+is)'
 INSPECT = r'(?:inspect|scan|survey|check|examine|patrol)'
+EXPLORE = r'(?:explore|cover|sweep)'
+EVERYWHERE = r'(?:all|whole|every|entire|everywhere|building|rooms)'
 
 
 class ParseError(ValueError):
@@ -106,6 +113,8 @@ def parse(text, semantics):
         return {'intent': 'status', **base}
     if re.search(r'\bcamera\b', t) and re.search(r'\b(?:show|see|sees|view|display|open)\b', t):
         return {'intent': 'camera', **base}
+    if re.search(r'\b(?:coverage|(?:what|which|how much)\b.*\b(?:left|covered|explored|seen))\b', t):
+        return {'intent': 'coverage', **base}
     if re.search(r'\bhome\b', t) and re.search(rf'\b(?:{GO}|return|back|come)\b', t):
         return {'intent': 'home', **base}
 
@@ -117,6 +126,14 @@ def parse(text, semantics):
     has_deliver = re.search(rf'\b{DELIVER}\b', t) is not None
     has_find = re.search(rf'\b{FIND}\b', t) is not None
     has_inspect = re.search(rf'\b{INSPECT}\b', t) is not None
+
+    # ---- look at all floor of one or more rooms
+    if re.search(rf'\b{EXPLORE}\b', t) and not colours and not has_inspect:
+        named = list(dict.fromkeys(r for _, r, _ in mentions))
+        if not named and not re.search(rf'\b{EVERYWHERE}\b', t):
+            raise ParseError('which room should I explore? (e.g. "explore Room A" or '
+                             '"explore all rooms")')
+        return {'intent': 'explore', 'rooms': named or sorted(rooms), **base}
 
     # ---- inspect a room for hazards
     if has_inspect and not (colours and (has_pick or has_deliver)):
@@ -166,15 +183,10 @@ def parse(text, semantics):
                 (has_find and not (dst or loc_after) and not re.search(r'\bpick\b', t)):
             if source is None:
                 source = _one([r for _, r, _ in mentions], 'room')
-            if source is None:
-                raise ParseError(f'which room should I search for the {colour} {otype}?')
             return {'intent': 'find', 'object_colour': colour, 'object_type': otype,
                     'room': source, **base}
 
         dest = _one(dst or loc_after, 'destination room')
-        if source is None:
-            raise ParseError(f'which room is the {colour} {otype} in? '
-                             f'(e.g. "pick up the {colour} object from Room B and ...")')
         if dest is None:
             raise ParseError('where should I deliver it? (e.g. "... and deliver it to Room E")')
         if dest == source:
@@ -199,5 +211,5 @@ def parse(text, semantics):
         return {'intent': 'navigate', 'destination_room': mentions[-1][1], **base}
 
     raise ParseError('I did not understand that. Examples: "go to Room C", "pick up the red '
-                     'object from Room B and deliver it to Room E", "inspect Room D", '
-                     '"where are you", "stop"')
+                     'object from Room B and deliver it to Room E", "explore Room A", '
+                     '"inspect Room D", "where are you", "stop"')

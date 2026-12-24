@@ -18,6 +18,8 @@ Publishes
   /perception/objects     std_msgs/String (JSON)      every colour seen in this frame:
                           [{colour, range_m, width_m, px:[u,v], map:[x,y,z] | null}]
   /detector/debug_image   sensor_msgs/Image           labelled boxes (target = thick)
+  /perception/looked      sensor_msgs/Image           reduced depth image of this frame, only
+                          while a search keeps track of the floor (floor_watch.py)
 The pose orientation is the face yaw (mod 90 deg) from the blob's min-area rectangle;
 it is meaningful only in a near top-down view (the grasp pose).
 
@@ -43,6 +45,8 @@ from sensor_msgs.msg import CameraInfo, Image
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 import tf2_geometry_msgs
+
+from amr_demo.floor_watch import LOOKED, looked_image
 
 # OpenCV HSV: H 0-179, S and V 0-255. Saturated colours only: the room floors are tinted
 # (S about 80-100) and the furniture is S < 170.
@@ -79,7 +83,7 @@ class ColourObjectDetector(Node):
     def __init__(self):
         super().__init__('colour_object_detector')
         self.declare_parameter('target_colour', 'red')
-        self.declare_parameter('min_area_px', 16)   # 4 cm box at ~2.3 m (320x240)
+        self.declare_parameter('min_area_px', 16)   # 4 cm box at ~3.4 m (480x360)
         self.declare_parameter('max_range_m', 3.0)
         self.declare_parameter('min_width_m', 0.015)
         self.declare_parameter('max_width_m', 0.15)
@@ -102,6 +106,7 @@ class ColourObjectDetector(Node):
         self.pub_base = self.create_publisher(PoseStamped, '/detected_object_base', 10)
         self.pub_all = self.create_publisher(String, '/perception/objects', 10)
         self.pub_dbg = self.create_publisher(Image, '/detector/debug_image', 2)
+        self.pub_looked = self.create_publisher(Image, LOOKED['objects'], 10)
         self.get_logger().info(f'colour_object_detector ready (target: {self.target}; '
                                f'colours: {list(COLOUR_BANDS)})')
 
@@ -178,6 +183,8 @@ class ColourObjectDetector(Node):
         self.pub_all.publish(String(data=json.dumps(
             {'stamp': rgb_msg.header.stamp.sec + rgb_msg.header.stamp.nanosec * 1e-9,
              'target': self.target, 'objects': seen})))
+        if self.pub_looked.get_subscription_count():
+            self.pub_looked.publish(looked_image(depth, depth_msg.header))
         out = self.bridge.cv2_to_imgmsg(dbg, 'bgr8')
         out.header = rgb_msg.header
         self.pub_dbg.publish(out)

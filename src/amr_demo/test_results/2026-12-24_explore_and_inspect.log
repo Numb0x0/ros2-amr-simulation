@@ -1,0 +1,152 @@
+# Exploring, searching without a room name, and inspecting
+# Simulation run of 24 December 2026, Gazebo Harmonic, headless. Lines "Room X: ... poses" come from
+# scripts/coverage_check.py, which uses the true robot pose and the true furniture. The tables of
+# object poses are Gazebo ground truth.
+
+=== Explore Room B
+Command: "Explore Room B"
+  [PARSING] Explore Room B
+  [PARSED] {"intent": "explore", "rooms": ["B"]}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room B
+  [NAVIGATING] to the Room B door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, 2.2)
+  [SEARCH] looking at all floor in Room B
+  [SEARCH] Room B: 46% of the floor seen; look towards 15 deg, expecting 2.5 m2 of new floor
+  [SEARCH] Room B: 58% of the floor seen; look towards 0 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room B: 61% of the floor seen; look towards -165 deg, expecting 2.6 m2 of new floor
+  [SEARCH] Room B: 70% of the floor seen; look towards 150 deg, expecting 1.4 m2 of new floor
+  [SEARCH] Room B: 79% of the floor seen; drive to (-1.8, 2.1), look towards 120 deg, expecting 1.6 m2 of new floor
+  [SEARCH] Room B: 87% of the floor seen; drive to (-0.6, 4.5), look towards 0 deg, expecting 1.9 m2 of new floor
+  [SEARCH] Room B: 94% of the floor seen; look towards -15 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room B: 95% of the floor seen; look towards -90 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room B: 96% of the floor seen; drive to (2.0, 5.4), look towards 150 deg, expecting 0.7 m2 of new floor
+  [SEARCH] Room B: 97% of the floor seen; drive to (-0.3, 4.8), look towards 165 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room B: 97% of the floor seen after 11 views; no view would show more
+  [DONE] Room B: 98% of the floor seen (26.2 m2), 0.7 m2 left near (-0.0, 5.7), (2.1, 4.9), (1.7, 3.0), (-1.3, 5.8), hidden behind or inside furniture. Objects: blue at (-0.02, 4.13) in Room B; green at (0.51, 3.55) in Room B; red at (-0.49, 3.54) in Room B. Took 279 s.
+SUCCESS: Room B: 98% of the floor seen (26.2 m2), 0.7 m2 left near (-0.0, 5.7), (2.1, 4.9), (1.7, 3.0), (-1.3, 5.8), hidden behind or inside furniture. Objects: blue at (-0.02, 4.13) in Room B; green at (0.51, 3.55) in Room B; red at (-0.49, 3.54) in Room B. Took 279 s.
+=== What is left to cover?
+Command: "What is left to cover?"
+  [REPLY] Room B: 98% of the floor seen (26.2 m2), 0.7 m2 left near (-0.0, 5.7), (2.1, 4.9), (1.7, 3.0), (-1.3, 5.8), hidden behind or inside furniture.
+SUCCESS: Room B: 98% of the floor seen (26.2 m2), 0.7 m2 left near (-0.0, 5.7), (2.1, 4.9), (1.7, 3.0), (-1.3, 5.8), hidden behind or inside furniture.
+recording
+Room B: 596 poses, 226 different views, credited range 2.9 m
+  true free floor         26.34 m2
+  really seen              99.1 %
+  robot says seen          98.5 %
+  said seen but was not     0.3 %  (0.0 % when 5 cm of position error is allowed)
+  chassis drove over       14.8 %
+  amr          ( -0.196,   4.793, -0.000)  Room B
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+Command: "Bring the green box to Room A"
+  [PARSING] Bring the green box to Room A
+  [PARSED] {"intent": "pick_and_place", "object_colour": "green", "object_type": "box", "source_room": null, "destination_room": "A", "surface": null}
+  [ARM] camera to the survey pose
+  [SEARCH] looking for a green object in Room B
+  [SEARCH] Room B: 7% of the floor seen; look towards -150 deg, expecting 5.2 m2 of new floor
+  [SEARCH] Room B: 26% of the floor seen; look towards -90 deg, expecting 5.4 m2 of new floor
+  [FOUND] camera: green box at (0.47, 3.61) odom, 1.37 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] green_object at (0.472, 3.596) odom (attempt 1)
+  [PICKED] green_object [green_box_b] grasped (camera fix moved the target 3 + 0 mm, face yaw -4 deg); finger gap 40.0 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.186 m
+  [NAV_TO_DESTINATION] Room A, floor drop zone
+  [NAVIGATING] out of Room B (0.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [PLACE] green box on the floor drop zone of Room A
+  [PLACED] green_object [green_box_b] released; simulator pose (-6.122, 2.517, 0.020), 108 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] green box delivered to Room A (floor drop zone); camera sees it at (-6.07, 2.41, 0.03) map, 2 cm from the intended point; total 399 s
+SUCCESS: green box delivered to Room A (floor drop zone); camera sees it at (-6.07, 2.41, 0.03) map, 2 cm from the intended point; total 399 s
+  amr          ( -6.068,   1.863, -0.000)  Room A
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  ( -6.122,   2.517,  0.020)  Room A  moved 6.71 m from its start
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=== Explore Room C
+Command: "Explore Room C"
+  [PARSING] Explore Room C
+  [PARSED] {"intent": "explore", "rooms": ["C"]}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking at all floor in Room C
+  [SEARCH] Room C: 36% of the floor seen; look towards -180 deg, expecting 3.3 m2 of new floor
+  [SEARCH] Room C: 50% of the floor seen; drive to (4.2, 2.7), look towards 90 deg, expecting 4.5 m2 of new floor
+  [SEARCH] Room C: 62% of the floor seen; look towards 105 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 62% of the floor seen; drive to (5.4, 2.7), look towards 0 deg, expecting 2.5 m2 of new floor
+  [SEARCH] Room C: 77% of the floor seen; look towards 30 deg, expecting 0.5 m2 of new floor
+  [SEARCH] Room C: 77% of the floor seen; drive to (5.6, 4.2), look towards 15 deg, expecting 3.1 m2 of new floor
+  [SEARCH] Room C: 92% of the floor seen; look towards 30 deg, expecting 0.6 m2 of new floor
+  [SEARCH] Room C: 92% of the floor seen; look towards 45 deg, expecting 0.5 m2 of new floor
+  [SEARCH] Room C: 92% of the floor seen; look towards 0 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 92% of the floor seen; drive to (6.0, 4.8), look towards 30 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 92% of the floor seen; look towards -150 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 95% of the floor seen; drive to (6.0, 5.1), look towards -15 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 95% of the floor seen; drive to (8.2, 2.7), look towards 75 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 98% of the floor seen after 14 views; no view would show more
+  [DONE] Room C: 98% of the floor seen (26.1 m2), 0.5 m2 left near (7.6, 5.4), (3.8, 5.3), hidden behind or inside furniture. Objects: blue at (6.09, 2.92) in Room C. Took 628 s.
+SUCCESS: Room C: 98% of the floor seen (26.1 m2), 0.5 m2 left near (7.6, 5.4), (3.8, 5.3), hidden behind or inside furniture. Objects: blue at (6.09, 2.92) in Room C. Took 628 s.
+recording
+Room C: 1244 poses, 450 different views, credited range 2.9 m
+  true free floor         25.55 m2
+  really seen              98.0 %
+  robot says seen          96.2 %
+  said seen but was not     1.0 %  (0.6 % when 5 cm of position error is allowed)
+  chassis drove over       20.6 %
+=== Go to Room C and inspect for animals
+Command: "Go to Room C and inspect for animals"
+  [PARSING] Go to Room C and inspect for animals
+  [PARSED] {"intent": "inspect", "room": "C"}
+  [NAVIGATING] to the Room C doorway (staying outside)
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 0.0)
+  [SCAN] camera active: scanning Room C from the doorway
+  [SCAN] nothing seen from the doorway; entering Room C
+  [SEARCH] Room C: 50% of the floor seen; look towards 0 deg, expecting 2.8 m2 of new floor
+  [SEARCH] Room C: 61% of the floor seen; look towards -165 deg, expecting 2.4 m2 of new floor
+  [SEARCH] Room C: 71% of the floor seen; drive to (3.6, 3.1), look towards 45 deg, expecting 4.1 m2 of new floor
+  [SEARCH] Room C: 83% of the floor seen; drive to (3.9, 3.9), look towards 15 deg, expecting 2.2 m2 of new floor
+  [SEARCH] Room C: 93% of the floor seen; look towards 30 deg, expecting 0.7 m2 of new floor
+  [SEARCH] Room C: 93% of the floor seen; look towards 0 deg, expecting 0.6 m2 of new floor
+  [SEARCH] Room C: 93% of the floor seen; look towards 45 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room C: 93% of the floor seen; drive to (4.5, 4.2), look towards 45 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; look towards 30 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; drive to (5.1, 4.5), look towards -30 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; drive to (5.4, 4.2), look towards -45 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 95% of the floor seen; drive to (8.1, 3.8), look towards 90 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room C: 97% of the floor seen after 13 views; no view would show more
+  [DONE] No animals detected in Room C. Room C: 97% of the floor seen (25.3 m2), 0.8 m2 left near (7.9, 5.5), (4.2, 3.7), (4.8, 3.7), hidden behind or inside furniture. The rest is not confirmed. This is a scan result, not a guarantee that the room is safe.
+SUCCESS: No animals detected in Room C. Room C: 97% of the floor seen (25.3 m2), 0.8 m2 left near (7.9, 5.5), (4.2, 3.7), (4.8, 3.7), hidden behind or inside furniture. The rest is not confirmed. This is a scan result, not a guarantee that the room is safe.
+recording
+Room C: 702 poses, 192 different views, credited range 5.0 m
+  true free floor         25.55 m2
+  really seen              96.1 %
+  robot says seen          94.2 %
+  said seen but was not     2.4 %  (1.2 % when 5 cm of position error is allowed)
+  chassis drove over       19.1 %
+  amr          (  8.257,   4.239, -0.000)  Room C
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  ( -6.122,   2.517,  0.020)  Room A  moved 6.71 m from its start
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+Command: "Go to Room D and inspect for animals"
+  [PARSING] Go to Room D and inspect for animals
+  [PARSED] {"intent": "inspect", "room": "D"}
+  [NAVIGATING] to the Room D doorway (staying outside)
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 0.0)
+  [SCAN] camera active: scanning Room D from the doorway
+  [ALERT] WARNING! Animal detected in Room D. 2 animals have been identified (horse). Detections: horse (confidence 0.78, at about (-7.5, -3.8) on the map, 4.1 m from the robot); horse (confidence 0.76, at about (-4.6, -3.8) on the map, 4.0 m from the robot). Navigation towards the animals has been stopped (from the doorway; the robot did not enter the room). Please inspect the environment.
+SUCCESS: WARNING! Animal detected in Room D. 2 animals have been identified (horse). Detections: horse (confidence 0.78, at about (-7.5, -3.8) on the map, 4.1 m from the robot); horse (confidence 0.76, at about (-4.6, -3.8) on the map, 4.0 m from the robot). Navigation towards the animals has been stopped (from the doorway; the robot did not enter the room). Please inspect the environment.
