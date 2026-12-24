@@ -1,0 +1,22 @@
+dangling links in the build cache:
+build/amr_demo/urdf/amr.urdf
+Nav2 lifecycle managers active: 2 (need 2)
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+ground-truth publisher: True
+ 0 corridor to A door  SUCCEEDED  23.8s  crab mean 39.4 p95 152.9 deg, sideways 3.22 of 6.28 m, cmd vy max 0.194, loc yaw err max 7.5 deg, end err 0.107 m
+ 1 into Room A         SUCCEEDED   4.8s  crab mean 2.0 p95 5.4 deg, sideways 0.07 of 1.95 m, cmd vy max 0.038, loc yaw err max 6.6 deg, end err 0.156 m
+ 2 out of Room A       SUCCEEDED   8.2s  crab mean 67.2 p95 179.0 deg, sideways 1.0 of 1.82 m, cmd vy max 0.187, loc yaw err max 5.5 deg, end err 0.244 m
+ 3 corridor to E door  SUCCEEDED  19.8s  crab mean 31.5 p95 89.3 deg, sideways 3.0 of 6.02 m, cmd vy max 0.203, loc yaw err max 4.3 deg, end err 0.1 m
+ 4 into Room E         SUCCEEDED   7.6s  crab mean 6.2 p95 9.3 deg, sideways 0.36 of 3.33 m, cmd vy max 0.088, loc yaw err max 3.0 deg, end err 0.182 m
+ 5 out of Room E       SUCCEEDED  12.5s  crab mean 49.7 p95 164.6 deg, sideways 1.78 of 3.23 m, cmd vy max 0.205, loc yaw err max 4.1 deg, end err 0.234 m
+ 6 corridor to A door  SUCCEEDED  21.7s  crab mean 32.6 p95 90.3 deg, sideways 3.16 of 6.31 m, cmd vy max 0.209, loc yaw err max 4.8 deg, end err 0.135 m
+ 7 into Room A         SUCCEEDED   4.8s  crab mean 3.5 p95 11.8 deg, sideways 0.12 of 1.91 m, cmd vy max 0.053, loc yaw err max 4.4 deg, end err 0.147 m
+ 8 out of Room A       SUCCEEDED   8.5s  crab mean 68.4 p95 173.0 deg, sideways 1.09 of 1.8 m, cmd vy max 0.19, loc yaw err max 5.3 deg, end err 0.296 m
+ 9 corridor to E door  SUCCEEDED  22.3s  crab mean 35.0 p95 92.7 deg, sideways 3.33 of 6.13 m, cmd vy max 0.211, loc yaw err max 5.1 deg, end err 0.091 m
+10 into Room E         SUCCEEDED   7.7s  crab mean 1.8 p95 9.2 deg, sideways 0.1 of 3.32 m, cmd vy max 0.061, loc yaw err max 3.2 deg, end err 0.189 m
+11 out of Room E       SUCCEEDED  13.2s  crab mean 51.9 p95 168.5 deg, sideways 1.86 of 3.22 m, cmd vy max 0.192, loc yaw err max 4.5 deg, end err 0.24 m
+12 corridor to A door  SUCCEEDED  24.0s  crab mean 38.2 p95 87.5 deg, sideways 3.67 of 6.2 m, cmd vy max 0.21, loc yaw err max 4.6 deg, end err 0.164 m
+13 into Room A         SUCCEEDED   4.6s  crab mean 5.9 p95 11.7 deg, sideways 0.19 of 1.87 m, cmd vy max 0.069, loc yaw err max 4.1 deg, end err 0.159 m
+SUMMARY {"tag": "baseline", "succeeded": 14, "total": 14, "corridor": {"legs": 5, "distance_m": 30.9, "crab_mean_deg": 35.4, "crab_p95_deg_worst": 152.9, "share_over_5deg": 0.998, "sideways_share": 0.529, "time_s": 111.6}, "all": {"legs": 14, "distance_m": 53.4, "crab_mean_deg": 32.1, "crab_p95_deg_worst": 179.0, "share_over_5deg": 0.848, "sideways_share": 0.43, "time_s": 183.5}, "recoveries": 0, "odom_yaw_scale": 0.9325, "total_rotation_rad": 29.2, "sim_time_s": 202.6}
+controller warnings: 0
+STRAIGHTNESS_DONE

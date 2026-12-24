@@ -132,7 +132,7 @@ These parts are selected, not integrated. The full component list, power budget,
 | Area | Used in this repository |
 |---|---|
 | Middleware | ROS 2 Jazzy, ros2_control, TF2 |
-| Navigation | Nav2 (AMCL omni model, NavFn planner, MPPI controller), slam_toolbox |
+| Navigation | Nav2 (AMCL omni model, NavFn planner, rotation shim + MPPI controller), slam_toolbox |
 | Manipulation | MoveIt 2 (OMPL RRTConnect, KDL kinematics) |
 | Simulation | Gazebo Harmonic, ros_gz_bridge, gz_ros2_control, RViz |
 | Computer vision | OpenCV (HSV and depth), YOLOv8n pretrained on COCO, run with ONNX Runtime |
@@ -207,6 +207,8 @@ python3 hri/test_gesture_logic.py                  # 14 gesture-logic cases
 ## Engineering problems worth reading about
 
 - **The robot reported strafing but did not strafe.** Odometry said 0.73 m sideways while the true motion was 0.00 m. Comparing with the simulator's ground truth exposed the wheel friction model as the cause.
+- **The robot drove diagonally.** The controller was allowed 0.71 m/s at 45° but only 0.50 m/s straight ahead, so it chose diagonal. The angle between heading and motion went from 35° to 0°.
+- **Odometry missed 7% of every turn.** The error was constant, so it was geometry: simulated wheels gripped at their inner edge. The prediction matched the measurement at four contact widths.
 - **The lidar saw the robot's own chassis.** Six standoffs sit in the scan plane. The robot could not leave its start point, and SLAM maps came out rotated. Ignoring returns below 0.45 m took the same kind of tour to 17/17 goals.
 - **Grasp corrections overshot.** Camera images were being combined with arm poses that were seconds old, because TF updates queued behind image processing. A multi-threaded executor fixed it.
 

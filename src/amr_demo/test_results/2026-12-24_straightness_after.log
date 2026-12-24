@@ -1,0 +1,49 @@
+Nav2 lifecycle managers active: 2 (need 2)
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+ground-truth publisher: True
+ 0 corridor to A door  SUCCEEDED  18.6s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.08 m, cmd vy max 0.0, loc yaw err max 1.7 deg, end err 0.095 m
+ 1 into Room A         SUCCEEDED   5.5s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 2.11 m, cmd vy max 0.0, loc yaw err max 1.1 deg, end err 0.037 m
+ 2 out of Room A       SUCCEEDED   8.8s  crab mean 0.1 p95 0.3 deg, sideways 0.0 of 2.0 m, cmd vy max 0.0, loc yaw err max 2.0 deg, end err 0.183 m
+ 3 corridor to E door  SUCCEEDED  16.6s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.03 m, cmd vy max 0.0, loc yaw err max 2.5 deg, end err 0.036 m
+ 4 into Room E         SUCCEEDED   8.5s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 3.51 m, cmd vy max 0.0, loc yaw err max 1.4 deg, end err 0.069 m
+ 5 out of Room E       SUCCEEDED  11.5s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 3.42 m, cmd vy max 0.0, loc yaw err max 1.5 deg, end err 0.102 m
+ 6 corridor to A door  SUCCEEDED  16.8s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.12 m, cmd vy max 0.0, loc yaw err max 1.3 deg, end err 0.15 m
+ 7 into Room A         SUCCEEDED   5.6s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 2.17 m, cmd vy max 0.0, loc yaw err max 0.9 deg, end err 0.092 m
+ 8 out of Room A       SUCCEEDED   8.7s  crab mean 0.0 p95 0.3 deg, sideways 0.0 of 2.0 m, cmd vy max 0.0, loc yaw err max 1.6 deg, end err 0.177 m
+ 9 corridor to E door  SUCCEEDED  16.4s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 5.96 m, cmd vy max 0.0, loc yaw err max 2.2 deg, end err 0.05 m
+10 into Room E         SUCCEEDED   8.4s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 3.56 m, cmd vy max 0.0, loc yaw err max 2.1 deg, end err 0.043 m
+11 out of Room E       SUCCEEDED  11.4s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 3.42 m, cmd vy max 0.0, loc yaw err max 1.6 deg, end err 0.108 m
+12 corridor to A door  SUCCEEDED  17.0s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.11 m, cmd vy max 0.0, loc yaw err max 1.0 deg, end err 0.086 m
+13 into Room A         SUCCEEDED   5.6s  crab mean 0.0 p95 0.3 deg, sideways 0.0 of 2.17 m, cmd vy max 0.0, loc yaw err max 1.4 deg, end err 0.044 m
+14 out of Room A       SUCCEEDED   8.6s  crab mean 0.0 p95 0.3 deg, sideways 0.0 of 2.0 m, cmd vy max 0.0, loc yaw err max 1.6 deg, end err 0.172 m
+15 corridor to E door  SUCCEEDED  16.5s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.0 m, cmd vy max 0.0, loc yaw err max 2.5 deg, end err 0.055 m
+16 into Room E         SUCCEEDED   8.6s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 3.57 m, cmd vy max 0.0, loc yaw err max 1.1 deg, end err 0.032 m
+17 out of Room E       SUCCEEDED  11.7s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 3.43 m, cmd vy max 0.0, loc yaw err max 1.2 deg, end err 0.103 m
+18 corridor to A door  SUCCEEDED  16.9s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 6.07 m, cmd vy max 0.0, loc yaw err max 2.3 deg, end err 0.102 m
+19 into Room A         SUCCEEDED   5.8s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 2.18 m, cmd vy max 0.0, loc yaw err max 1.3 deg, end err 0.07 m
+SUMMARY {"tag": "final3", "succeeded": 20, "total": 20, "corridor": {"legs": 7, "distance_m": 42.4, "crab_mean_deg": 0.0, "crab_p95_deg_worst": 0.2, "share_over_5deg": 0.0, "sideways_share": 0.0, "time_s": 118.8}, "all": {"legs": 20, "distance_m": 77.9, "crab_mean_deg": 0.0, "crab_p95_deg_worst": 0.3, "share_over_5deg": 0.0, "sideways_share": 0.0, "time_s": 227.5}, "recoveries": 0, "odom_yaw_scale": 0.9994, "total_rotation_rad": 52.2, "sim_time_s": 247.2}
+controller warnings: 5
+STRAIGHTNESS_DONE
+Nav2 lifecycle managers active: 2 (need 2)
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+ground-truth publisher: True
+unmapped obstacle (-3.0, -0.3, 0.3): True
+     smallest true gap to the unmapped box: 0.295 m
+ 0 corridor to A door  SUCCEEDED  19.1s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.15 m, cmd vy max 0.0, loc yaw err max 1.5 deg, end err 0.09 m
+     smallest true gap to the unmapped box: 2.717 m
+ 1 into Room A         SUCCEEDED   5.6s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 2.15 m, cmd vy max 0.0, loc yaw err max 1.1 deg, end err 0.049 m
+     smallest true gap to the unmapped box: 2.725 m
+ 2 out of Room A       SUCCEEDED   8.7s  crab mean 0.1 p95 0.3 deg, sideways 0.0 of 2.03 m, cmd vy max 0.0, loc yaw err max 1.5 deg, end err 0.172 m
+     smallest true gap to the unmapped box: 0.314 m
+ 3 corridor to E door  SUCCEEDED  17.2s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 6.07 m, cmd vy max 0.0, loc yaw err max 2.5 deg, end err 0.038 m
+     smallest true gap to the unmapped box: 2.618 m
+ 4 into Room E         SUCCEEDED   8.4s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 3.53 m, cmd vy max 0.0, loc yaw err max 1.3 deg, end err 0.059 m
+     smallest true gap to the unmapped box: 2.649 m
+ 5 out of Room E       SUCCEEDED  11.3s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 3.42 m, cmd vy max 0.0, loc yaw err max 1.4 deg, end err 0.099 m
+     smallest true gap to the unmapped box: 0.307 m
+ 6 corridor to A door  SUCCEEDED  17.8s  crab mean 0.0 p95 0.1 deg, sideways 0.0 of 6.2 m, cmd vy max 0.0, loc yaw err max 1.2 deg, end err 0.144 m
+     smallest true gap to the unmapped box: 2.768 m
+ 7 into Room A         SUCCEEDED   5.6s  crab mean 0.0 p95 0.2 deg, sideways 0.0 of 2.12 m, cmd vy max 0.0, loc yaw err max 2.0 deg, end err 0.052 m
+SUMMARY {"tag": "final3_side", "succeeded": 8, "total": 8, "corridor": {"legs": 3, "distance_m": 18.4, "crab_mean_deg": 0.0, "crab_p95_deg_worst": 0.2, "share_over_5deg": 0.0, "sideways_share": 0.0, "time_s": 54.1}, "all": {"legs": 8, "distance_m": 31.7, "crab_mean_deg": 0.0, "crab_p95_deg_worst": 0.3, "share_over_5deg": 0.0, "sideways_share": 0.0, "time_s": 93.7}, "recoveries": 0, "odom_yaw_scale": 0.9993, "total_rotation_rad": 24.4, "sim_time_s": 108.9}
+controller warnings: 2
+STRAIGHTNESS_DONE

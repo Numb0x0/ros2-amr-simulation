@@ -1,0 +1,106 @@
+build: Summary: 3 packages finished [2.86s]
+actions: /arm_controller/follow_joint_trajectory /assisted_teleop /backup /compute_and_track_route /compute_path_through_poses /compute_path_to_pose /compute_route /dock_robot /drive_on_heading /execute_task /execute_trajectory /follow_gps_waypoints /follow_path /follow_waypoints /move_action /navigate_through_poses /navigate_to_pose /smooth_path /spin /undock_robot /wait 
+Nav2 lifecycle managers active: 2 (need 2)
+move_group: 1; manipulation server: 1
+initial pose (0.0, 0.0, 0.0) sent to 1 subscriber(s)
+AMCL initial pose: (0.0, 0.0, 0.0)
+truth at start:
+  amr          ( -0.000,   0.000, -0.000)  corridor
+  red_box      ( -6.300,   3.600,  0.020)  Room A  (at its start)
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: Pick the red box from Room A and place it on the table in Room E
+Command: "Pick the red box from Room A and place it on the table in Room E"
+  [PARSING] Pick the red box from Room A and place it on the table in Room E
+  [PARSED] {"intent": "pick_and_place", "object_colour": "red", "object_type": "box", "source_room": "A", "destination_room": "E", "surface": "table_E"}
+  [NAV_TO_SOURCE] Room A
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [SEARCH] looking for the red box in Room A
+  [FOUND] camera: red box at (-6.35, 3.51) odom, 1.41 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] red_object at (-6.350, 3.535) odom (attempt 1)
+  [PICKED] red_object [red_box] grasped (camera fix moved the target 5 + 0 mm, face yaw -9 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_DESTINATION] Room E, table_E
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] to the Room E door (0.0, 0.0)
+  [NAVIGATING] goal (0.0, -3.6)
+  [APPROACH_SURFACE] lidar fit of the table edge
+  [ALIGNED] edge 0.957 m ahead, slope -0.2 deg, width 0.77 m (54 points); moved 0.692 m forward, +0.016 m sideways
+  [PLACE] red box on table_E, 6 cm inside the edge
+  [PLACED] red_object [red_box] released; simulator pose (0.009, -4.545, 0.170), 48 mm from the requested point (result via /manipulation/status)
+  [VERIFY] backing off and looking at the table
+  [DONE] red box placed on table_E in Room E; camera sees it at (-0.03, -4.50, 0.18) map; total 401 s
+SUCCESS: red box placed on table_E in Room E; camera sees it at (-0.03, -4.50, 0.18) map; total 401 s
+truth now:
+  amr          (  0.011,  -3.885, -0.000)  Room E
+  red_box      (  0.009,  -4.545,  0.170)  Room E  moved 10.30 m from its start
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   (  6.200,   3.000,  0.020)  Room C  (at its start)
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: pick up the blue object from Room C and deliver it to Room A
+Command: "pick up the blue object from Room C and deliver it to Room A"
+  [PARSING] pick up the blue object from Room C and deliver it to Room A
+  [PARSED] {"intent": "pick_and_place", "object_colour": "blue", "object_type": "object", "source_room": "C", "destination_room": "A", "surface": null}
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] out of Room E (0.0, 0.0)
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for the blue object in Room C
+  [FOUND] camera: blue object at (6.10, 2.98) odom, 0.84 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] blue_object at (6.100, 2.997) odom (attempt 1)
+  [PICKED] blue_object [blue_box_c] grasped (camera fix moved the target 3 + 0 mm, face yaw 6 deg); finger gap 40.3 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 29 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_DESTINATION] Room A, floor drop zone
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] to the Room A door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, 2.2)
+  [PLACE] blue object on the floor drop zone of Room A
+  [PLACED] blue_object [blue_box_c] released; simulator pose (-6.076, 2.501, 0.020), 94 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] blue object delivered to Room A (floor drop zone); camera sees it at (-6.03, 2.41, 0.03) map, 1 cm from the intended point; total 387 s
+SUCCESS: blue object delivered to Room A (floor drop zone); camera sees it at (-6.03, 2.41, 0.03) map, 1 cm from the intended point; total 387 s
+truth now:
+  amr          ( -6.037,   1.840, -0.000)  Room A
+  red_box      (  0.009,  -4.545,  0.170)  Room E  moved 10.30 m from its start
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.076,   2.501,  0.020)  Room A  moved 12.29 m from its start
+  green_box_f  (  6.300,  -3.500,  0.020)  Room F  (at its start)
+=================== TASK: pick up the green object from Room F and deliver it to Room D
+Command: "pick up the green object from Room F and deliver it to Room D"
+  [PARSING] pick up the green object from Room F and deliver it to Room D
+  [PARSED] {"intent": "pick_and_place", "object_colour": "green", "object_type": "object", "source_room": "F", "destination_room": "D", "surface": null}
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] out of Room A (-6.0, 0.0)
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for the green object in Room F
+  [FOUND] camera: green object at (6.25, -3.75) odom, 1.39 m away
+  [APPROACH_OBJECT] face it, close in, line up for the grasp
+  [PICK] green_object at (6.250, -3.770) odom (attempt 1)
+  [PICKED] green_object [green_box_f] grasped (camera fix moved the target 5 + 0 mm, face yaw -11 deg); finger gap 40.1 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_DESTINATION] Room D, floor drop zone
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] to the Room D door (-6.0, 0.0)
+  [NAVIGATING] goal (-6.0, -2.2)
+  [PLACE] green object on the floor drop zone of Room D
+  [PLACED] green_object [green_box_f] released; simulator pose (-6.120, -2.417, 0.020), 87 mm from the requested point
+  [VERIFY] backing off and looking at the drop zone
+  [DONE] green object delivered to Room D (floor drop zone); camera sees it at (-6.03, -2.41, 0.04) map, 1 cm from the intended point; total 416 s
+SUCCESS: green object delivered to Room D (floor drop zone); camera sees it at (-6.03, -2.41, 0.04) map, 1 cm from the intended point; total 416 s
+truth now:
+  amr          ( -6.039,  -1.762, -0.000)  Room D
+  red_box      (  0.009,  -4.545,  0.170)  Room E  moved 10.30 m from its start
+  red_box_b    ( -0.500,   3.600,  0.020)  Room B  (at its start)
+  green_box_b  (  0.500,   3.600,  0.020)  Room B  (at its start)
+  blue_box_b   (  0.000,   4.200,  0.020)  Room B  (at its start)
+  blue_box_c   ( -6.076,   2.501,  0.020)  Room A  moved 12.29 m from its start
+  green_box_f  ( -6.120,  -2.417,  0.020)  Room D  moved 12.47 m from its start
+DEMO_TEST_DONE

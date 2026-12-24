@@ -31,7 +31,7 @@ There are ten intents: `pick_and_place`, `find`, `inspect`, `navigate`, `home`, 
 
 The executive offers the `/execute_task` action and streams its state as feedback. `stop`, `resume`, `status`, `camera` and `greet` are answered at once, even during a mission.
 
-- **Driving.** Nav2 handles room-to-room motion. The route goes through the doorway positions in `rooms.yaml`, because the planner's shortest path cut a door corner and wedged the robot. For the last few centimetres, where Nav2's 0.25 m goal tolerance is too coarse, the executive drives the base itself using odometry.
+- **Driving.** Nav2 handles room-to-room motion. The route goes through the doorway positions in `rooms.yaml`, because the planner's shortest path cut a door corner and wedged the robot. For the last few centimetres, where Nav2's 0.10 m goal tolerance is too coarse, the executive drives the base itself using odometry.
 - **Searching.** With the arm in the `look` pose, the base turns through five headings. If nothing is seen, it moves to the centre of the room and makes a full turn. Detections outside the commanded room are ignored.
 - **Table approach.** A straight line is fitted to the table edge in the lidar scan. The base squares up to it, centres itself and moves in.
 - **Verification.** After placing, the robot backs off 0.35 m and must see the object at the expected place.
@@ -42,16 +42,16 @@ The executive offers the `/execute_task` action and streams its state as feedbac
 |---|---|
 | Localisation | AMCL with `OmniMotionModel` |
 | Global planner | NavFn |
-| Local controller | MPPI, `Omni` model, 2000 samples × 56 steps of 0.05 s |
-| Speed limits | 0.5 m/s forward and sideways, 1.9 rad/s |
-| Robot radius / inflation | 0.29 m / 0.30 m |
-| Goal tolerance | 0.25 m, 0.25 rad |
+| Local controller | Rotation shim (turn first), then MPPI, `DiffDrive` model, 2000 samples × 56 steps of 0.05 s |
+| Speed limits | 0.5 m/s forward, no sideways motion during travel, 1.0 rad/s on the spot |
+| Robot radius / inflation | 0.29 m / 0.70 m |
+| Goal tolerance | 0.10 m, 0.25 rad |
 
 ![SLAM map of the six-room building](media/slam_map.png)
 
 *Map built by the simulated robot with slam_toolbox (`maps/building_map_cad`, 5 cm per cell).*
 
-MPPI simulates many random velocity sequences, scores each one against cost terms such as obstacles, path and goal, and applies a weighted average. Sideways motion simply becomes one more dimension to sample.
+MPPI simulates many random velocity sequences, scores each one against cost terms such as obstacles, path and goal, and applies a weighted average. The base could also slide sideways, but between rooms that is switched off, because it made the robot travel diagonally (see [finding 6](architecture.md#6-the-robot-drove-diagonally)).
 
 ## Object detection
 

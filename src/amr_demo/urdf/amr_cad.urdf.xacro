@@ -15,6 +15,7 @@
   <!-- chassis (Parameters.csv) -->
   <xacro:property name="wheel_radius" value="0.0485"/>
   <xacro:property name="wheel_width" value="0.0449"/>
+  <xacro:property name="contact_width" value="0.002"/>  <!-- ground-contact disc, see the wheel macro -->
   <xacro:property name="wheel_sep" value="0.300"/>    <!-- track, wheel centre to centre -->
   <xacro:property name="wheel_base" value="0.290"/>
   <xacro:property name="axle_z" value="0.0485"/>      <!-- base_link height above ground -->
@@ -79,9 +80,19 @@
         <geometry><mesh filename="${mesh}/wheel_${prefix}.stl"/></geometry>
         <material name="dark"/>
       </visual>
-      <collision>
+      <!-- Ground contact: a 2 mm disc at the wheel centre. With the full 44.9 mm cylinder the
+           friction model gripped at its INNER edge, so the base turned as if (lx + ly) were
+           0.295 - width/2: true rotation was 8% larger than odometry said (scale 0.924 at
+           44.9 mm, 0.966 at 20 mm, 0.992 at 5 mm; scripts/verify_drive.py, 2026-12-24).
+           Real rollers touch near the centre line. The guard keeps the wheel's full width for
+           side collisions and stays 2 mm above the floor. -->
+      <collision name="wheel_${prefix}_contact">
         <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry><cylinder radius="${wheel_radius}" length="${contact_width}"/></geometry>
+      </collision>
+      <collision name="wheel_${prefix}_guard">
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius - 0.002}" length="${wheel_width}"/></geometry>
       </collision>
       <xacro:cad_inertial link="wheel_${prefix}"/>
     </link>

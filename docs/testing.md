@@ -47,6 +47,21 @@ After the repository was reorganised, a fresh copy in a different folder was bui
 
 The complete missions in the first table ran on the development machine on 10 November, before this reorganisation.
 
+## Driving and perception checks (24 December 2026)
+
+Run after the driving fix, on the development machine. Every value is compared with Gazebo's true poses.
+
+| Test | Result |
+|---|---|
+| Room tour, 20 legs, 78 m | 20 / 20 goals, no recoveries, 0.0° between heading and motion |
+| Full mission, red box, Room A → Room E table | Pass in 233 s, first-attempt grasp at 5.0 / 5.0 N, box 3 cm from the target point |
+| 0.3 m box, not on the map, beside the corridor centre | Avoided on all 3 passes, smallest gap 0.29 m |
+| 0.4 m box, not on the map, exactly in the centre | Passed without contact, smallest gap 0.10 m, but one pass needed 71 s and several recoveries. The old controller hit the box and lost its position |
+| Box moved secretly to 3 random places in Room B | Found 3 / 3, errors of 5 to 9 cm |
+| Red can placed instead of the red box | Reported as "red box found": the detector knows colour and size, not type |
+| Search for an object that is not there, Room A | Correctly reported as not found. The camera had covered 88% of the free floor within its 2.3 m detection range |
+| Animal inspection of Room C, coverage claim | Reported 99%. True line of sight past the cabinets was about 75% |
+
 ## Failures that shaped the design
 
 | What happened | Cause | Change |
@@ -72,6 +87,8 @@ The complete missions in the first table ran on the development machine on 10 No
 
 **Perception and safety**
 
+- The robot does not track which floor it has seen, so it cannot plan a complete search. The coverage figure of an inspection ignores furniture and is too high in cluttered rooms.
+- Objects are recognised by colour and size only, and the command must name the room.
 - The animal detector covers ten animal classes, but only horses were tested.
 - Animals are not watched for while the robot carries something, because the wrist camera then points at the floor.
 - The Nav2 collision monitor's scan source is disabled. When enabled it blocked every motion command, and the cause has not been isolated.
@@ -88,6 +105,8 @@ Simulation tests need the workspace built and no other simulation running. They 
 
 ```bash
 bash src/amr_demo/scripts/verify_drive.sh check        # base motion against ground truth
+bash src/amr_demo/scripts/straightness_test.sh check   # heading against true direction of travel
+OBSTACLE=-3,0,0.4 bash src/amr_demo/scripts/straightness_test.sh box   # with a box that is not on the map
 bash src/amr_demo/scripts/arm_moveit_test.sh           # arm motion sequence
 bash src/amr_demo/scripts/manip_test.sh                # grasp and force, no navigation
 bash src/amr_demo/scripts/demo_test.sh "go to Room C"  # end to end, any command

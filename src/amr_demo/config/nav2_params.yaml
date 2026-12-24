@@ -50,7 +50,7 @@ bt_navigator:
     robot_base_frame: base_link
     odom_topic: /odom
     bt_loop_duration: 10
-    default_server_timeout: 20
+    default_server_timeout: 1000   # ms to acknowledge a request; was 20: one late reply on a busy computer aborted the whole goal
     wait_for_service_timeout: 1000
     action_server_result_timeout: 900.0
     navigators: ["navigate_to_pose", "navigate_through_poses"]
@@ -76,7 +76,7 @@ controller_server:
     controller_frequency: 20.0
     costmap_update_timeout: 0.30
     min_x_velocity_threshold: 0.001
-    min_y_velocity_threshold: 0.5
+    min_y_velocity_threshold: 0.001   # was 0.5 (diff-drive default): it hid our real sideways speed from the controller
     min_theta_velocity_threshold: 0.001
     failure_tolerance: 0.3
     progress_checker_plugins: ["progress_checker"]
@@ -98,10 +98,29 @@ controller_server:
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.25
+      xy_goal_tolerance: 0.10   # was 0.25: stopping short of a door left the next corridor leg off-centre
       yaw_goal_tolerance: 0.25
+    # Travel policy: turn on the spot first, then drive where the nose points.
+    #   RotationShim  rotates to the path heading (> 34 deg off), hands over at 7 deg, and
+    #                 turns to the goal heading at the end.
+    #   MPPI DiffDrive  has no vy at all, so the base cannot slide diagonally between rooms.
+    # With motion_model "Omni" the robot crabbed: limits are per axis, so 45 deg travel is
+    # allowed 0.71 m/s against 0.50 straight ahead, and the path-progress critic takes it.
+    # Measured on the corridor legs (scripts/straightness_test.sh): 35 deg mean angle between
+    # heading and motion before, 0.0 deg after. Sideways motion is still used where it helps:
+    # mission_executive.drive_to() for the last centimetres at an object or a table.
     FollowPath:
-      plugin: "nav2_mppi_controller::MPPIController"
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "nav2_mppi_controller::MPPIController"
+      angular_dist_threshold: 0.6
+      angular_disengage_threshold: 0.12
+      forward_sampling_distance: 0.5
+      rotate_to_heading_angular_vel: 1.0
+      max_angular_accel: 3.2
+      simulate_ahead_time: 1.0
+      rotate_to_goal_heading: true
+      rotate_to_heading_once: true   # for a new goal only: with a box in the exact middle of the corridor the
+                                     # path flips sides every second, and the robot turned back and forth
       time_steps: 56
       model_dt: 0.05
       batch_size: 2000
@@ -122,7 +141,7 @@ controller_server:
       transform_tolerance: 0.1
       temperature: 0.3
       gamma: 0.015
-      motion_model: "Omni"
+      motion_model: "DiffDrive"
       visualize: true
       regenerate_noises: true
       TrajectoryVisualizer:
@@ -144,7 +163,7 @@ controller_server:
         cost_weight: 5.0
         threshold_to_consider: 1.4
       GoalAngleCritic:
-        enabled: true
+        enabled: false   # the shim turns to the goal heading; two controllers for it made the robot swerve
         cost_power: 1
         cost_weight: 3.0
         threshold_to_consider: 0.5
@@ -206,8 +225,8 @@ local_costmap:
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.30
+        cost_scaling_factor: 6.0   # steep: keeps a push off the walls, but a 0.7 m gap stays cheap enough to use
+        inflation_radius: 0.70   # was 0.30, only 1 cm beyond robot_radius: no gradient, so plans hugged walls and door jambs
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -263,8 +282,8 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.30
+        cost_scaling_factor: 6.0   # steep: keeps a push off the walls, but a 0.7 m gap stays cheap enough to use
+        inflation_radius: 0.70   # was 0.30, only 1 cm beyond robot_radius: no gradient, so plans hugged walls and door jambs
       always_send_full_costmap: True
 
 # The yaml_filename does not need to be specified since it going to be set by defaults in launch.

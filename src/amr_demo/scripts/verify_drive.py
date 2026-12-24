@@ -73,7 +73,8 @@ class Tester(Node):
     def run_case(self, name, vx, vy, wz, duration, model):
         self.spin_for(0.5)
         t0 = gz_truth(model)
-        o0 = self.odom
+        self.spin_for(0.1)      # /clock was not read during the gz call: refresh it, or the
+        o0 = self.odom          # command runs short by the length of that call
         cmd = Twist()
         cmd.linear.x, cmd.linear.y, cmd.angular.z = float(vx), float(vy), float(wz)
         self.spin_for(duration, cmd)

@@ -1,0 +1,84 @@
+########## red box moved secretly, three times
+truth publisher True
+what rooms.yaml says about red_box_b (never read by the executive):     initial_pose: [-0.5, 3.6, 0.020]
+SECRET MOVE red_box_b -> true position (-0.219, 3.659) yaw 153 deg  [data: true]
+
+##### COMMAND: find the red object in Room B
+Command: "find the red object in Room B"
+  [PARSING] find the red object in Room B
+  [NAV_TO_SOURCE] Room B
+  [SEARCH] looking for the red object in Room B
+  [DONE] red object found in Room B at (-0.22, 3.61) map, 1.51 m from me
+SUCCESS: red object found in Room B at (-0.22, 3.61) map, 1.51 m from me
+  red_box_b    ( -0.219,   3.659,  0.020)  Room B  moved 0.29 m from its start
+SECRET MOVE red_box_b -> true position (2.108, 2.191) yaw -171 deg  [data: true]
+
+##### COMMAND: find the red object in Room B
+Command: "find the red object in Room B"
+  [PARSING] find the red object in Room B
+  [NAV_TO_SOURCE] Room B
+  [SEARCH] looking for the red object in Room B
+  [DONE] red object found in Room B at (2.09, 2.10) map, 2.11 m from me
+SUCCESS: red object found in Room B at (2.09, 2.10) map, 2.11 m from me
+  red_box_b    (  2.108,   2.191,  0.020)  Room B  moved 2.96 m from its start
+SECRET MOVE red_box_b -> true position (-1.024, 3.982) yaw 141 deg  [data: true]
+
+##### COMMAND: find the red object in Room B
+Command: "find the red object in Room B"
+  [PARSING] find the red object in Room B
+  [NAV_TO_SOURCE] Room B
+  [SEARCH] looking for the red object in Room B
+  [DONE] red object found in Room B at (-1.00, 3.92) map, 2.06 m from me
+SUCCESS: red object found in Room B at (-1.00, 3.92) map, 2.06 m from me
+  red_box_b    ( -1.024,   3.982,  0.020)  Room B  moved 0.65 m from its start
+
+##### COMMAND: find the red box
+Command: "find the red box"
+  [PARSING] find the red box
+  [FAILED] could not parse command: which room should I search for the red box?
+FAILED: which room should I search for the red box?
+rows 496
+
+########## red can instead of a box, unknown colour, missing object, inspection of Room C
+truth publisher True
+Room A now has NO red box (it is on the table). Putting a red CAN (cylinder 4 cm wide, 6 cm tall) there instead:
+red_can data: true
+
+##### COMMAND: find the red box in Room A
+Command: "find the red box in Room A"
+  [PARSING] find the red box in Room A
+  [NAV_TO_SOURCE] Room A
+  [SEARCH] looking for the red box in Room A
+  [DONE] red box found in Room A at (-6.16, 3.61) map, 1.51 m from me
+SUCCESS: red box found in Room A at (-6.16, 3.61) map, 1.51 m from me
+(wall time 63 s)
+A message was lost!!!
+	total count change:1
+	total count: 1---
+saved /home/ubuntu/ayush_workspace/.agent/out/mission/can_raw.png
+
+##### COMMAND: find the yellow box in Room A
+Command: "find the yellow box in Room A"
+  [PARSING] find the yellow box in Room A
+  [FAILED] could not parse command: I cannot recognise yellow objects (known colours: red, green, blue)
+FAILED: I cannot recognise yellow objects (known colours: red, green, blue)
+(wall time 5 s)
+
+##### COMMAND: find the green object in Room A
+Command: "find the green object in Room A"
+  [PARSING] find the green object in Room A
+  [NAV_TO_SOURCE] Room A
+  [SEARCH] looking for the green object in Room A
+  [FAILED] SEARCH: no green object seen in Room A
+FAILED: SEARCH: no green object seen in Room A
+(wall time 158 s)
+
+##### COMMAND: inspect Room C for animals
+Command: "inspect Room C for animals"
+  [PARSING] inspect Room C for animals
+  [SCAN] camera active: scanning Room C from the doorway
+  [SCAN] nothing seen from the doorway; entering Room C for a wider scan
+  [DONE] No animals detected in Room C. Scanned about 99% of the floor area from 10 camera views (furniture can hide parts of it). No animal was visible in the scanned area. This is a scan result, not a guarantee that the room is safe.
+SUCCESS: No animals detected in Room C. Scanned about 99% of the floor area from 10 camera views (furniture can hide parts of it). No animal was visible in the scanned area. This is a scan result, not a guarantee that the room is safe.
+(wall time 146 s)
+rows 1224
