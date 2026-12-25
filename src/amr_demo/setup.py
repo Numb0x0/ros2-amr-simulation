@@ -16,7 +16,7 @@ setup(
         ('share/' + package_name + '/config', glob('config/*.yaml') + glob('config/*.rviz')),
         ('share/' + package_name + '/worlds', glob('worlds/*.sdf')),
         ('share/' + package_name + '/meshes', glob('meshes/*.stl')),
-        ('share/' + package_name + '/models', glob('models/*.onnx')),
+        ('share/' + package_name + '/models', glob('models/*.onnx') + glob('models/*.json')),
     ] + [
         # Gazebo models (animals): keep the directory tree
         (os.path.join('share', package_name, d), [os.path.join(d, f) for f in files])
@@ -47,6 +47,7 @@ setup(
                 'colour_object_detector = amr_demo.colour_object_detector:main',
                 'gripper_force_controller = amr_demo.gripper_force_controller:main',
                 'hazard_detector = amr_demo.hazard_detector:main',
+                'waste_detector = amr_demo.waste_detector:main',
                 'robot_cli = amr_demo.robot_cli:main',
                 'hri_bridge = amr_demo.hri_bridge:main',
                 'manipulation_server = amr_demo.manipulation_server:main',

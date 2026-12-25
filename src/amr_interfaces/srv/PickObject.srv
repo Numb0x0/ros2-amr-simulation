@@ -1,7 +1,8 @@
-# Pick an object. object_pose is the best current estimate of the object centre.
+# Pick an object. object_pose is the best current estimate of the object centre (z: its top).
 string object_id
 geometry_msgs/PoseStamped object_pose
-geometry_msgs/Vector3 object_size
+geometry_msgs/Vector3 object_size   # x = longer side, y = shorter side, z = height (m)
+float32 grip_force                  # target force per finger in newtons (0 = default)
 ---
 bool success
 string message

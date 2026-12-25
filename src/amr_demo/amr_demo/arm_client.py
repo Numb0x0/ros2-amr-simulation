@@ -7,6 +7,7 @@ spun by a MultiThreadedExecutor in another thread (see start_spinning()).
   move_joints(q)           -> (ok, msg)                      (/move_action plan+execute)
   move_pose(pose)          -> IK then move_joints
   move_line(poses)         -> (ok, fraction)                 (/compute_cartesian_path + execute)
+  halt()                   -> stop the arm at once           (/trajectory_execution_event)
   gripper(width_each)      -> command both fingers           (/gripper_controller/commands)
   add_box / remove / attach_box / detach_box                 (/apply_planning_scene)
 """
@@ -25,13 +26,15 @@ from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from sensor_msgs.msg import JointState
 from shape_msgs.msg import SolidPrimitive
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float32MultiArray, Float64MultiArray, String
 
+from amr_demo.timing import Deadline, pause
 from amr_interfaces.srv import GripperCommand
 
 ARM_JOINTS = [f'arm_joint{i}' for i in range(1, 7)]
 FINGERS = ['finger_left_joint', 'finger_right_joint']
 PLANNING_FRAME = 'base_footprint'
+STOPPED = 'arm stopped by the emergency stop'
 
 
 def quat_mul(a, b):
@@ -77,23 +80,44 @@ class ArmClient:
         # finger targets go to gripper_force_controller (force-limited position mode); it
         # owns /gripper_controller/commands, which are finger FORCES, not positions
         self.grip_pub = node.create_publisher(Float64MultiArray, '/gripper/position_command', 10)
+        self.event_pub = node.create_publisher(String, '/trajectory_execution_event', 1)
+        self.stopped = False                 # True: no arm motion at all (emergency stop)
         self.grasp_cli = node.create_client(GripperCommand, '/gripper/grasp', callback_group=cb)
         self.joints = {}
         node.create_subscription(JointState, '/joint_states', self._on_js, 20, callback_group=cb)
+        self.force = [0.0, 0.0]              # N on the finger pads
+        node.create_subscription(Float32MultiArray, '/gripper/force',
+                                 lambda m: setattr(self, 'force', list(m.data)), 1,
+                                 callback_group=cb)
 
     # ------------------------------------------------------------------ helpers
     def _on_js(self, msg):
         for n, p in zip(msg.name, msg.position):
             self.joints[n] = p
 
-    @staticmethod
-    def _wait(fut, timeout):
-        t0 = time.monotonic()
+    def _wait(self, fut, timeout, stop=None):
+        """Result of `fut`, or None when it takes too long or stop() becomes true."""
+        limit = Deadline(self.node, timeout)
         while not fut.done():
-            if time.monotonic() - t0 > timeout:
+            if limit.over() or (stop is not None and stop()):
                 return None
             time.sleep(0.02)
         return fut.result()
+
+    def halt(self):
+        """The arm stops where it is. Cancelling an ExecuteTrajectory goal is not enough: MoveIt
+        (Jazzy) accepts the cancellation and still drives the motion to its end."""
+        self.event_pub.publish(String(data='stop'))
+
+    def _motion(self, handle, timeout, stop=None):
+        """Wait for a running motion. Too long, stop() true, or emergency stop: halt the arm."""
+        done = handle.get_result_async()
+        r = self._wait(done, timeout, lambda: self.stopped or (stop is not None and stop()))
+        if r is None:
+            self.halt()
+            handle.cancel_goal_async()       # in case it is still planning
+            self._wait(done, 5.0)
+        return r
 
     def wait_ready(self, timeout=60.0):
         t0 = time.monotonic()
@@ -144,6 +168,8 @@ class ArmClient:
         return None
 
     def move_joints(self, q, vel=0.4, plan_time=5.0):
+        if self.stopped:
+            return False, STOPPED
         goal = MoveGroup.Goal()
         req = goal.request
         req.group_name = 'arm'
@@ -166,9 +192,9 @@ class ArmClient:
         h = self._wait(self.move_ac.send_goal_async(goal), 10.0)
         if h is None or not h.accepted:
             return False, 'move_group rejected the goal'
-        res = self._wait(h.get_result_async(), 90.0)
+        res = self._motion(h, 90.0)
         if res is None:
-            return False, 'move_group timed out'
+            return False, STOPPED if self.stopped else 'move_group timed out'
         code = res.result.error_code.val
         return code == MoveItErrorCodes.SUCCESS, f'MoveIt error code {code}'
 
@@ -178,7 +204,9 @@ class ArmClient:
             return False, 'no collision-free IK solution'
         return self.move_joints(q, vel=vel)
 
-    def move_line(self, poses, vel=0.15, min_fraction=0.95, avoid_collisions=True):
+    def move_line(self, poses, vel=0.15, min_fraction=0.95, avoid_collisions=True, max_force=None):
+        """Straight tool path. max_force (N): stop as soon as a finger pad feels more than this.
+        Returns (reached, share of the path that is possible; -1 = stopped by the force)."""
         req = GetCartesianPath.Request()
         req.header.frame_id = PLANNING_FRAME
         req.start_state = self.current_state()
@@ -193,14 +221,22 @@ class ArmClient:
         res = self._wait(self.cart_cli.call_async(req), 15.0)
         if res is None:
             return False, 0.0
-        if res.fraction < min_fraction:
+        if res.fraction < min_fraction or self.stopped:
             return False, res.fraction
         goal = ExecuteTrajectory.Goal()
         goal.trajectory = res.solution
         h = self._wait(self.exec_ac.send_goal_async(goal), 10.0)
         if h is None or not h.accepted:
             return False, res.fraction
-        r = self._wait(h.get_result_async(), 60.0)
+        touched = []
+
+        def touch():
+            if max_force is not None and max(self.force) > max_force:
+                touched.append(True)
+            return bool(touched)
+        r = self._motion(h, 60.0, touch)
+        if touched:
+            return False, -1.0
         ok = r is not None and r.result.error_code.val == MoveItErrorCodes.SUCCESS
         return ok, res.fraction
 
@@ -208,7 +244,7 @@ class ArmClient:
     def gripper(self, each, settle=2.5):
         """each: finger joint target (m); 0 = 40 mm opening, +0.015 = 70 mm, -0.02 closed."""
         self.grip_pub.publish(Float64MultiArray(data=[float(each), float(each)]))
-        time.sleep(settle)
+        pause(self.node, settle)
         return self.joints.get(FINGERS[0]), self.joints.get(FINGERS[1])
 
     def grasp(self, force_n=0.0, timeout=20.0):
@@ -263,12 +299,13 @@ class ArmClient:
         s.world.collision_objects.append(co)
         return self._apply(s)
 
-    def attach_box(self, oid, size):
-        """Attach a box centred on the TCP (the grasped object) to the gripper."""
+    def attach_box(self, oid, size, below=0.0):
+        """Attach a box (the grasped object) to the gripper; its centre is `below` metres
+        further out than the TCP."""
         s = PlanningScene()
         aco = AttachedCollisionObject()
         aco.link_name = 'tcp'
-        aco.object = self._box(oid, 'tcp', (0, 0, 0), size)
+        aco.object = self._box(oid, 'tcp', (0, 0, below), size)
         aco.touch_links = ['link6', 'finger_left', 'finger_right', 'tcp']
         s.robot_state.attached_collision_objects.append(aco)
         s.world.collision_objects.append(self._box(oid, PLANNING_FRAME, (0, 0, 0), size,

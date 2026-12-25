@@ -42,6 +42,8 @@ HELP = """Examples
   go to Room A
   find the red object in Room C            (or without a room: searches the building)
   explore Room A                           (look at all floor; also: explore all rooms)
+  sort the waste in Room F                 (find, name, pick up and sort; also: clean Room C)
+  what waste is in Room F?                 (only find and name it)
   what is left to cover?
   pick up the green object from Room B and deliver it to Room E
   go to Room D and inspect for animals
@@ -127,8 +129,12 @@ class RobotCli(Node):
             feedback_callback=lambda fb: self.say(
                 f'  [{fb.feedback.state}] {fb.feedback.detail}')
         ).add_done_callback(on_goal)
-        if wait:
-            done.wait()
+        gone = 0
+        while wait and not done.wait(2.0):
+            gone = 0 if self.client.server_is_ready() else gone + 1
+            if gone == 5:                    # its process has ended; nobody will answer any more
+                self.say('  FAILED: the mission node has stopped working. Restart the robot software')
+                return False
         return result.get('ok', False)
 
     def snapshot(self):

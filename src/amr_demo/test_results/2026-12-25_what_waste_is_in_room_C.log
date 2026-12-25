@@ -1,0 +1,48 @@
+# "What waste is in Room C?", 25 Dec 2026: names everything, touches nothing
+> What waste is in Room C?
+  [PARSING] What waste is in Room C?
+  [PARSED] {"intent": "sort", "rooms": ["C"], "only": null, "pick": false}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for waste in Room C
+  [SEARCH] Room C: 28% of the floor seen; look towards 0 deg, expecting 3.5 m2 of new floor
+  [SEARCH] Room C: 43% of the floor seen; look towards -180 deg, expecting 2.7 m2 of new floor
+  [SEARCH] Room C: 56% of the floor seen; drive to (4.1, 3.0), look towards 90 deg, expecting 3.3 m2 of new floor
+  [SEARCH] Room C: 68% of the floor seen; drive to (4.2, 4.2), look towards 30 deg, expecting 2.2 m2 of new floor
+  [SEARCH] cannot reach that view: no way through after 4 recoveries
+  [SEARCH] Room C: 81% of the floor seen; drive to (6.2, 4.2), look towards 0 deg, expecting 2.0 m2 of new floor
+  [SEARCH] Room C: 90% of the floor seen; drive to (8.5, 4.5), look towards 90 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room C: 93% of the floor seen; look towards -90 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; drive to (8.4, 3.3), look towards -105 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; drive to (3.6, 4.5), look towards 90 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 96% of the floor seen; drive to (4.8, 5.4), look towards 30 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 96% of the floor seen after 11 views; no view would show more
+  [FOUND] 4 small objects: (6.15, 2.99), (5.55, 4.87), (8.14, 2.37), (3.84, 2.57)
+  [APPROACH_OBJECT] object 2 at (5.55, 4.87) in Room C
+  [IDENTIFY] object 2, view 1: paper 99%, 85 x 42 x 36 mm
+  [ITEM] object 2: paper (99%)
+  [APPROACH_OBJECT] object 1 at (6.15, 2.99) in Room C
+  [IDENTIFY] object 1, view 1: other 100%, 40 x 40 x 38 mm
+  [ITEM] object 1: not one of my four kinds of waste (100%)
+  [APPROACH_OBJECT] object 4 at (3.85, 2.56) in Room C
+  [IDENTIFY] object 4, view 1: plastic 100%, 114 x 45 x 37 mm
+  [ITEM] object 4: plastic (100%)
+  [APPROACH_OBJECT] object 3 at (8.14, 2.37) in Room C
+  [IDENTIFY] object 3, view 1: glass 99%, 128 x 42 x 41 mm
+  [ITEM] object 3: glass (99%)
+  [DONE] Room C: 97% of the floor seen (25.5 m2), 0.7 m2 left near (7.7, 5.3), (3.9, 5.4), hidden behind or inside furniture. 4 small objects found. Identified: paper (99%) at (5.57, 4.86); glass (99%) at (8.14, 2.38); plastic (100%) at (3.87, 2.58). Not taken: (6.16, 2.98): not one of my four kinds of waste (100%). Took 919 s.
+  OK: Room C: 97% of the floor seen (25.5 m2), 0.7 m2 left near (7.7, 5.3), (3.9, 5.4), hidden behind or inside furniture. 4 small objects found. Identified: paper (99%) at (5.57, 4.86); glass (99%) at (8.14, 2.38); plastic (100%) at (3.87, 2.58). Not taken: (6.16, 2.98): not one of my four kinds of waste (100%). Took 919 s.
+
+waste_can      metal     true: compartment metal    RIGHT robot: not in the report
+waste_bottle   plastic   true: compartment plastic  RIGHT robot: not in the report
+waste_carton   cardboard true: compartment paper    RIGHT robot: not in the report
+waste_jar      glass     true: compartment glass    RIGHT robot: not in the report
+waste_paper    paper     true: compartment paper    RIGHT robot: not in the report
+waste_tin      metal     true: compartment metal    RIGHT robot: not in the report
+waste_flask    plastic   true: Room C               -     robot: named  plastic (100%)
+waste_flagon   glass     true: Room C               -     robot: named  glass (99%)
+waste_tube     cardboard true: Room C               -     robot: named  paper (99%)
+also reported at (6.162, 2.978): left: not one of my four kinds of waste (100%)   [truth: blue_box_c]
+6 items in the right compartment, 0 in a wrong one

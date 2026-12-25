@@ -2,23 +2,16 @@
 """Print Gazebo ground-truth poses of the robot and every graspable object, with the room
 each one is in. Test verification only: nothing on the robot reads this."""
 import os
-import re
-import subprocess
 
 import yaml
+
+from amr_demo import gz_truth
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sem = yaml.safe_load(open(os.path.join(HERE, '..', 'config', 'rooms.yaml')))
 
 
-def pose(model):
-    try:
-        out = subprocess.run(['gz', 'model', '-m', model, '-p'], capture_output=True,
-                             text=True, timeout=10).stdout
-    except subprocess.TimeoutExpired:
-        return None
-    nums = re.findall(r'\[([-\d.e ]+)\]', out)
-    return [float(v) for v in nums[-2].split()] if len(nums) >= 2 else None
+found = gz_truth.poses()
 
 
 def room(x, y):
@@ -30,7 +23,7 @@ def room(x, y):
 
 
 for name in ['amr'] + [o['gz_name'] for o in sem['objects'].values()]:
-    p = pose(name)
+    p = found.get(name)
     if p is None:
         print(f'  {name:12s} (no pose)')
         continue

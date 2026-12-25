@@ -37,7 +37,7 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-MAX_OBJECT_M2 = 1.3        # footprint of the largest piece of furniture (desk 1.6 x 0.7 m)
+MAX_OBJECT_M2 = 1.6        # footprint of the largest piece of furniture (desk 1.6 x 0.7 m)
 MAX_MISS = 3
 MISS_WEIGHT = np.array([1.0, 0.4, 0.15, 0.0])     # worth of a cell after 0, 1, 2, 3 misses
 
@@ -88,12 +88,14 @@ def wrap(a):
 
 
 class FloorCoverage:
-    def __init__(self, grid, resolution, origin, robot_radius=0.29, clearance=0.42):
+    def __init__(self, grid, resolution, origin, clearance=0.42, passage=0.35):
         """grid: HxW int array as in nav_msgs/OccupancyGrid (-1 unknown, 0..100), row 0 at
         the smallest y. origin: map position (x, y) of the corner of cell (0, 0).
         clearance: distance to obstacles at a standing point. It has to stay well above the
         0.29 m at which Nav2 sees a collision: at 0.35 m in the gap between two cabinets the
-        controller could not set off again ("Failed to make progress")."""
+        controller could not set off again ("Failed to make progress").
+        passage: the same on the way there. A gap that is just wide enough for the planner
+        closes again when the robot comes nearer and the lidar moves an edge by one cell."""
         g = np.asarray(grid, np.int16)
         self.res, self.origin = float(resolution), (float(origin[0]), float(origin[1]))
         self.h, self.w = g.shape
@@ -112,7 +114,7 @@ class FloorCoverage:
         self.map_opaque = self.map_obstacle & (st[lab, cv2.CC_STAT_AREA] >= 3)
         self.near_map_obstacle = cv2.dilate(self.map_obstacle.astype(np.uint8),
                                             np.ones((5, 5), np.uint8)) > 0
-        self.robot_radius, self.clearance = robot_radius, clearance
+        self.clearance, self.passage = clearance, passage
         self.bad = []                                      # (x, y) that navigation refused
         self.done = []                                     # (x, y, yaw) of the views taken
         ys, xs = np.mgrid[0:self.h, 0:self.w]
@@ -131,21 +133,26 @@ class FloorCoverage:
         return self.map_obstacle | self.block
 
     def _inside_objects(self, region):
-        """The inside of furniture: unknown patches of furniture size, enclosed by obstacles.
-        They touch no seen or open floor, so they are not floor that was forgotten. A larger
-        enclosed space could be a closed-off part of the room and stays 'left'."""
-        rest = region & ~self.obstacle & ~self.seen & ~self.open
-        n, lab = cv2.connectedComponents(rest.astype(np.uint8), connectivity=4)
-        inside = np.zeros_like(rest)
+        """The inside of furniture: patches of furniture size, not seen, that cannot be reached
+        from the floor of the room. Outlines have holes of a cell or two, and lidar beams that
+        are off by a cell "open" some cells inside. So only openings of at least three cells
+        (15 cm) count, and only floor that belongs to a large piece. A larger enclosed space
+        could be a closed-off part of the room and stays 'left'."""
+        rest = region & ~self.obstacle & ~self.seen
+        if not rest.any():
+            return rest
+        k = np.ones((3, 3), np.uint8)
         floor = (self.seen | self.open) & ~self.obstacle
-        touch = cv2.dilate(floor.astype(np.uint8), cv2.getStructuringElement(
-            cv2.MORPH_CROSS, (3, 3))) > 0
-        for i in range(1, n):
-            c = lab == i
-            if (c & touch).sum() * self.res <= 0.15 and \
-                    c.sum() * self.res ** 2 <= MAX_OBJECT_M2:       # gaps of 3 cells are noise
-                inside |= c
-        return inside
+        core = (cv2.dilate(self.obstacle.astype(np.uint8), k) == 0) & (floor | rest)
+        n, lab = cv2.connectedComponents(core.astype(np.uint8), connectivity=4)
+        size = np.bincount(lab[floor], minlength=n) * self.res ** 2
+        size[0] = 0.0
+        room = cv2.dilate((size > 1.0)[lab].astype(np.uint8), k) > 0
+        n, lab, st, _ = cv2.connectedComponentsWithStats((rest & ~room).astype(np.uint8),
+                                                         connectivity=4)
+        small = st[:, cv2.CC_STAT_AREA] * self.res ** 2 <= MAX_OBJECT_M2
+        small[0] = False
+        return small[lab]
 
     def left(self, region):
         """Mask of floor in `region` that still has to be looked at."""
@@ -233,35 +240,34 @@ class FloorCoverage:
         self.block |= self._cells(q[0][hi], q[1][hi], hits=2) & ~self.seen
         # low objects only nearby: further away a small pitch error lifts the floor itself
         lo = (q[2] > 0.022) & (q[2] <= 0.08) & (z < 2.2)
-        self.low |= self._cells(q[0][lo], q[1][lo], hits=2)
-        # the feet of furniture are known to Nav2 from the lidar
+        # Not the feet of walls and furniture (the lidar sees those). This has to be decided
+        # within one picture: with the localisation 6 deg off for a moment, the foot of a wall
+        # landed on floor seen before, `block` ignored its upper part there, and a 2 m long
+        # "low object" closed the way for the rest of the mission.
+        tall = self._cells(q[0][hi], q[1][hi], hits=1, everywhere=True)
+        foot = cv2.dilate((self.block | tall).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+        self.low |= self._cells(q[0][lo], q[1][lo], hits=2) & ~foot
         self.low &= cv2.dilate(self.block.astype(np.uint8), np.ones((7, 7), np.uint8)) == 0
 
-    def _cells(self, x, y, hits):
-        """Mask of cells with at least `hits` of the points (x, y)."""
+    def _cells(self, x, y, hits, everywhere=False):
+        """Mask of cells with at least `hits` of the points (x, y). everywhere: also next to
+        obstacles of the map."""
         i = np.floor((x - self.origin[0]) / self.res).astype(int)
         j = np.floor((y - self.origin[1]) / self.res).astype(int)
         ok = (i >= 0) & (i < self.w) & (j >= 0) & (j < self.h)
         n = np.bincount(j[ok] * self.w + i[ok], minlength=self.w * self.h).reshape(self.h, self.w)
         # next to a mapped obstacle this is the same wall, shifted by the pose error
-        return (n >= hits) & ~self.near_map_obstacle
+        return (n >= hits) if everywhere else (n >= hits) & ~self.near_map_obstacle
 
     def remove_low(self, x, y, radius=0.12):
         """The object at (x, y) was picked up."""
         self.low[np.hypot(self.X - x, self.Y - y) < radius] = False
 
-    def keep_out(self, hard=0.27, soft=0.40):
-        """int8 grid for Nav2's keepout filter. 100 = the low object itself. 99 = the robot's
-        centre should not be here, it would touch the object; 50 = better further away.
-        The ring is not 100: Nav2 tests its whole footprint against cells of 100, so the
-        margin would count twice and the robot could not turn between two boxes 1 m apart."""
-        out = np.zeros((self.h, self.w), np.int8)
-        if self.low.any():
-            d = cv2.distanceTransform((~self.low).astype(np.uint8), cv2.DIST_L2, 5) * self.res
-            out[d < soft] = 50
-            out[d < hard] = 99
-            out[d < 1.5 * self.res] = 100
-        return out
+    def low_objects(self):
+        """int8 grid for the low-objects layer of both Nav2 costmaps: 100 = an object the lidar
+        passes over, -1 = nothing to add. Only the object itself: Nav2 inflates it like any
+        other obstacle, so that its planner keeps the robot's centre 0.29 m away."""
+        return np.where(self.low, 100, -1).astype(np.int8)
 
     def add_scan(self, ranges, angles, pose, max_range=6.0):
         """Lidar scan taken at `pose` (x, y, yaw of the lidar in the map): opens unknown
@@ -347,26 +353,64 @@ class FloorCoverage:
         i, j = np.clip(i, 0, self.w - 1), np.clip(j, 0, self.h - 1)
         return bool((d[j, i] >= radius).all())
 
-    def approach_pose(self, obj, pose, stand, far=0.80, near=0.345, radius=0.27):
-        """Nearest pose `far` metres from the object, facing it, from which the robot can
-        drive straight up to `near` metres. (x, y, yaw) or None."""
+    def approach_poses(self, obj, pose, stand, far=0.80, near=0.345, radius=0.27, most=6):
+        """Poses (x, y, yaw) `far` metres from the object, facing it, from which the robot can
+        drive straight up to `near` metres; best first. Points it can reach according to this
+        map come before the others (the map may be out of date: ask the path planner), roomy
+        ones before tight ones, near ones before far ones."""
         dist = self._distances(pose, stand)
-        for clearance in (self.clearance, 0.35):           # tight only if there is no other
-            ok = self._clear(clearance) & stand & np.isfinite(dist)
-            best = None
-            for a in np.arange(36) * math.pi / 18:
-                x, y = obj[0] + far * math.cos(a), obj[1] + far * math.sin(a)
-                i, j = self._col(x), self._row(y)
-                if not (0 <= i < self.w and 0 <= j < self.h and ok[j, i]):
-                    continue
-                if not self.segment_clear(x, y, obj[0] + near * math.cos(a),
-                                          obj[1] + near * math.sin(a), radius, ignore=obj):
-                    continue
-                if best is None or dist[j, i] < best[0]:
-                    best = (dist[j, i], (x, y, float(wrap(a + math.pi))))
-            if best:
-                return best[1]
-        return None
+        room, out = self._room_around(), []
+        for a in np.arange(36) * math.pi / 18:
+            x, y = obj[0] + far * math.cos(a), obj[1] + far * math.sin(a)
+            i, j = self._col(x), self._row(y)
+            if not (0 <= i < self.w and 0 <= j < self.h) or room[j, i] < 0.35 or \
+                    not (stand[j, i] and self.open[j, i]):
+                continue
+            if self.segment_clear(x, y, obj[0] + near * math.cos(a),
+                                  obj[1] + near * math.sin(a), radius, ignore=obj):
+                far_off = not np.isfinite(dist[j, i])
+                d = math.hypot(x - pose[0], y - pose[1]) if far_off else dist[j, i]
+                out.append((far_off, room[j, i] < self.clearance, d,
+                            (x, y, float(wrap(a + math.pi)))))
+        out.sort(key=lambda q: q[:3])
+        best = []
+        for *_, q in out:                                  # 20 deg apart: really different ones
+            if all(abs(wrap(q[2] - k[2])) > 0.34 for k in best):
+                best.append(q)
+        return best[:most]
+
+    def room_at(self, x, y):
+        """Distance (m) from (x, y) to the nearest thing the robot must not touch, as known now."""
+        i, j = self._col(x), self._row(y)
+        return float(self._room_around()[j, i]) if 0 <= i < self.w and 0 <= j < self.h else 0.0
+
+    def escape(self, pose, ignore=None, need=0.40, farthest=0.6):
+        """Way out when the robot stands so close to something that Nav2 finds no path: the
+        shortest straight move that ends with `need` metres of room and never comes closer to
+        anything than now. (x, y) or None."""
+        d = self._room_around(ignore)
+
+        def room(x, y):
+            i, j = self._col(x), self._row(y)
+            return d[j, i] if 0 <= i < self.w and 0 <= j < self.h else 0.0
+        now = room(pose[0], pose[1])
+        if now >= need:
+            return None
+        best = None
+        for a in np.arange(24) * math.pi / 12:
+            low = now
+            for r in np.arange(0.05, farthest + 0.01, 0.05):
+                c = room(pose[0] + r * math.cos(a), pose[1] + r * math.sin(a))
+                if c < low - 0.03:
+                    break
+                low = max(low, c)
+                if c >= need or c >= now + 0.12:
+                    if best is None or (c >= need, -r, c) > best[0]:
+                        best = ((c >= need, -r, c), (pose[0] + r * math.cos(a),
+                                                     pose[1] + r * math.sin(a)))
+                    if c >= need:
+                        break
+        return best and best[1]
 
     def refuse(self, x, y):
         """Navigation could not reach (x, y): do not plan views within 0.35 m of it."""
@@ -383,7 +427,7 @@ class FloorCoverage:
 
     def _distances(self, pose, stand):
         """Dijkstra from the robot over cells with room for the robot: driving distance (m)."""
-        ok = self._clear(self.robot_radius + 0.02) & cv2.dilate(
+        ok = self._clear(self.passage) & cv2.dilate(
             stand.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
         D = np.full((self.h, self.w), np.inf)
         si, sj = self._col(pose[0]), self._row(pose[1])

@@ -19,8 +19,9 @@ Other interfaces added for the intelligent-robot upgrade
   topic   /perception/target_colour (std_msgs/String, latched) colour the detector reports
   topic   /safety/alerts          (std_msgs/String JSON) hazard alerts raised by a mission
   topics  /coverage/floor, /coverage/status  floor seen and left (see floor_watch.py)
+  topics  /waste/report, /waste/markers  result of a sorting mission (see waste_sorting.py)
 
-Intents (see task_parser.py): pick_and_place, find, explore, inspect, navigate, home,
+Intents (see task_parser.py): pick_and_place, find, explore, sort, inspect, navigate, home,
 status, coverage, camera, stop, resume, greet. The QUICK ones are answered at once, even
 while a mission is running.
 
@@ -50,12 +51,13 @@ import statistics
 import threading
 import time
 
+import numpy as np
 import rclpy
 import yaml
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import PoseStamped, Twist, Vector3
-from nav2_msgs.action import NavigateToPose
+from nav2_msgs.action import ComputePathToPose, NavigateToPose
 from nav_msgs.msg import Odometry
 from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -73,6 +75,8 @@ from visualization_msgs.msg import Marker, MarkerArray
 from amr_demo.floor_coverage import Motion
 from amr_demo.floor_watch import FloorWatch
 from amr_demo.task_parser import ParseError, parse
+from amr_demo.timing import Deadline, Standstill
+from amr_demo.waste_sorting import WasteSorter
 
 try:
     from amr_interfaces.action import ExecuteTask
@@ -96,22 +100,30 @@ class HazardStop(EStop):
     """Raised inside a mission when a hazard (animal) is closer than the safe distance."""
 
 
-class Deadline:
-    """Timeout on the robot's clock. In a simulation that runs at 20 % of real time a limit
-    in wall-clock seconds gave up before the camera images arrived. The wall-clock limit is
-    only the way out when the simulation itself has died."""
-
-    def __init__(self, node, seconds, wall_factor=12.0):
-        self.clock, self.seconds, self.wall = node.get_clock(), seconds, wall_factor * seconds
-        self.t0, self.w0 = self.clock.now(), time.monotonic()
-
-    def over(self):
-        return (self.clock.now() - self.t0).nanoseconds * 1e-9 > self.seconds or \
-            time.monotonic() - self.w0 > self.wall
-
-
 def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
+
+
+def animal_close(frames, now, safe, window=1.5, small=0.20):
+    """The animal that must stop the robot, or None. frames: (_, detections, image time).
+
+    One picture is enough if the network is sure (60 %); otherwise two pictures within
+    `window` seconds have to agree. Among 360 pictures of waste one contained a "bird" (37 %):
+    rare, but a mission has thousands of pictures, and a single false alarm ended one.
+    Things smaller than `small` metres do not stop the robot; waste_sorting.py leaves them
+    alone if the animal detector sees something in them."""
+    hits = []
+    for _, dets, stamp in frames:
+        if now - stamp > window:
+            continue
+        near = [d for d in dets if d.get('range_m') is not None and d['range_m'] < safe
+                and max(d.get('size_m') or [1.0]) >= small]
+        if near:
+            hits.append(max(near, key=lambda d: d['confidence']))
+    if not hits:
+        return None
+    best = max(hits, key=lambda d: d['confidence'])
+    return best if best['confidence'] >= 0.60 or len(hits) >= 2 else None
 
 
 def yaw_quat(yaw):
@@ -123,6 +135,8 @@ def quat_yaw(q):
 
 
 class MissionExecutive(Node):
+    GRASP_STANDOFF, EDGE_STOP = GRASP_STANDOFF, EDGE_STOP      # also used by waste_sorting.py
+
     def __init__(self):
         super().__init__('mission_executive')
         default_rooms = os.path.join(get_package_share_directory('amr_demo'), 'config',
@@ -135,6 +149,9 @@ class MissionExecutive(Node):
         # distance along the optical axis up to which every frame showed a 4 cm box
         # (scripts/detection_range_test.py); floor further away does not count as seen
         self.declare_parameter('search_range_m', 2.9)
+        # same for the search for waste by depth: all items found up to 2.4 m, 92 % at 2.5 m
+        # (scripts/waste_studio.py --range-test)
+        self.declare_parameter('item_range_m', 2.4)
         self.declare_parameter('min_view_gain_m2', 0.15)   # a view must show this much new floor
         self.declare_parameter('max_views_per_room', 40)
         with open(self.get_parameter('rooms_file').value) as fh:
@@ -143,6 +160,8 @@ class MissionExecutive(Node):
         self.busy = threading.Lock()
 
         self.nav = ActionClient(self, NavigateToPose, 'navigate_to_pose', callback_group=self.cb)
+        self.planner = ActionClient(self, ComputePathToPose, 'compute_path_to_pose',
+                                    callback_group=self.cb)
         mk = (lambda t, n: self.create_client(t, n, callback_group=self.cb) if t else None)
         self.pick_cli = mk(PickObject, '/manipulation/pick')
         self.place_cli = mk(PlaceObject, '/manipulation/place')
@@ -185,7 +204,7 @@ class MissionExecutive(Node):
         # the executive also publishes the stop state, so "stop"/"resume" given as a
         # command reach every node (gripper, HRI bridge), not only this one
         self.estop_pub = self.create_publisher(Bool, '/estop', latched)
-        self.haz_frames = []                # (arrival monotonic, [detections]) from hazard_detector
+        self.haz_frames = []                # (arrival monotonic, [detections], image time) from hazard_detector
         self.create_subscription(String, '/safety/detections', self.on_hazard_frame, 10,
                                  callback_group=self.cb)
         self.grip = {}
@@ -193,6 +212,7 @@ class MissionExecutive(Node):
                                  callback_group=self.cb)
         self.create_timer(1.0, self.publish_state, callback_group=self.cb)
         self.marker_pub = self.create_publisher(MarkerArray, '/room_labels', latched)
+        self.sorter = WasteSorter(self)
         self.create_subscription(String, '/task_command', self.on_text, 10,
                                  callback_group=self.cb)
         if ExecuteTask:
@@ -269,19 +289,15 @@ class MissionExecutive(Node):
         if self.estop:
             raise EStop()
         safe = self.get_parameter('safe_distance_m').value
-        now = time.monotonic()
-        for t, dets in self.haz_frames[-5:]:
-            if now - t > 1.0:
-                continue
-            for d in dets:
-                if d.get('range_m') is not None and d['range_m'] < safe:
-                    raise HazardStop(f'{d["label"]} detected {d["range_m"]:.1f} m away '
-                                     f'(closer than the {safe:.1f} m safe distance)')
+        d = animal_close(self.haz_frames[-12:], self.get_clock().now().nanoseconds * 1e-9, safe)
+        if d:
+            raise HazardStop(f'{d["label"]} detected {d["range_m"]:.1f} m away '
+                             f'(closer than the {safe:.1f} m safe distance)')
 
     def on_hazard_frame(self, msg):
         try:
             d = json.loads(msg.data)
-            self.haz_frames.append((time.monotonic(), d['detections']))
+            self.haz_frames.append((time.monotonic(), d['detections'], d['stamp']))
         except (ValueError, KeyError):
             return
         self.haz_frames = self.haz_frames[-300:]
@@ -313,6 +329,8 @@ class MissionExecutive(Node):
             'state': self.state, 'detail': self.detail, 'busy': self.busy.locked(),
             'holding': self.holding, 'estop': self.estop,
             'coverage': {r: s['percent'] for r, s in self.floor.status().items()},
+            'waste': {k: sum(1 for i in self.sorter.known if i['status'] == k)
+                      for k in ('found', 'sorted', 'named', 'left', 'failed')},
             'hazards': self.hazards[-5:]})))
 
     def set_target(self, colour):
@@ -415,6 +433,9 @@ class MissionExecutive(Node):
         if intent == 'explore':
             return self.explore(task['rooms'], step, fail, t_start)
 
+        if intent == 'sort':
+            return self.sorter.run(task, step, fail, t_start)
+
         colour, otype = task['object_colour'], task['object_type']
         name = f'{colour} {otype}'
         oid = f'{colour}_object'
@@ -470,10 +491,10 @@ class MissionExecutive(Node):
                 self.arm_pose('tuck')
                 return fail('PICK', why)
             step('PICK_RETRY', why)
-            m = re.search(r'refined object at base \((-?[\d.]+), (-?[\d.]+)\)', why)
-            if m:
+            refined = self.refined_position(why)
+            if refined:
                 # the wrist camera saw the box from above: shift the base by the error
-                bx, by = float(m.group(1)), float(m.group(2))
+                bx, by = refined
                 x, y, yaw = self.odom_pose()
                 det = (x + bx * math.cos(yaw) - by * math.sin(yaw),
                        y + bx * math.sin(yaw) + by * math.cos(yaw), det[2])
@@ -586,7 +607,7 @@ class MissionExecutive(Node):
 
     def hazard_look(self, since):
         """Animals in the detector frames that arrived after `since` (monotonic), merged."""
-        return self.merge_hazards([d for t, dets in self.haz_frames if t > since for d in dets]) \
+        return self.merge_hazards([d for t, dets, _ in self.haz_frames if t > since for d in dets]) \
             or None
 
     def inspect(self, room, step, fail):
@@ -711,7 +732,7 @@ class MissionExecutive(Node):
         Returns (result or None, number of views, remark)."""
         cov, mask = self.floor.cov, self.floor.masks[room]
         gain = self.get_parameter('min_view_gain_m2').value
-        views, refused, silent, view = 0, 0, 0, None
+        views, refused, blocked, silent, view = 0, 0, 0, 0, None
         while views < self.get_parameter('max_views_per_room').value:
             self.check_estop()
             ok = self.wait_frames()
@@ -744,7 +765,29 @@ class MissionExecutive(Node):
                 x, y, yaw = self.odom_pose()
                 self.drive_to(x, y, wrap(yaw + view.yaw - p[2]), tol_xy=0.03, tol_yaw=0.03)
                 continue
-            ok, why = self.navigate(view.x, view.y, view.yaw, watch=watch)
+            if not self.reachable(view.x, view.y, view.yaw):
+                blocked += 1
+                step('SEARCH', 'no path to that view, choosing another one')
+                if blocked >= 15:
+                    return None, views, 'fifteen viewpoints without a path'
+                with self.floor.lock:
+                    cov.refuse(view.x, view.y)
+                view = None
+                continue
+            # The map does not show the back of every piece of furniture. As soon as the camera
+            # or the lidar finds something there, give up this standing point: Nav2 would keep
+            # trying for minutes.
+            t = [time.monotonic()]
+
+            def stop(v=view, t=t):
+                if time.monotonic() - t[0] > 0.5:
+                    t[0] = time.monotonic()
+                    with self.floor.lock:
+                        if cov.room_at(v.x, v.y) < 0.33:
+                            return True
+                return watch()
+            # There is always another view, so give up early.
+            ok, why = self.navigate(view.x, view.y, view.yaw, watch=stop, patience=1, near=0.5)
             if ok is None:                       # something came into view on the way
                 view = None
                 continue
@@ -765,13 +808,15 @@ class MissionExecutive(Node):
         x = self.sem['rooms'][here]['doorway'][0] if here else p[0]
         return sorted(rooms, key=lambda r: (r != here, abs(self.sem['rooms'][r]['doorway'][0] - x)))
 
-    def survey(self, rooms, step, look, watch, what):
-        """Survey `rooms` one after the other, nearest first. Returns (result, reason)."""
+    def survey(self, rooms, step, look, watch, what, source='objects'):
+        """Survey `rooms` one after the other, nearest first. source: which detector has to
+        look at the floor (objects = colours, items = anything small). (result, reason)."""
         step('ARM', 'camera to the survey pose')
         ok, why = self.arm_pose('survey')
         if not ok:
             return None, f'survey pose failed: {why}'
-        ok, why = self.floor.start(rooms, 'objects', self.get_parameter('search_range_m').value)
+        ok, why = self.floor.start(rooms, source, self.get_parameter(
+            'item_range_m' if source == 'items' else 'search_range_m').value)
         if not ok:
             return None, why
         todo, notes = list(rooms), []
@@ -925,10 +970,10 @@ class MissionExecutive(Node):
             end = (p[0] + f * (m[0] - p[0]), p[1] + f * (m[1] - p[1]))
             with self.floor.lock:
                 clear = cov.segment_clear(p[0], p[1], *end, 0.29, ignore=m)
-                goal = None if clear else cov.approach_pose(m, p, self.floor.masks[room])
             if not clear:
+                goal, why = self.way_to(m, room)
                 if goal is None:
-                    return False, 'no free approach to the object: too close to furniture', det
+                    return False, why, det
                 self.status('APPROACH_OBJECT', f'straight line blocked, going round to '
                                                f'({goal[0]:.1f}, {goal[1]:.1f})')
                 ok, why = self.navigate(*goal)
@@ -994,7 +1039,9 @@ class MissionExecutive(Node):
         ys = [p[1] for p in on]
         return a, b, (min(ys) + max(ys)) / 2, max(ys) - min(ys), len(on)
 
-    def approach_surface(self):
+    def approach_surface(self, width=(0.5, 1.0), side=0.0, raise_arm=None):
+        """Drive up to the straight front ahead (table, station), centred on it or `side` metres
+        to the left. raise_arm: arm pose to take before driving up."""
         e = self.measure_edge()
         if e is None:
             return False, 'no table edge in the lidar scan ahead'
@@ -1004,14 +1051,18 @@ class MissionExecutive(Node):
         if e is None:
             return False, 'lost the table edge after aligning'
         a, b, yc, w, n = e
-        if not 0.5 < w < 1.0:
-            return False, f'edge width {w:.2f} m does not look like the table (0.8 m)'
-        ok, why = self.move_rel(a - EDGE_STOP, yc)
+        if not width[0] < w < width[1]:
+            return False, (f'edge width {w:.2f} m, expected {width[0]:.2f} to {width[1]:.2f} m')
+        if raise_arm:
+            ok, why = self.arm_pose(raise_arm)
+            if not ok:
+                return False, f'arm pose {raise_arm} failed: {why}'
+        ok, why = self.move_rel(a - EDGE_STOP, yc + side)
         if not ok:
             return False, why
         return True, (f'edge {a:.3f} m ahead, slope {math.degrees(math.atan(b)):.1f} deg, '
                       f'width {w:.2f} m ({n} points); moved {a - EDGE_STOP:.3f} m forward, '
-                      f'{yc:+.3f} m sideways')
+                      f'{yc + side:+.3f} m sideways')
 
     def verify_on_surface(self, surf, obj):
         ok, why = self.arm_pose('look')
@@ -1038,6 +1089,7 @@ class MissionExecutive(Node):
 
     def on_scan(self, msg):
         self.scan = msg
+        self.floor.on_scan(msg)
 
     def odom_pose(self):
         while self.odom is None:
@@ -1104,7 +1156,7 @@ class MissionExecutive(Node):
                 return r
         return None
 
-    def go(self, x, y, yaw, step=None, watch=None):
+    def go(self, x, y, yaw, step=None, watch=None, patience=None, near=0.0):
         """Navigate via doorways: leave the current room straight out through its door,
         enter the target room straight in through its door (MPPI cut a door corner and
         wedged the robot against the jamb in e2e run 3)."""
@@ -1123,13 +1175,89 @@ class MissionExecutive(Node):
             self.check_estop()
             if step:
                 step('NAVIGATING', f'{what} ({lx:.1f}, {ly:.1f})')
-            ok, why = self.navigate(lx, ly, lyaw, watch=watch)
+            last = what == 'goal'
+            ok, why = self.navigate(lx, ly, lyaw, watch, patience if last else None,
+                                    near if last else 0.0)
             if not ok:
                 return ok, f'{what}: {why}'
         return True, why
 
-    def navigate(self, x, y, yaw, watch=None):
-        """Nav2 goal. watch(): polled on the way; truthy cancels the goal.
+    def navigate(self, x, y, yaw, watch=None, patience=None, near=0.0):
+        """Nav2 goal; if Nav2 gives up while the robot stands very close to something, move out
+        of there first and try once more. Same results as nav_goal()."""
+        ok, why = self.nav_goal(x, y, yaw, watch, patience, near)
+        if ok is False and self.escape():
+            self.status('NAVIGATING', f'{why}; moved away from the obstacle, trying again')
+            ok, why = self.nav_goal(x, y, yaw, watch, patience, near)
+        return ok, why
+
+    def path_exists(self, x, y, yaw=0.0, near=0.12):
+        """Ask Nav2's planner, without moving, whether it finds a way from here to (x, y).
+        It knows everything the lidar and the camera have found, and answers within a fraction
+        of a second; a navigation goal without a path goes through all recoveries first (clear
+        the maps, spin, back up, wait). True, False or None (no answer)."""
+        if not self.planner.wait_for_server(timeout_sec=2.0):
+            return None
+        g = ComputePathToPose.Goal()
+        g.goal = self.pose_stamped('map', float(x), float(y), 0.0)
+        g.goal.pose.orientation.z, g.goal.pose.orientation.w = yaw_quat(float(yaw))
+        g.use_start = False
+        fut = self.planner.send_goal_async(g)
+        if not self.wait(fut, 10.0) or not fut.result().accepted:
+            return None
+        rfut = fut.result().get_result_async()
+        if not self.wait(rfut, 10.0):
+            return None
+        r = rfut.result()
+        if r.status != GoalStatus.STATUS_SUCCEEDED or not r.result.path.poses:
+            return False
+        end = r.result.path.poses[-1].pose.position      # may stop short of a blocked goal
+        return math.hypot(end.x - x, end.y - y) <= near
+
+    def reachable(self, x, y, yaw=0.0):
+        """path_exists(), after a short move if the robot itself stands too close to something."""
+        ok = self.path_exists(x, y, yaw)
+        if ok is False and self.escape():
+            ok = self.path_exists(x, y, yaw)
+        return ok is not False
+
+    def way_to(self, obj, room):
+        """Pose in front of the object at `obj` (map) to which the planner finds a way:
+        ((x, y, yaw), '') or (None, reason)."""
+        p = self.robot_pose()
+        if p is None:
+            return None, 'position unknown'
+        start = p if self.room_of(p[0], p[1]) == room else self.sem['rooms'][room]['nav_goal']
+        with self.floor.lock:
+            poses = self.floor.cov.approach_poses(obj, start, self.floor.masks[room])
+        if not poses:
+            return None, 'no free approach to the object: too close to furniture'
+        for q in poses:
+            if self.reachable(*q):
+                return q, ''
+        return None, 'no way to it at the moment, something is in the way'
+
+    def escape(self):
+        """Short move out of a spot where Nav2 finds no path. True if the robot has moved."""
+        p, cov = self.robot_pose(), self.floor.cov
+        if p is None or cov is None:
+            return False
+        with self.floor.lock:
+            q = cov.escape(p)
+        if q is None:
+            return False
+        a = math.atan2(q[1] - p[1], q[0] - p[0]) - p[2]
+        r = math.hypot(q[0] - p[0], q[1] - p[1])
+        return self.move_rel(r * math.cos(a), r * math.sin(a))[0]
+
+    def nav_goal(self, x, y, yaw, watch=None, patience=None, near=0.0):
+        """Nav2 goal. watch(): polled on the way; truthy cancels the goal. patience: give up
+        after so many recoveries (clear the maps, spin, back up, wait) instead of all that Nav2
+        would try: for places that the robot does not have to reach.
+        Now and then the controller stands still within 1 m of a goal although the way is free
+        (3 of 54 short drives). After 4 s without movement
+          near: a robot within this distance (m) of the goal only turns to `yaw` and has arrived
+          otherwise it drives the rest itself, straight and slowly (last_metre).
         Returns (True | False | None, reason); None = stopped because of watch()."""
         if not self.nav.wait_for_server(timeout_sec=10.0):
             return False, 'Nav2 navigate_to_pose server not available'
@@ -1138,7 +1266,26 @@ class MissionExecutive(Node):
         g.pose.header.stamp = self.get_clock().now().to_msg()
         g.pose.pose.position.x, g.pose.pose.position.y = float(x), float(y)
         g.pose.pose.orientation.z, g.pose.pose.orientation.w = yaw_quat(float(yaw))
-        fut = self.nav.send_goal_async(g)
+        tries, still, rest = [0], Standstill(), [None]
+
+        def on_feedback(m):
+            tries[0] = m.feedback.number_of_recoveries
+
+        def stands_near():
+            p = self.robot_pose()
+            if p is None or still(self.get_clock().now().nanoseconds * 1e-9, p) < 4.0:
+                return False
+            d = math.hypot(p[0] - x, p[1] - y)
+            if d < near or (d < 1.0 and self.straight_way(p, x, y)):
+                rest[0] = d
+                return True
+            still.ref = None                       # look again in 4 s
+            return False
+
+        def stop():
+            return (patience is not None and tries[0] > patience) or \
+                stands_near() or (watch is not None and watch())
+        fut = self.nav.send_goal_async(g, feedback_callback=on_feedback)
         if not self.wait(fut, 15.0) or not fut.result().accepted:
             return False, ('goal rejected by Nav2 (its navigator is not active: the Nav2 '
                            'bring-up failed at start; stop the launch and start it again)')
@@ -1146,11 +1293,21 @@ class MissionExecutive(Node):
         rfut = fut.result().get_result_async()
         try:
             done = self.wait(rfut, self.get_parameter('nav_timeout_s').value, estop=True,
-                             watch=watch)
+                             watch=stop)
             if not done:
                 fut.result().cancel_goal_async()
                 self.wait(rfut, 3.0)
                 self.stop()
+                if rest[0] is not None and rest[0] < near:
+                    self.rotate_by(wrap(yaw - self.robot_pose()[2]))
+                    return True, f'standing {rest[0]:.2f} m beside the goal, near enough'
+                if rest[0] is not None:
+                    self.get_logger().info(f'standing still {rest[0]:.2f} m before the goal, '
+                                           'driving the rest myself')
+                    ok, why = self.last_metre(x, y, yaw)
+                    return ok, f'last {rest[0]:.2f} m by fine motion: {why}'
+                if patience is not None and tries[0] > patience:
+                    return False, f'no way through after {tries[0]} recoveries'
                 return (None, 'stopped: something came into view') if done is None else \
                     (False, 'navigation timed out')
         except EStop:
@@ -1170,6 +1327,35 @@ class MissionExecutive(Node):
             return False, f'arrived {err:.2f} m from target (localisation estimate)'
         return True, f'arrived, estimated error {err:.2f} m'
 
+    def straight_way(self, p, x, y, radius=0.33):
+        """Is a straight move from the pose p to (x, y) free? Asks the map with everything that
+        the lidar and the camera have found so far, and the present lidar scan."""
+        cov, scan = self.floor.cov, self.scan
+        if cov is None or scan is None:
+            return False
+        with self.floor.lock:
+            if not cov.segment_clear(p[0], p[1], x, y, radius):
+                return False
+        try:
+            t = self.tf.lookup_transform('base_footprint', scan.header.frame_id, Time()).transform
+        except Exception:  # noqa: BLE001
+            return False
+        r = np.asarray(scan.ranges)
+        a = scan.angle_min + np.arange(len(r)) * scan.angle_increment + quat_yaw(t.rotation)
+        k = np.isfinite(r)
+        px, py = t.translation.x + r[k] * np.cos(a[k]), t.translation.y + r[k] * np.sin(a[k])
+        d, b = math.hypot(x - p[0], y - p[1]), math.atan2(y - p[1], x - p[0]) - p[2]
+        ahead, side = math.cos(b) * px + math.sin(b) * py, -math.sin(b) * px + math.cos(b) * py
+        return not ((ahead > 0.0) & (ahead < d + radius) & (np.abs(side) < radius)).any()
+
+    def last_metre(self, x, y, yaw):
+        """Straight, slow move to a pose on the map that is less than 1 m away."""
+        p, (ox, oy, oyaw) = self.robot_pose(), self.odom_pose()
+        c, s = math.cos(oyaw - p[2]), math.sin(oyaw - p[2])                     # map -> odom
+        dx, dy = x - p[0], y - p[1]
+        return self.drive_to(ox + c * dx - s * dy, oy + s * dx + c * dy,
+                             wrap(oyaw + yaw - p[2]), tol_xy=0.03, tol_yaw=0.05)
+
     def wait(self, fut, timeout, estop=False, watch=None):
         """True when `fut` is done, False on timeout, None when watch() became truthy."""
         limit = Deadline(self, timeout)
@@ -1187,9 +1373,9 @@ class MissionExecutive(Node):
     def call(self, cli, req, op, timeout):
         """Service call that also accepts the result from /manipulation/status, because a
         service response was lost once (place succeeded, response never arrived)."""
-        t0 = time.monotonic()
+        t0, limit = time.monotonic(), Deadline(self, timeout)
         fut = cli.call_async(req)
-        while time.monotonic() - t0 < timeout:
+        while not limit.over():
             if fut.done():
                 r = fut.result()
                 return r.success, r.message
@@ -1206,14 +1392,23 @@ class MissionExecutive(Node):
             return False, 'manipulation server (/manipulation/arm_pose) not running'
         return self.call(self.arm_cli, SetArmPose.Request(name=name), 'arm_pose', 60.0)
 
-    def call_pick(self, oid, p, size):
+    @staticmethod
+    def refined_position(why):
+        """(x, y) in the base frame if the grasp failed because the object is out of reach."""
+        m = re.search(r'refined object at base \((-?[\d.]+), (-?[\d.]+)\)', why)
+        return (float(m.group(1)), float(m.group(2))) if m else None
+
+    def call_pick(self, oid, p, size, yaw=0.0, force=0.0):
         if self.pick_cli is None or not self.pick_cli.wait_for_service(timeout_sec=5.0):
             return False, 'manipulation server (/manipulation/pick) not running'
         req = PickObject.Request()
         req.object_id = oid
         req.object_pose = self.pose_stamped('odom', *p)
+        o = req.object_pose.pose.orientation
+        o.z, o.w = yaw_quat(float(yaw))
         req.object_size = Vector3(x=float(size[0]), y=float(size[1]), z=float(size[2]))
-        return self.call(self.pick_cli, req, 'pick', 240.0)
+        req.grip_force = float(force)
+        return self.call(self.pick_cli, req, 'pick', 150.0)
 
     def call_place(self, oid, pose):
         if self.place_cli is None or not self.place_cli.wait_for_service(timeout_sec=5.0):
@@ -1221,7 +1416,7 @@ class MissionExecutive(Node):
         req = PlaceObject.Request()
         req.object_id = oid
         req.place_pose = pose
-        return self.call(self.place_cli, req, 'place', 240.0)
+        return self.call(self.place_cli, req, 'place', 150.0)
 
     def pose_stamped(self, frame, x, y, z):
         p = PoseStamped()

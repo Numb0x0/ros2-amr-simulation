@@ -80,10 +80,11 @@ To see what the robot sees:
 
 ```bash
 ros2 run rqt_image_view rqt_image_view /detector/debug_image   # colour detections
+ros2 run rqt_image_view rqt_image_view /waste/debug_image      # small objects and their materials
 ros2 run rqt_image_view rqt_image_view /safety/debug_image     # animal detections
 ```
 
-**What is in the building:** Room A has a red box. Room B has red, green and blue. Room C has blue and Room F has green. Room D has two horses, and Room E has the delivery table.
+**What is in the building:** Room A has a red box. Room B has red, green and blue. Room C has blue and Room F has green. Room D has two horses, and Room E has the delivery table. Waste lies in Room F (six items) and Room C (three items). The sorting station with four compartments stands at the east end of the corridor.
 
 ## Optional: webcam gestures
 
@@ -100,7 +101,7 @@ The robot side connects to `host.docker.internal:8765` by default. If ROS 2 runs
 
 ## Changing the building
 
-Edit `src/amr_demo/scripts/gen_building_world.py` and run it. It rewrites `worlds/amr_building.sdf` and `config/rooms.yaml` together. If walls or furniture move, make a new SLAM map with `scripts/slam_map.sh`.
+Edit `src/amr_demo/scripts/gen_building_world.py` and run it. It rewrites `worlds/amr_building.sdf` and `config/rooms.yaml` together. If walls or furniture move, make a new SLAM map with `scripts/slam_map.sh` and check it with `scripts/map_check.py`: floor that is missing from the map can cost the robot its position. The waste items come from `scripts/gen_waste_models.py`.
 
 ## Troubleshooting
 

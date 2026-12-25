@@ -1,0 +1,46 @@
+# "Collect the plastic from Room C", 25 Dec 2026, final code: only one material asked for
+> Collect the plastic from Room C
+  [PARSING] Collect the plastic from Room C
+  [PARSED] {"intent": "sort", "rooms": ["C"], "only": ["plastic"], "pick": true}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room C
+  [NAVIGATING] to the Room C door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, 2.2)
+  [SEARCH] looking for waste in Room C
+  [SEARCH] Room C: 28% of the floor seen; look towards -180 deg, expecting 3.7 m2 of new floor
+  [SEARCH] Room C: 44% of the floor seen; look towards 0 deg, expecting 2.7 m2 of new floor
+  [SEARCH] Room C: 55% of the floor seen; drive to (3.9, 3.2), look towards 75 deg, expecting 3.5 m2 of new floor
+  [SEARCH] Room C: 71% of the floor seen; drive to (4.7, 4.5), look towards 15 deg, expecting 2.3 m2 of new floor
+  [SEARCH] Room C: 82% of the floor seen; drive to (6.3, 4.5), look towards 0 deg, expecting 1.6 m2 of new floor
+  [SEARCH] Room C: 88% of the floor seen; drive to (8.5, 4.5), look towards 90 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room C: 92% of the floor seen; drive to (6.6, 4.5), look towards -180 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 93% of the floor seen; drive to (6.2, 3.9), look towards -90 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; drive to (3.6, 4.5), look towards 90 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 94% of the floor seen; drive to (5.4, 5.4), look towards 30 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 95% of the floor seen; drive to (4.2, 4.2), look towards -105 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room C: 95% of the floor seen after 12 views; no view would show more
+  [FOUND] 4 small objects: (6.14, 2.98), (5.55, 4.86), (3.85, 2.57), (8.13, 2.40)
+  [APPROACH_OBJECT] object 2 at (5.55, 4.86) in Room C
+  [IDENTIFY] object 2, view 1: paper 100%, 85 x 43 x 36 mm
+  [ITEM] object 2: paper (100%), not asked for
+  [APPROACH_OBJECT] object 1 at (6.14, 2.98) in Room C
+  [IDENTIFY] object 1, view 1: other 100%, 40 x 40 x 38 mm
+  [ITEM] object 1: not one of my four kinds of waste (100%)
+  [APPROACH_OBJECT] object 3 at (3.85, 2.57) in Room C
+  [IDENTIFY] object 3, view 1: plastic 100%, 114 x 45 x 37 mm
+  [PICK] object 3 (plastic), 2.5 N per finger, attempt 1
+  [PICKED] item_3 [waste_flask] grasped (camera fix moved the target 1 + 0 mm, face yaw 51 deg); finger gap 46.0 mm, grip force 2.5/2.5 N measured after the lift (target 2.5 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m
+  [NAV_TO_STATION] compartment PLASTIC
+  [NAVIGATING] out of Room C (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.963 m ahead, slope -0.3 deg, width 0.83 m (57 points); moved 0.698 m forward, +0.061 m sideways
+  [DROPPED] item_3 [waste_flask] released; simulator: fell from z=0.27 to (8.83, 0.10, 0.03)
+  [ITEM] object 3: plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+  [APPROACH_OBJECT] object 4 at (8.13, 2.40) in Room C
+  [IDENTIFY] object 4, view 1: glass 100%, 128 x 42 x 41 mm
+  [ITEM] object 4: glass (100%), not asked for
+  [DONE] Room C: 97% of the floor seen (25.3 m2), 0.9 m2 left near (7.7, 5.3), (3.9, 5.4), hidden behind or inside furniture. 4 small objects found. Sorted 1: 1 plastic. Not taken: (6.14, 2.99): not one of my four kinds of waste (100%); (5.54, 4.87): paper (100%), not asked for; (8.14, 2.38): glass (100%), not asked for. Took 1466 s.
+  OK: Room C: 97% of the floor seen (25.3 m2), 0.9 m2 left near (7.7, 5.3), (3.9, 5.4), hidden behind or inside furniture. 4 small objects found. Sorted 1: 1 plastic. Not taken: (6.14, 2.99): not one of my four kinds of waste (100%); (5.54, 4.87): paper (100%), not asked for; (8.14, 2.38): glass (100%), not asked for. Took 1466 s.
+
+# sorting_check.py was cut off here. The simulator put the flask at (8.83, 0.10) after the drop: the plastic compartment.

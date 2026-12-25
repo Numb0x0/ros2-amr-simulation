@@ -7,12 +7,16 @@ All project nodes are in `src/amr_demo/amr_demo/` and written in Python with `rc
 | [`task_parser.py`](#command-understanding) | English command to structured task. No ROS dependency |
 | [`mission_executive.py`](#mission-executive) | Runs the mission as a state machine |
 | [`floor_coverage.py`, `floor_watch.py`](#searching) | Map of the floor the camera has seen, and the choice of the next view |
+| [`waste_sorting.py`](#sorting-waste) | The sorting mission: identify, decide, pick, deliver, report |
+| [`small_objects.py`, `waste_classifier.py`, `waste_detector.py`](#waste-detection) | Finds small objects by depth and names their material |
 | [`colour_object_detector.py`](#object-detection) | Finds red, green and blue objects in 3D |
 | [`hazard_detector.py`](#animal-detection) | Finds animals with YOLOv8n |
 | [`manipulation_server.py`, `arm_client.py`](#pick-and-place) | Pick, place and named arm poses through MoveIt 2 |
 | [`gripper_force_controller.py`](#force-controlled-gripper) | Measures and regulates grip force |
 | [`robot_cli.py`, `send_task.py`](#interfaces) | Terminal interface |
 | [`hri_bridge.py`](#interfaces) | Receives gesture and face events from `hri/` |
+| `gz_truth.py` | True positions from the simulator, for checks and logs only |
+| `timing.py` | Time limits that also hold in a slow simulation |
 | `clock_throttle.py` | Passes the simulated time on in 5 ms steps, so idle nodes do not wake up 1000 times per second |
 | `workspace.py` | Finds the workspace folder, wherever the repository was cloned |
 | `red_object_detector.py` | Older name for the colour detector, still used by two test scripts |
@@ -27,13 +31,13 @@ All project nodes are in `src/amr_demo/amr_demo/` and written in Python with `rc
 → {intent: pick_and_place, object_colour: blue, source_room: B, destination_room: F, surface: None}
 ```
 
-There are twelve intents: `pick_and_place`, `find`, `explore`, `inspect`, `navigate`, `home`, `status`, `coverage`, `camera`, `stop`, `resume` and `greet`. The words before each room name decide its role: "from" marks a source, "deliver it to" a destination. The room of the object may be left out, and the robot then searches room by room. Other missing or conflicting information raises a `ParseError` with a question for the user, such as "where should I deliver it?".
+There are thirteen intents: `pick_and_place`, `sort`, `find`, `explore`, `inspect`, `navigate`, `home`, `status`, `coverage`, `camera`, `stop`, `resume` and `greet`. The words before each room name decide its role: "from" marks a source, "deliver it to" a destination. The room of the object may be left out, and the robot then searches room by room. Other missing or conflicting information raises a `ParseError` with a question for the user, such as "where should I deliver it?".
 
 ## Mission executive
 
 The executive offers the `/execute_task` action and streams its state as feedback. `stop`, `resume`, `status`, `coverage`, `camera` and `greet` are answered at once, even during a mission.
 
-- **Driving.** Nav2 handles room-to-room motion. The route goes through the doorway positions in `rooms.yaml`, because the planner's shortest path cut a door corner and wedged the robot. For the last few centimetres, where Nav2's 0.10 m goal tolerance is too coarse, the executive drives the base itself using odometry.
+- **Driving.** Nav2 handles room-to-room motion. The route goes through the doorway positions in `rooms.yaml`, because the planner's shortest path cut a door corner and wedged the robot. For the last few centimetres, where Nav2's 0.10 m goal tolerance is too coarse, the executive drives the base itself using odometry. If Nav2 stands still for 4 s less than 1 m before a goal and the straight way is free, the mission node drives the rest itself.
 - **Searching.** See [below](#searching). Detections outside the searched rooms are ignored.
 - **Approach.** If furniture stands on the straight line to the object, Nav2 first drives to a free point 0.8 m from it.
 - **Timeouts** run on simulated time. A limit in wall-clock seconds gave up too early whenever the simulation was slow.
@@ -54,20 +58,56 @@ The executive offers the `/execute_task` action and streams its state as feedbac
 
 To watch it, start the demo with `use_rviz:=true`: blue floor is seen, red floor is left.
 
+## Sorting waste
+
+`WasteSorter` belongs to the executive and uses its driving, arm and search functions. The method and its numbers are in [architecture.md](architecture.md#sorting-waste-depth-finds-a-network-names).
+
+| Command | What the robot does |
+|---|---|
+| "Sort the waste in Room F" | Finds, names, picks and sorts everything in the room |
+| "Collect the plastic from Room F" | The same, but takes only that material |
+| "What waste is in Room F?" | Drives to each object and names it, without touching anything |
+
+At the end it reports what went where, what stays on the floor and why. The same list is on `/waste/report` as JSON. An object ends in one of these states:
+
+| State | Meaning |
+|---|---|
+| `sorted` | Dropped, and the camera sees it in the compartment |
+| `unconfirmed` | Dropped, but the camera does not see it there |
+| `left` | Not sure, not one of the four materials, possibly an animal, too wide, or not asked for |
+| `named` | Identified only, as asked |
+| `blocked` | No way to it, even after other objects were taken away |
+| `failed` | Something went wrong, for example three grasps without success |
+| `lost` | No longer where it was |
+
+## Waste detection
+
+`waste_detector` handles every picture of the wrist camera:
+
+1. `small_objects.py` fits the floor plane and returns every small object with position, size and direction. No learning, no colour.
+2. Each object is cut out with its depth mask and put on a plain light background, like the training photos.
+3. `waste_classifier.py` runs the network with ONNX Runtime and returns five probabilities: paper, plastic, metal, glass, other. Objects with fewer than 40 pixels across get no name, because the picture would be too coarse.
+4. The list is published on `/perception/items`. For the object that the mission is working on, the position also goes to the topics that the grasp correction uses.
+
+It also answers "is there something in the compartment?" by counting the pixels inside a given box in front of the robot.
+
+The network file is `models/waste_lite0.onnx` (13.5 MB). How it was made: [training/README.md](../training/README.md).
+
 ## Navigation
 
 | Setting (`config/nav2_params.yaml`) | Value |
 |---|---|
-| Localisation | AMCL with `OmniMotionModel` |
+| Localisation | AMCL with `OmniMotionModel`, odometry noise set to 10% of the way |
+| Small objects | A layer of both costmaps, fed by the depth camera (`floor_watch.py`) |
 | Global planner | NavFn |
 | Local controller | Rotation shim (turn first), then MPPI, `DiffDrive` model, 2000 samples × 56 steps of 0.05 s |
 | Speed limits | 0.5 m/s forward, no sideways motion during travel, 1.0 rad/s on the spot |
 | Robot radius / inflation | 0.29 m / 0.70 m |
 | Goal tolerance | 0.10 m, 0.25 rad |
 
-![SLAM map of the six-room building](media/slam_map.png)
+![SLAM map of the six-room building, before and after](media/slam_map.png)
 
-*Map built by the simulated robot with slam_toolbox (`maps/building_map_cad`, 5 cm per cell).*
+*Maps built by the simulated robot with slam_toolbox (`maps/building_map_cad`, 5 cm per cell). The first tour left gaps in which the robot lost its position, see [finding 14](architecture.md#14-the-robot-got-lost-where-its-map-had-a-hole).*
 
 MPPI simulates many random velocity sequences, scores each one against cost terms such as obstacles, path and goal, and applies a weighted average. The base could also slide sideways, but between rooms that is switched off, because it made the robot travel diagonally (see [finding 6](architecture.md#6-the-robot-drove-diagonally)).
 
@@ -94,7 +134,7 @@ If the model file or `onnxruntime` is missing, the node logs an error and the re
 
 1. Open the gripper and move 12 cm above the object, tool pointing down.
 2. Correct the position and face angle from the wrist camera until the change is under 4 mm.
-3. Descend in a straight line and close with force control.
+3. Descend in a straight line and close with force control. For waste, a height map from the camera first shows whether there is room for fingers and palm, and the hand turns by 90° if that helps. If a finger pad still feels more than 4 N on the way down, the hand stops, goes up and reports it.
 4. Lift 3 cm. The grasp counts only if the measured force and the finger gap have not changed.
 5. Lock the object to the gripper for the drive (a simulator joint, see [testing.md](testing.md#known-limits)).
 6. Tuck the arm beside its base, inside the robot's footprint.
@@ -109,7 +149,7 @@ position mode ──grasp──▶ closing ──both pads touch──▶ force 
                             └─ closed on nothing: fail   └─ above 12 N: fault, open
 ```
 
-Fingers close at 10 mm/s. The first one to touch waits, pressing lightly, for the other. An integral controller then adjusts the finger force until the measured force matches the target. The default in the full demo is 5 N, and requests are capped at 6 N.
+Fingers close at 10 mm/s. The first one to touch waits, pressing lightly, for the other. An integral controller then adjusts the finger force until the measured force matches the target. The default in the full demo is 5 N, and requests are capped at 6 N. For waste the force depends on the material, from 2 N for paper to 5 N for glass (`config/waste.yaml`).
 
 The force comes from Gazebo contact sensors on the finger pads. A real sensor can replace it without code changes above this node: publish `[left, right]` in newtons on `/gripper/force_raw` and start the node with `force_source:=topic`.
 

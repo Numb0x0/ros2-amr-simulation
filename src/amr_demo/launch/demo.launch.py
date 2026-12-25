@@ -8,17 +8,18 @@ mission executive after Nav2. GUI off with gui:=false (server only, faster).
 
     ros2 launch amr_demo demo.launch.py
     ros2 run amr_demo send_task "Pick the red box from Room A and place it on the table in Room E"
+    ros2 run amr_demo send_task "Sort the waste in Room F"
 """
 import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription,
+from launch.actions import (DeclareLaunchArgument, GroupAction, IncludeLaunchDescription,
                             SetLaunchConfiguration, TimerAction)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
-from launch_ros.actions import Node
+from launch_ros.actions import Node, SetParameter
 
 from amr_demo.workspace import workspace_root
 
@@ -55,14 +56,17 @@ def generate_launch_description():
                           'y': LaunchConfiguration('y'),
                           'yaw': LaunchConfiguration('yaw')}.items())
 
-    nav = IncludeLaunchDescription(
+    # Nav2 shuts itself down when one of its nodes gives no sign of life for 4 s on the wall
+    # clock. Right on a robot; here one hiccup of a busy computer ended the localisation in the
+    # middle of a mission. So no such watch in the simulation (keep it on the real robot).
+    nav = GroupAction([SetParameter('bond_timeout', 0.0), IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(nav2, 'launch', 'bringup_launch.py')),
         launch_arguments={'use_sim_time': 'true', 'autostart': 'true',
                           'map': LaunchConfiguration('map'),
                           # separate processes: under load the composed container's
                           # load_node service timed out and Nav2 never came up (e2e run 1)
                           'use_composition': 'False',
-                          'params_file': LaunchConfiguration('params_file')}.items())
+                          'params_file': LaunchConfiguration('params_file')}.items())])
 
     rviz = Node(package='rviz2', executable='rviz2', output='screen',
                 arguments=['-d', os.path.join(pkg, 'config', 'demo.rviz')],
@@ -85,6 +89,9 @@ def generate_launch_description():
     hazards = Node(package='amr_demo', executable='hazard_detector', output='screen',
                    parameters=[{'use_sim_time': True}])
 
+    waste = Node(package='amr_demo', executable='waste_detector', output='screen',
+                 parameters=[{'use_sim_time': True}])
+
     hri = Node(package='amr_demo', executable='hri_bridge', output='screen',
                parameters=[{'use_sim_time': True, 'host': LaunchConfiguration('hri_host')}])
 
@@ -93,5 +100,5 @@ def generate_launch_description():
         sim,
         TimerAction(period=15.0, actions=[nav, rviz]),
         TimerAction(period=30.0, actions=[moveit]),
-        TimerAction(period=45.0, actions=[executive, detector, manipulation, hazards, hri]),
+        TimerAction(period=45.0, actions=[executive, detector, manipulation, hazards, waste, hri]),
     ])

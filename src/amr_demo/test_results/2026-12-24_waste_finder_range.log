@@ -1,0 +1,16 @@
+# waste_studio.py --range-test: 180 pictures, 15 kinds of items never used in training, 24 Dec 2026
+# "looked for" = items really in the picture at that distance along the optical axis
+depth (m)   looked for   found
+0.6 - 0.8       86      100.0 %
+0.8 - 1.0      113      100.0 %
+1.0 - 1.2      129      100.0 %
+1.2 - 1.4      143      100.0 %
+1.4 - 1.6      152      100.0 %
+1.6 - 1.8      164      100.0 %
+1.8 - 2.0      172      100.0 %
+2.0 - 2.2      177      100.0 %
+2.2 - 2.4      175      100.0 %
+2.4 - 2.6      165       92.1 %   missed: foil, paper_ball, toy_ball
+2.6 - 2.8      166       72.3 %   missed: block, carton, flask, foil, pack, paper_ball, toy_ball
+2.8 - 3.0       62       54.8 %   missed: block, carton, flagon, flask, foil, pack, paper_ball, toy_ball, tube
+0 detections where nothing stands, in 180 pictures

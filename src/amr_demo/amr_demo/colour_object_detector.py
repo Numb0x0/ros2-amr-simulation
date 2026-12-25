@@ -7,7 +7,7 @@ Per frame:
   (a 2-15 cm object, so sofas, plants and floor tints are rejected) -> TF.
 
 The colour the robot is currently looking for is set on /perception/target_colour
-(std_msgs/String, latched; default from the `target_colour` parameter). Only that
+(std_msgs/String, latched; default from the `target_colour` parameter; "none" = no pose topics). Only that
 colour is published on the pose topics, so a room with red, green and blue objects
 gives exactly the requested one.
 
@@ -18,8 +18,8 @@ Publishes
   /perception/objects     std_msgs/String (JSON)      every colour seen in this frame:
                           [{colour, range_m, width_m, px:[u,v], map:[x,y,z] | null}]
   /detector/debug_image   sensor_msgs/Image           labelled boxes (target = thick)
-  /perception/looked      sensor_msgs/Image           reduced depth image of this frame, only
-                          while a search keeps track of the floor (floor_watch.py)
+  /perception/looked      sensor_msgs/Image           reduced depth image of this frame, for
+                          the map of the floor already seen (floor_watch.py)
 The pose orientation is the face yaw (mod 90 deg) from the blob's min-area rectangle;
 it is meaningful only in a near top-down view (the grasp pose).
 
@@ -115,6 +115,9 @@ class ColourObjectDetector(Node):
 
     def on_target(self, msg):
         c = msg.data.strip().lower()
+        if c == 'none':                    # the waste detector provides the pose topics now
+            self.target = None
+            return
         if c not in COLOUR_BANDS:
             self.get_logger().warn(f'unknown colour {c!r}; known: {list(COLOUR_BANDS)}')
             return

@@ -1,4 +1,5 @@
-# Move the arm to a named pose: tuck | look | scan | survey | survey_far | candle
+# Move the arm to a named pose: tuck | look | scan | survey | survey_far | over | over_left |
+# over_right | drop | candle
 string name
 ---
 bool success

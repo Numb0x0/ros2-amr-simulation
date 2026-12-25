@@ -25,12 +25,11 @@ Logs: tests 1, 4 and 6 in `2026-11-10_final_test1_test4_test6.log`, tests 2 and 
 
 | Test | Result | Log |
 |---|---|---|
-| Command parser | 49 / 49 | Run `src/amr_demo/test/test_task_parser.py` |
-| Floor coverage and view planning, simulated room | 8 / 8 | Run `src/amr_demo/test/test_floor_coverage.py` |
+| Command parser, floor coverage, small-object finder, sorting book-keeping, time limits, costmap settings | 104 / 104 | Run `python3 -m pytest src/amr_demo/test` in a sourced workspace |
 | Gesture logic | 14 / 14 | Run `hri/test_gesture_logic.py` |
 | MoveIt arm sequence | 13 / 13 steps, within 2 mm | `2026-10-30_arm_moveit_test.log` |
 | Pick, carry and place without navigation | 4 / 4 steps | `2026-10-30_manip_test.log` |
-| Building tour during SLAM | 17 / 17 goals | `2026-10-30_slam_building_tour_cad.log` |
+| Building tour during SLAM | 17 / 17 goals on 30 October, 52 / 52 on 25 December with a tour that looks behind all furniture | `2026-10-30_slam_building_tour_cad.log`, `2026-12-25_slam_tour_52_stops.log` |
 | Drive accuracy against ground truth | Strafe matches odometry after the friction fix | `2026-10-30_drive_*.txt` |
 
 ## Clean-clone check (22 December 2026)
@@ -91,6 +90,58 @@ Logs: `2026-12-24_search_missing_object.log`, `…_explore_and_inspect.log`, `�
 
 Offline, the planner searched all six rooms 18 times per rule. The table is in [architecture.md](architecture.md#searching-what-was-seen-what-is-left-where-to-look-next).
 
+## Sorting waste (24 and 25 December 2026)
+
+`scripts/sorting_check.py` compares the robot's report with the true place and material of every item in the simulator. The robot has neither.
+
+| Mission | In the right compartment | In a wrong one | Grasped on the first attempt | Left on purpose |
+|---|---|---|---|---|
+| **Room F, two runs**: carton, paper ball, bottle, can, tin, jar | 6 of 6, twice | 0 | 12 of 12 | The green box, "not one of my four kinds of waste" |
+| **Room C, two runs**: cardboard tube, flask, small bottle | 3 of 3, twice | 0 | 6 of 6 | The blue box |
+| **Room C, final version, the tin put 1.5 cm beside the flask** | 4 of 4 | 0 | 4 of 4, the hand turned by 90° for the tin | The blue box |
+| "Collect the plastic from Room C" | 1 of 1 | 0 | 1 of 1 | Paper, "not asked for", and the blue box |
+| "What waste is in Room C?" (names it, touches nothing) | 3 of 3 named correctly | 0 | | The blue box |
+| Room F, run stopped at the tin | 4 of 4 before the stop | 0 | 4 of 5 | The green box |
+| Room F, run in which the mission node died | 3 of 3 before the crash | 0 | 3 of 3 | The green box |
+
+All 7 objects of Room F and all 4 of Room C were found, 1 to 7 cm from their true places. The flask beside the tin was first listed 12 cm off, near enough to find it again. Room F took 15 minutes on the robot's clock, for a floor of 26 m² and six trips to the station. All complete runs together: 23 items, 23 in the right compartment, 23 grasped on the first attempt. Both failures and their causes are in the table [below](#failures-that-shaped-the-design).
+
+![The sorting result of Room F](media/sorting_result.png)
+
+**The network alone**, on pictures it had never seen: 92.9% of 364 real photos and 98.3% of 519 pictures of simulated items got the right material. Details in [training/README.md](../training/README.md).
+
+**The finder alone** (`scripts/waste_studio.py --range-test`, 15 kinds of items):
+
+| Distance | Items found |
+|---|---|
+| 0.6 to 2.4 m | 1311 of 1311 |
+| 2.4 to 2.6 m | 92% |
+| 2.6 to 2.8 m | 72% |
+| 2.8 to 3.0 m | 55% |
+
+Floor counts as searched only up to 2.4 m. In the same 180 pictures nothing was reported where nothing lay.
+
+**Localisation where the old map had a gap.** 39% of Room C, the floor behind two cabinets, was missing from the map of 30 October. The same mission, with the robot's own position compared with the true one:
+
+| Behind the cabinets of Room C | Old map, old noise values | New map, new noise values |
+|---|---|---|
+| Free floor missing from the map | 39% | 4% |
+| Position error, median | 0.34 m | 0.06 m |
+| Position error, largest | 0.38 m, and once lost by 1.9 m | 0.09 m |
+| Mission | Phantom objects, a real one "no longer there", a cabinet touched | 3 of 3 items sorted |
+
+Logs: `2026-12-25_sorting_room_F.log`, `…_sorting_room_C.log`, `…_sorting_two_side_by_side.log`, `…_what_waste_is_in_room_C.log`, `…_collect_plastic_room_C.log`, `…_sorting_room_F_failed_runs.log`, `…_localisation_room_C.log`, `…_localisation_replay.log`, `…_hand_room_and_arm_stop.log`, `…_short_drives.log`, `…_slam_tour_52_stops.log` and `2026-12-24_waste_finder_range.log`.
+
+**Something beside the object.** `scripts/hand_room_test.py` puts posts, 60 mm high, beside the food tin:
+
+| Post | Result |
+|---|---|
+| Where a finger would land | Hand turned by 90°, tin taken at 3.0 N, no other contact |
+| On both sides | Left alone: "no room for the hand". 0 N, tin moved 0 mm |
+| Where a finger lands, but the camera may not report it | Finger touches the post, hand stops about 1 mm later and goes up |
+
+**Emergency stop while the arm moves.** `scripts/estop_arm_test.py`: at rest within 1° of joint movement, a new command is refused, and after "resume" the arm works again.
+
 ## Failures that shaped the design
 
 | What happened | Cause | Change |
@@ -100,22 +151,34 @@ Offline, the planner searched all six rooms 18 times per rule. The table is in [
 | After "resume", every grasp was refused | The mission node released its own stop but did not publish it | Stop and resume are always published on `/estop` |
 | Every goal rejected after launch | Nav2 start-up lost a lifecycle reply under load, about 1 launch in 12 | Clear error message, and the test scripts relaunch. The cause is still open |
 | The search expected 4 m² of new floor and got none | Large depth images were lost on the way, and the camera pose was read while the arm was still settling | The detector passes on a small copy, and poses are taken at the time stamp of the image |
-| A box was pushed 1.6 m during a search | The lidar passes over 4 cm objects, and the chassis clears only 3.5 cm | Small objects seen by the depth camera become keep-out zones for Nav2 |
-| The robot could not turn between two boxes | The keep-out zones already contained the robot's radius, and Nav2 added it again | Only the object itself is forbidden, the ring around it is expensive |
+| A box was pushed 1.6 m during a search | The lidar passes over 4 cm objects, and the chassis clears only 3.5 cm | Small objects seen by the depth camera became keep-out zones for Nav2 |
+| The robot could not turn between two boxes | The keep-out zones already contained the robot's radius, and Nav2 added it again | Only the object itself was forbidden, the ring around it expensive. Not good enough, see the next line |
+| A paper ball was pushed 0.9 m although the robot knew it was there | An expensive ring is no wall: with no other way free, the planner led straight through it | The objects are now a costmap layer below the inflation, with the same ring as a wall |
+| The robot lost its position behind the cabinets of Room C (1.9 m off) and hit furniture | 39% of that room was missing from the map, and AMCL trusted the odometry so little that wrong matches could pull the position away | New map with a complete tour, realistic odometry noise |
+| A bottle was left on the floor as "bird, 52%" | The animal detector has never seen a floor from 20 cm above | Two looks from different sides have to agree |
+| A finger was pressed onto a food tin with 42 N | The tin's collision shape was a box with corners that nobody could see, and nothing stopped the hand on its way down | Round shapes for round things. The robot now checks a height map for room beside the object, and a finger that touches something stops the hand |
+| The hand reported "stopped" and had pressed on for 46 mm. The emergency stop did not reach a moving arm either | MoveIt (Jazzy) accepts the cancellation of `ExecuteTrajectory`, but does not stop | The arm is stopped through `/trajectory_execution_event`: about 1 mm after the contact, and within 1° of joint movement after an emergency stop |
+| Localisation shut down in the middle of a grasp, and time limits ran out | A simulator query used for checking took 13 s and nearly stopped the simulation; several limits counted wall-clock seconds | A query that takes 0.8 s; limits count on the robot's clock |
+| The mission node died in the middle of a job ("InvalidHandle"), and the robot stood still without a word | For every search a subscription was created and destroyed. In rclpy (Jazzy) that kills the executor if it happens at the wrong moment: once in about 55,000 times in a test of its own, more often on a busy computer | All subscriptions stay for the life of the node. The command line reports it when the mission node is gone |
 | The robot could not leave a gap between two cabinets ("Failed to make progress") | It stood 0.35 m from them, at the edge of what Nav2 calls a collision | Standing points keep 0.42 m |
+| The search spent two minutes on one viewpoint although the robot stood 14 cm beside it | It had overshot the point next to a cabinet. The goal was behind it, and the controller neither turned nor reversed | A robot that has stood still for 4 s within 0.5 m of a viewpoint turns to the right direction and looks from there. The coverage map uses the true standing point anyway |
+| An item was skipped at first: "could not drive there", with a free way of 0.6 m ahead | The controller stood still in front of the goal and used up all recoveries. A different controller setting did not cure it | After 4 s without movement the robot checks the straight way (map, camera, lidar) and drives the last part slowly itself. 40 of 40 short drives arrived, 2 of them this way |
 | A mission was dropped at a door with "Nav2 returned status 6" | Nav2's planner had 20 ms to acknowledge a request. On a busy computer one reply came late, and Nav2 aborted the goal without a retry | `default_server_timeout` raised to 1000 ms |
 
 ## Known limits
 
 **Main gaps**
 
-- **No waste recognition.** Objects are 4 cm boxes identified by colour.
-- **No sorting compartments** on the robot model.
 - **No hardware.** Nothing here has run on a physical robot.
+- **Simulated waste is easier than real waste.** The items are rigid, clean, at most 58 mm wide, and lie alone, two of them once side by side. Real waste is larger, crushed, dirty, wet, and lies in heaps.
+- **The network has not seen photos from this robot's camera.** Its real-photo result comes from TrashNet: clean objects in front of a white board.
+- **Clear glass and plastic** give good depth in the simulator, but often not in a real depth camera.
+- Wet waste is not sorted. Paper covers paper and cardboard.
 
 **Manipulation**
 
 - The carry uses a Gazebo joint that locks the object to the gripper. It is added only after the force grasp and the lift check pass, but a real robot has no such lock. With friction only (`use_grasp_lock:=false`), 5 of 6 carries succeeded.
+- A finger that touches something unseen stops at once, but the contact reaches 40 N, because nothing in the simulation gives way. The real pads have to be soft.
 - Grip force is a physics-engine contact force. It has no noise, drift or hysteresis, unlike a real force pad.
 - Floor deliveries land within about 15 cm of the drop-zone mark.
 
@@ -125,16 +188,18 @@ Offline, the planner searched all six rooms 18 times per rule. The table is in [
 - The credited search range (2.9 m) was measured for 4 cm red, green and blue boxes in simulated light. Other objects and real light need their own measurement.
 - The 5 m range credited to an animal inspection is an assumption. It has not been measured per species.
 - An animal within 1.5 m ends the whole mission, also a search through several rooms.
-- Objects are recognised by colour and size only.
+- In colour missions objects are recognised by colour and size only.
+- Two small objects that touch count as one.
+- Whether an animal is told from waste was not tested with small animals.
 - The animal detector covers ten animal classes, but only horses were tested.
 - Animals are not watched for while the robot carries something, because the wrist camera then points at the floor.
 - The Nav2 collision monitor's scan source is disabled. When enabled it blocked every motion command, and the cause has not been isolated.
-- An emergency stop halts the base at once, but an arm motion already running still finishes.
-- The lidar passes over objects 4 cm tall. Nav2 avoids those that the wrist camera has seen during a search, but not one that the robot meets for the first time while driving with the arm folded.
+- Nav2's controller sometimes stands still less than 1 m before a goal although the way is free (3 of 54 short drives). The robot notices it and drives the rest itself. Why the controller does it has not been isolated.
+- The lidar passes over objects 4 cm tall. Nav2 avoids those that the wrist camera has seen, but not one that the robot meets for the first time while driving with the arm folded or with something in the gripper.
 
 **Commands**
 
-- One object per command, in English, with a fixed grammar.
+- English, with a fixed grammar. Only the sorting mission handles several objects in one command.
 
 ## Running the tests
 
@@ -152,6 +217,12 @@ bash src/amr_demo/scripts/estop_hri_test.sh            # simulated gestures and 
 # with demo.launch.py running:
 python3 src/amr_demo/scripts/detection_range_test.py                # at what distance is a 4 cm box still seen?
 python3 src/amr_demo/scripts/coverage_check.py C out/roomC out/stop # is the claimed coverage of Room C true?
+python3 src/amr_demo/scripts/sorting_check.py                       # after "sort the waste in Room F": is the report true?
+python3 src/amr_demo/scripts/hand_room_test.py                      # what if something stands beside the object?
+python3 src/amr_demo/scripts/estop_arm_test.py                      # does the emergency stop reach a moving arm?
+
+# without a simulation:
+python3 src/amr_demo/scripts/map_check.py                           # how true and complete is the map?
 ```
 
 Options are set as environment variables, for example `GUI=true` to show Gazebo, or `X=3 Y=0 YAW=3.14` for a different start pose.

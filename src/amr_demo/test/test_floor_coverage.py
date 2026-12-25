@@ -164,7 +164,7 @@ def test_robot_stands_only_where_it_fits_and_not_at_refused_places():
     assert len(refused) == 3
 
 
-def test_small_object_is_a_no_go_zone_but_hides_no_floor():
+def test_small_object_is_an_obstacle_but_hides_no_floor():
     box = (1.98, 2.02, 1.98, 2.02, 0.04)              # 4 cm: lidar and map know nothing of it
     c, region = make([])
     cam, pose = camera(), (0.6, 2.0, 0.0)
@@ -174,27 +174,68 @@ def test_small_object_is_a_no_go_zone_but_hides_no_floor():
     ys, xs = np.nonzero(c.low)
     assert len(xs) and np.hypot(c.X[ys, xs] - 2.0, c.Y[ys, xs] - 2.0).max() < 0.12
     assert c.seen[at(c, 2.4, 2.0)]                    # the floor behind it is seen
-    k = c.keep_out()
-    assert k[at(c, 2.0, 2.0)] == 100 and k[at(c, 2.0, 2.2)] == 99
-    assert k[at(c, 2.0, 2.33)] == 50 and k[at(c, 2.0, 2.6)] == 0
+    k = c.low_objects()                               # Nav2 inflates it, see test_costmaps.py
+    assert k[at(c, 2.0, 2.0)] == 100 and k[at(c, 2.0, 2.2)] == -1
     assert not c.segment_clear(1.0, 2.0, 3.0, 2.0, 0.27)
     assert c.segment_clear(1.0, 2.0, 1.66, 2.0, 0.27, ignore=(2.0, 2.0))      # to pick it
-    x, y, _ = c.approach_pose((2.0, 2.0), pose, region)
+    x, y, _ = c.approach_poses((2.0, 2.0), pose, region)[0]
     assert math.hypot(x - 2.0, y - 2.0) == pytest.approx(0.80, abs=0.01)
     for v in survey(c, region, cam, WALLS + [box], pose)[1:]:
         assert math.hypot(v[0] - 2.0, v[1] - 2.0) > 0.35
     c.remove_low(2.0, 2.0)                            # picked up
-    assert not c.keep_out().any()
+    assert (c.low_objects() == -1).all()
+
+
+def test_foot_of_a_wall_is_not_a_small_object_even_with_a_wrong_pose():
+    """24 December: localisation 6 deg off for a moment, the wall landed on floor seen before,
+    and its foot was kept as a 2 m long "low object" that closed the way."""
+    cam = camera()
+    cov = FloorCoverage(grid(WALLS), RES, (-0.3, -0.3))
+    for yaw in (0.3, 0.0, -0.3):
+        cov.add_view(render(cam, (3.2, 2.0, yaw), WALLS), cam, (3.2, 2.0, yaw))
+    true = (3.3, 2.0, 0.0)
+    for err in (0.10, -0.10, 0.06):
+        cov.add_view(render(cam, true, WALLS), cam, (true[0] - 0.15, true[1], err))
+    assert not cov.low.any()
+    box = [(4.0, 4.05, 2.0, 2.05, 0.045)]                  # a real one is still noticed
+    cov.add_view(render(cam, (3.2, 2.0, 0.0), WALLS + box), cam, (3.2, 2.0, 0.0))
+    assert cov.low.any()
+
+
+def test_escape_from_a_tight_spot():
+    cov = FloorCoverage(grid(WALLS + [CABINET]), RES, (-0.3, -0.3))
+    cov.low |= np.hypot(cov.X - 2.5, cov.Y - 1.35) < 0.04
+    p = (2.5, 1.06, 0.0)                                   # 0.29 m from the object
+    q = cov.escape(p)
+    assert q is not None
+    d0, d1 = math.hypot(p[0] - 2.5, p[1] - 1.35), math.hypot(q[0] - 2.5, q[1] - 1.35)
+    assert d1 > d0 + 0.08 and math.hypot(q[0] - p[0], q[1] - p[1]) < 0.4
+    assert cov.escape((1.2, 1.0, 0.0)) is None             # plenty of room: nothing to do
 
 
 def test_approach_goes_round_an_obstacle():
     c, region = make([CABINET])
     robot, obj = (2.5, 0.8, 1.57), (2.5, 2.7)         # the cabinet stands in between
     assert not c.segment_clear(*robot[:2], 2.5, 2.4, 0.27)
-    x, y, yaw = c.approach_pose(obj, robot, region)
+    x, y, yaw = c.approach_poses(obj, robot, region)[0]
     assert math.hypot(x - obj[0], y - obj[1]) == pytest.approx(0.80, abs=0.01)
     assert abs(math.remainder(math.atan2(obj[1] - y, obj[0] - x) - yaw, 2 * math.pi)) < 0.01
     assert c.segment_clear(x, y, obj[0] - 0.345 * math.cos(yaw), obj[1] - 0.345 * math.sin(yaw), 0.27)
+
+
+def test_approach_poses_are_offered_even_if_this_map_shows_no_way():
+    """24 December: an object that was no longer there closed the way out of a corner, and all
+    seven objects of the room were reported as "too close to furniture". The path planner, which
+    sees the present state, has the last word now."""
+    c, region = make([])
+    obj = (1.0, 1.0)
+    first = c.approach_poses(obj, (3.0, 2.0, 0.0), region)
+    c.low |= (np.abs(c.X - 2.0) < 0.03) & (c.Y > 0.0) & (c.Y < 4.0)      # across the whole room
+    then = c.approach_poses(obj, (3.0, 2.0, 0.0), region)
+    assert first and then
+    turns = [q[2] for q in first]
+    assert all(abs(math.remainder(a - b, 2 * math.pi)) > 0.34
+               for i, a in enumerate(turns) for b in turns[:i])          # really different ones
 
 
 if __name__ == '__main__':

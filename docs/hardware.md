@@ -128,6 +128,20 @@ Each step can be tested before the next one starts.
 5. Wrist camera calibration (hand-eye), colour detector thresholds under real light.
 6. Gripper force pads; then the full mission.
 
+## What sorting real waste asks of the hardware
+
+Sorting works in simulation with items up to 58 mm wide. Real waste is larger, shinier and softer. These points came out of the simulation and should be settled **before parts are ordered**.
+
+| Point | Now | Needed | Consequence |
+|---|---|---|---|
+| Gripper opening | 68 mm between the pads | about 90 mm: a drinks can is 66 mm wide, plus 5 mm of clearance on both sides and some reserve | Wider finger travel in the CAD |
+| Pad depth below the palm | 21.5 mm | at least 31 mm, so that the pads pass the middle of a lying 66 mm can | Fingers 10 to 15 mm longer |
+| Grip force | Rigid items in simulation, so crushing was never tested | A table of real items: lowest force that holds, highest force that does not crush | Bench test with a kitchen scale before the first mission. Start values are in `config/waste.yaml` |
+| Clear glass and clear plastic | The simulated camera measures their depth | Stereo and time-of-flight cameras partly look through them ([Google Research](https://research.google/blog/learning-to-see-transparent-objects/)) | Test the chosen camera with ten clear bottles first. Labels and caps help. If it fails: find objects in the colour picture as well |
+| Looking distance for naming | 0.20 m above the object | Close to the shortest distance that a D435i can measure | Check together with the last grasp correction, see below |
+| Height of the bins | Rim at 0.20 m | Not higher with this arm: the hand already has to tilt by 30° to get above it | Low trays. Ordinary dustbins, 0.4 m and more, are out of reach |
+| Is the item really in the box? | The camera looks into the compartment | The same works on the real robot | A load cell under each box would add the weight |
+
 ## What will not transfer directly from simulation
 
 - Colour thresholds (HSV) depend on lighting; expect to retune and to add white balance.

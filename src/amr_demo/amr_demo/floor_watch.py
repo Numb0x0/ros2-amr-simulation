@@ -15,28 +15,29 @@ Publishes
   /coverage/floor    nav_msgs/OccupancyGrid (latched)  1 = seen, 98 = left, 0 = other.
                      RViz: Map display, colour scheme "costmap": blue = seen, red = left
   /coverage/status   std_msgs/String JSON (latched)    share seen and what is left, per room
-  /coverage/keep_out nav_msgs/OccupancyGrid (latched)  no-go zones around small objects on the
-                     floor, for the keepout filter in both Nav2 costmaps. The lidar passes over
-                     a 4 cm box and the chassis does not clear it
+  /coverage/low_objects  nav_msgs/OccupancyGrid (latched)  small objects on the floor, for the
+                     low_objects_layer in both Nav2 costmaps. The lidar passes over a 4 cm box
+                     and the chassis does not clear it
 """
 import collections
+import functools
 import json
 import math
 import threading
 
 import numpy as np
-from nav2_msgs.msg import CostmapFilterInfo
 from nav_msgs.msg import OccupancyGrid
 from rclpy.duration import Duration
-from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
-from sensor_msgs.msg import CameraInfo, Image, LaserScan
+from sensor_msgs.msg import CameraInfo, Image
 from std_msgs.msg import String
 
 from amr_demo.floor_coverage import Camera, FloorCoverage
 
 
-LOOKED = {'objects': '/perception/looked', 'hazards': '/safety/looked'}
+LOOKED = {'objects': '/perception/looked', 'items': '/perception/items_looked',
+          'hazards': '/safety/looked'}
 STEP = 3                                    # every third pixel is enough for 5 cm floor cells
 
 
@@ -65,11 +66,11 @@ class FloorWatch:
     """Helper owned by the mission executive (uses its node, TF buffer and callback group)."""
 
     def __init__(self, node, tf, rooms, callback_group, max_turn_rate=0.35):
-        self.node, self.tf, self.rooms, self.cb = node, tf, rooms, callback_group
+        self.node, self.tf, self.rooms = node, tf, rooms
         self.max_turn_rate = max_turn_rate
         self.lock = threading.RLock()
         self.cov, self.cam, self.info = None, None, None
-        self.source, self.looked_sub, self.scan_sub = None, None, None
+        self.source = None                                # detector in charge; None = not watching
         self.waiting = collections.deque(maxlen=20)       # images without a pose yet
         self.credited = collections.deque(maxlen=200)     # stamps of credited frames
         self.masks, self.active, self.last_pub, self.last_scan = {}, [], None, None
@@ -79,12 +80,16 @@ class FloorWatch:
                                  callback_group=callback_group)
         node.create_subscription(CameraInfo, '/camera/camera_info', self.on_info, 5,
                                  callback_group=callback_group)
+        # These stay for good and are ignored while nothing is watched. They used to be created
+        # and destroyed for every search: rclpy's executor (Jazzy) raises InvalidHandle when a
+        # subscription is destroyed at the wrong moment, and the whole node was gone.
+        for source, topic in LOOKED.items():
+            node.create_subscription(Image, topic, functools.partial(self.on_looked, source), 10,
+                                     callback_group=callback_group)
         self.pub_floor = node.create_publisher(OccupancyGrid, '/coverage/floor', latched)
         self.pub_status = node.create_publisher(String, '/coverage/status', latched)
-        self.pub_keep = node.create_publisher(OccupancyGrid, '/coverage/keep_out', latched)
-        self.pub_filter = node.create_publisher(CostmapFilterInfo, '/costmap_filter_info',
-                                                latched)
-        self.low_sent, self.keep_time = None, None
+        self.pub_low = node.create_publisher(OccupancyGrid, '/coverage/low_objects', latched)
+        self.low_sent, self.low_time = None, None
 
     # -------------------------------------------------------------- inputs
     def on_map(self, m):
@@ -95,19 +100,15 @@ class FloorWatch:
             self.cov = FloorCoverage(grid, i.resolution,
                                      (i.origin.position.x, i.origin.position.y))
             self.masks = {r: self.cov.room(info['bounds']) for r, info in self.rooms.items()}
-        f = CostmapFilterInfo(type=0, filter_mask_topic='/coverage/keep_out', base=0.0,
-                              multiplier=1.0)             # type 0 = keepout zones
-        f.header.frame_id = 'map'
-        self.pub_filter.publish(f)
-        self.publish_keep_out()
+        self.publish_low()
         self.node.get_logger().info(f'floor coverage: map {i.width} x {i.height} received')
 
     def on_info(self, m):
         self.info = m
 
     def start(self, rooms, source, max_depth, fresh=True):
-        """Begin crediting floor in `rooms`. source: 'objects' or 'hazards', the detector
-        that has to have processed a frame. The arm must be in a survey pose.
+        """Begin crediting floor in `rooms`. source: 'objects', 'items' or 'hazards', the
+        detector that has to have processed a frame. The arm must be in a survey pose.
         Returns (ok, reason)."""
         if self.cov is None:
             return False, 'no map received on /map'
@@ -116,7 +117,7 @@ class FloorWatch:
         B = self.camera_at(Time())
         if B is None:
             return False, 'camera pose unknown (no TF base_footprint -> camera_optical_frame)'
-        k, n = self.info.k, self.node
+        k = self.info.k
         with self.lock:
             self.cam = Camera(self.info.width // STEP, self.info.height // STEP, k[0] / STEP,
                               k[4] / STEP, k[2] / STEP, k[5] / STEP, B, max_depth, border=2)
@@ -125,11 +126,6 @@ class FloorWatch:
                 self.cov.forget(self.region())
             self.waiting.clear()
             self.source = source
-        if self.looked_sub is None:         # the detectors send only while somebody listens
-            self.looked_sub = n.create_subscription(Image, LOOKED[source], self.on_looked, 10,
-                                                    callback_group=self.cb)
-            self.scan_sub = n.create_subscription(LaserScan, '/scan', self.on_scan,
-                                                  qos_profile_sensor_data, callback_group=self.cb)
         return True, ''
 
     def stop(self):
@@ -143,17 +139,16 @@ class FloorWatch:
                 s = self.cov.stats(self.masks[r])
                 if s['seen_m2'] > 0.5:
                     self.report[r] = {**s, 'time': now}
-        for s in (self.looked_sub, self.scan_sub):
-            if s is not None:
-                self.node.destroy_subscription(s)
-        self.looked_sub = self.scan_sub = None
-        self.publish_keep_out()
+        self.publish_low()
         self.publish()
 
     def region(self):
         return np.logical_or.reduce([self.masks[r] for r in self.active])
 
     def on_scan(self, m):
+        """Called by the executive for every lidar scan."""
+        if self.source is None:
+            return
         t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
         if self.last_scan is not None and 0 <= t - self.last_scan < 0.5:
             return
@@ -171,9 +166,9 @@ class FloorWatch:
                                                 yaw_of(q.rotation)))
 
     # -------------------------------------------------------------- crediting
-    def on_looked(self, m):
+    def on_looked(self, source, m):
         with self.lock:
-            if self.source is None:
+            if source != self.source:
                 return
             self.waiting.append(m)
             now, keep = self.node.get_clock().now(), []
@@ -192,7 +187,7 @@ class FloorWatch:
                 self.cov.add_view(img, self.cam, pose[:3])
                 self.credited.append(m.header.stamp.sec + m.header.stamp.nanosec * 1e-9)
             self.waiting.extend(keep)
-        self.publish_keep_out(min_interval=1.0)
+        self.publish_low(min_interval=1.0)
         self.publish(min_interval=0.7)
 
     def camera_at(self, when):
@@ -221,11 +216,11 @@ class FloorWatch:
         return m.translation.x, m.translation.y, yaw_of(m.rotation), rate
 
     def picked_up(self, x, y):
-        """The object at (x, y) in the map is in the gripper: its no-go zone goes."""
+        """The object at (x, y) in the map is in the gripper, or gone."""
         if self.cov is not None:
             with self.lock:
                 self.cov.remove_low(x, y)
-            self.publish_keep_out()
+            self.publish_low()
 
     # -------------------------------------------------------------- outputs
     def grid_msg(self, cells):
@@ -235,16 +230,16 @@ class FloorWatch:
         m.data = cells.ravel().tolist()
         return m
 
-    def publish_keep_out(self, min_interval=0.0):
+    def publish_low(self, min_interval=0.0):
         now = self.node.get_clock().now()
         with self.lock:
             low = self.cov.low.tobytes()
-            if low == self.low_sent or (self.keep_time is not None and min_interval and
-                                        (now - self.keep_time).nanoseconds < min_interval * 1e9):
+            if low == self.low_sent or (self.low_time is not None and min_interval and
+                                        (now - self.low_time).nanoseconds < min_interval * 1e9):
                 return
-            self.low_sent, self.keep_time = low, now
-            grid = self.cov.keep_out()
-        self.pub_keep.publish(self.grid_msg(grid))
+            self.low_sent, self.low_time = low, now
+            grid = self.cov.low_objects()
+        self.pub_low.publish(self.grid_msg(grid))
 
     def status(self):
         with self.lock:

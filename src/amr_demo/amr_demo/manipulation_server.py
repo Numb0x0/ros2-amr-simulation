@@ -4,8 +4,11 @@
 Services
   /manipulation/pick      amr_interfaces/PickObject   object pose (any TF frame) + size
   /manipulation/place     amr_interfaces/PlaceObject  place pose (object centre), any frame
+  /manipulation/release   std_srvs/Trigger          open the gripper where it is (the object
+                                                    falls: only above a compartment)
   /manipulation/arm_pose  amr_interfaces/SetArmPose   tuck | look | scan | survey |
-                                                    survey_far | candle
+                                                    survey_far | over | over_left |
+                                                    over_right | drop | candle
 
 Pick - the object is never moved by anything but the gripper:
   1 open the gripper, move the TCP 0.12 m above the object, tool pointing down
@@ -25,12 +28,17 @@ Pick - the object is never moved by anything but the gripper:
     measured during grasp and lift but NOT while carrying. MoveIt gets the box as an
     attached collision object in both modes.
   7 lift and tuck (gripper top-down beside J1, inside the footprint)
+Objects of other shapes (waste): the size in the request decides how the hand is held.
+  height  the palm is 21.5 mm above the pads, so the pads go as deep as the palm allows and no
+          deeper than 4 mm above the floor (grasp_height)
+  yaw     a side longer than 58 mm does not fit between the fingers: then only the short side
+          can be gripped (grasp_yaw)
+  force   from the request: light and fragile things are held more gently
 Place: above the place point, straight-line descent, unlock (detach topic), open,
 retreat, tuck, then check the box is at rest at the place height (simulator pose).
 """
 import math
 import os
-import re
 import statistics
 import subprocess
 import threading
@@ -42,17 +50,22 @@ import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import OccupancyGrid
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
-from std_msgs.msg import String
+from std_msgs.msg import Bool, String
+from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformListener
 import tf2_geometry_msgs  # noqa: F401  (registers PoseStamped transforms)
 
+from amr_demo import gz_truth
 from amr_demo.arm_client import FINGERS, PLANNING_FRAME, ArmClient, make_pose, top_down_quat
+from amr_demo.hand_room import HeightMap
+from amr_demo.timing import Deadline, pause
 from amr_interfaces.srv import PickObject, PlaceObject, SetArmPose
 
 J1_XY = (0.125, 0.0)                  # arm base axis in base_footprint (CAD)
@@ -65,10 +78,28 @@ NAMED = {                             # joint-space named poses (arm_joint1..6)
     # centre, inside the 0.29 m Nav2 radius, so the robot can drive while the camera looks
     'survey': [0.0, -0.45, 0.5, 1.695, 0.0, 0.0],           # camera 0.555 m, 35 deg down
     'survey_far': [0.0, -0.45, 0.5, 1.294, 0.0, 0.0],       # camera 0.617 m, 12 deg down
+    # straight down on an object 0.345 m ahead of the base centre, camera 0.22 m high: a 5 cm
+    # object is 95 pixels wide. The other two turn the hand by 90 deg to see it from its sides
+    'over': [0.0, 0.7361, 0.7339, 1.6716, 0.0, 0.0],
+    'over_left': [0.0, 0.7361, 0.7339, 1.6716, 0.0, math.pi / 2],
+    'over_right': [0.0, 0.7361, 0.7339, 1.6716, 0.0, -math.pi / 2],
+    # hand tilted 30 deg, TCP 0.30 m high and 0.365 m ahead: above a compartment. Straight down
+    # the arm reaches only 0.19 m there (limit of J4)
+    'drop': [0.0, 0.1135, 0.9413, 1.5633, 0.0, 0.0],
     'candle': [0.0] * 6,
 }
 OPEN, CLOSE = 0.014, -0.008           # finger targets (m): 68 mm opening / squeeze
-EMPTY_BELOW = -0.005                  # a finger below this after closing touched nothing
+PALM = 0.0215                         # palm above the TCP (m)
+FINGERTIP = 0.012                     # fingertips below the TCP
+WIDEST = 0.058                        # what fits between the open fingers, with 5 mm to spare
+TOUCH = 4.0                           # N on a pad that stops the hand on its way down
+
+
+def grasp_height(top):
+    """TCP height for a top-down grasp of an object with its top at `top` (m above the floor):
+    8 mm above its middle (as tested with the boxes), higher if the palm would touch it, and
+    never with the fingertips on the floor."""
+    return max(top / 2 + 0.008, top - PALM + 0.005, FINGERTIP + 0.004)
 
 
 def yaw_of(q):
@@ -83,7 +114,6 @@ class ManipulationServer(Node):
         self.declare_parameter('robot_model', 'amr')
         self.declare_parameter('rooms_file', rooms)
         self.declare_parameter('pregrasp_height', 0.12)
-        self.declare_parameter('grasp_above_centre', 0.008)
         self.declare_parameter('lift_check', 0.03)
         self.declare_parameter('use_grasp_lock', True)
         self.declare_parameter('debug_fix', False)
@@ -99,6 +129,11 @@ class ManipulationServer(Node):
         self.dets = []                      # (arrival monotonic, PoseStamped base_link)
         self.create_subscription(PoseStamped, '/detected_object_base', self.on_det, 10,
                                  callback_group=cb)
+        self.around = None                  # HeightMap of the waste detector, odom frame
+        self.create_subscription(OccupancyGrid, '/perception/surroundings', self.on_around, 1,
+                                 callback_group=cb)
+        self.create_subscription(Bool, '/estop', self.on_estop, QoSProfile(
+            depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL), callback_group=cb)
         self.lock = threading.Lock()
         self.held = None                    # (object_id, detach_topic)
         self.n_grasps = 0
@@ -112,6 +147,8 @@ class ManipulationServer(Node):
                             callback_group=cb)
         self.create_service(SetArmPose, '/manipulation/arm_pose', self.pose_cb,
                             callback_group=cb)
+        self.create_service(Trigger, '/manipulation/release', self.release_cb,
+                            callback_group=cb)
         self.get_logger().info('manipulation server ready')
 
     # ------------------------------------------------------------------ helpers
@@ -122,20 +159,31 @@ class ManipulationServer(Node):
         self.dets.append((time.monotonic(), msg))
         self.dets = self.dets[-50:]
 
+    def on_estop(self, m):
+        """Stop the arm in the middle of a motion. The gripper keeps holding."""
+        if m.data and not self.arm.stopped:
+            self.arm.halt()
+        self.arm.stopped = m.data
+
+    def on_around(self, m):
+        o = m.info.origin.position
+        self.around = (Time.from_msg(m.header.stamp), HeightMap.from_bytes(m.data, o.x, o.y))
+
     def to_base(self, ps):
         ps = PoseStamped(header=ps.header, pose=ps.pose)
         ps.header.stamp = Time().to_msg()           # latest available transform
         return self.tf.transform(ps, PLANNING_FRAME, timeout=Duration(seconds=1.0))
 
-    def camera_fix(self, settle=0.5, wait=10.0, n=5):
+    def camera_fix(self, settle=0.5, wait=10.0, n=5, period=math.pi / 2):
         """Median of wrist-camera detections from images taken after the arm stopped
-        (image stamp, sim time), in base_footprint: (x, y, z, yaw)."""
+        (image stamp, sim time), in base_footprint: (x, y, z, yaw). Directions repeat after
+        `period`: 89 and -89 deg of a long object are neighbours, not opposites."""
         since = self.get_clock().now() + Duration(seconds=settle)
-        t0 = time.monotonic()
+        limit = Deadline(self, wait)
 
         def fresh():
             return [m for (_, m) in self.dets if Time.from_msg(m.header.stamp) >= since]
-        while time.monotonic() - t0 < wait and len(fresh()) < n:
+        while not limit.over() and len(fresh()) < n:
             time.sleep(0.1)
         fresh = fresh()[-n:]
         pts = []
@@ -144,8 +192,10 @@ class ManipulationServer(Node):
                 b = self.to_base(m)
             except Exception:  # noqa: BLE001
                 continue
-            pts.append((b.pose.position.x, b.pose.position.y, b.pose.position.z,
-                        yaw_of(b.pose.orientation)))
+            a = yaw_of(b.pose.orientation)
+            if pts:
+                a = pts[0][3] + (a - pts[0][3] + period / 2) % period - period / 2
+            pts.append((b.pose.position.x, b.pose.position.y, b.pose.position.z, a))
         if len(pts) < 2:        # with the Gazebo GUI on, the detector runs at ~1-2 Hz
             return None
         self.log('camera fix samples (x, y mm): ' + ' '.join(
@@ -166,32 +216,24 @@ class ManipulationServer(Node):
                                                        'link6', '-p').split()[-12:]))
         return tuple(statistics.median(p[i] for p in pts) for i in range(4))
 
-    def gz(self, *args, timeout=10):
-        try:
-            r = subprocess.run(['gz', *args], capture_output=True, text=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            self.get_logger().warn(f'gz {" ".join(args[:3])} timed out')
-            return ''
-        return r.stdout + r.stderr
+    def gz(self, *args, timeout=30, tries=2):
+        """Simulator command line tool (3 to 10 s per call when the computer is busy)."""
+        for _ in range(tries):
+            try:
+                r = subprocess.run(['gz', *args], capture_output=True, text=True, timeout=timeout)
+                return r.stdout + r.stderr
+            except subprocess.TimeoutExpired:
+                self.get_logger().warn(f'gz {" ".join(args[:3])} timed out')
+        return ''
+
+    def gz_poses(self):
+        """{model: (x, y, z, yaw, id)} of everything that can move in the simulator."""
+        return gz_truth.poses(self.world)
 
     def gz_pose(self, model):
         """Simulator ground truth (verification only, never used to plan motion)."""
-        out = self.gz('model', '-m', model, '-p')
-        nums = re.findall(r'\[([-\d.e ]+)\]', out)
-        if len(nums) < 2:
-            return None
-        x, y, z = map(float, nums[-2].split())
-        return x, y, z
-
-    def gz_pose_full(self, model):
-        """Simulator pose (x, y, z, yaw) of a model, or None."""
-        out = self.gz('model', '-m', model, '-p')
-        nums = re.findall(r'\[([-\d.e ]+)\]', out)
-        if len(nums) < 2:
-            return None
-        x, y, z = map(float, nums[-2].split())
-        yaw = float(nums[-1].split()[2])
-        return x, y, z, yaw
+        p = self.gz_poses().get(model)
+        return p and p[:3]
 
     def resolve_held_model(self, oid):
         """Which Gazebo model is between the fingers? SIMULATION PLUMBING, not perception:
@@ -199,7 +241,8 @@ class ManipulationServer(Node):
         the thing the gripper already closed on. The object was found, approached and
         grasped from camera data alone; here the TCP position (simulator robot pose + TF)
         is matched to the nearest graspable model. On hardware this step does not exist."""
-        robot = self.gz_pose_full(self.robot)
+        poses = self.gz_poses()
+        robot = poses.get(self.robot)
         if robot is None:
             return None, 'no simulator pose for the robot'
         try:
@@ -208,16 +251,16 @@ class ManipulationServer(Node):
         except Exception as e:  # noqa: BLE001
             return None, f'no TF {PLANNING_FRAME}->tcp: {e}'
         bx, by = t.transform.translation.x, t.transform.translation.y
-        rx, ry, _, ryaw = robot
+        rx, ry, _, ryaw, _ = robot
         wx = rx + bx * math.cos(ryaw) - by * math.sin(ryaw)
         wy = ry + bx * math.sin(ryaw) + by * math.cos(ryaw)
         colour = oid.split('_')[0]
         objs = self.sem.get('objects', {})
         cands = [o['gz_name'] for o in objs.values() if o.get('colour') == colour] or \
-                [o['gz_name'] for o in objs.values()]
+                [o['gz_name'] for o in objs.values()] + list(self.sem.get('waste_items') or {})
         best = None
         for name in cands:
-            p = self.gz_pose(name)
+            p = poses.get(name)
             if p is None:
                 continue
             d = math.hypot(p[0] - wx, p[1] - wy)
@@ -230,17 +273,16 @@ class ManipulationServer(Node):
         return best[0], f'{best[0]} is {best[1]*1000:.0f} mm from the TCP'
 
     def gz_lock(self, model):
-        out = self.gz('model', '-m', self.robot)
-        m = re.search(r'Model: \[(\d+)\]', out)
-        if not m:
-            return None, f'robot model id not found: {out[:120]}'
+        robot = self.gz_poses().get(self.robot)
+        if not robot or not robot[4]:
+            return None, 'robot model id not found'
         self.n_grasps += 1
         base = f'/{self.robot}/grasp_{self.n_grasps}'
         inner = (f'<parent_link>link6</parent_link><child_model>{model}</child_model>'
                  f'<child_link>link</child_link><detach_topic>{base}/detach</detach_topic>'
                  f'<attach_topic>{base}/attach</attach_topic>'
                  f'<output_topic>{base}/state</output_topic>')
-        req = (f'entity: {{id: {m.group(1)} type: MODEL}} plugins: {{name: '
+        req = (f'entity: {{id: {robot[4]} type: MODEL}} plugins: {{name: '
                f'"gz::sim::systems::DetachableJoint" filename: '
                f'"gz-sim-detachable-joint-system" innerxml: "{inner}"}}')
         out = self.gz('service', '-s', f'/world/{self.world}/entity/system/add',
@@ -295,13 +337,40 @@ class ManipulationServer(Node):
             {'op': op, 'success': bool(res.success), 'message': res.message})))
 
     # ------------------------------------------------------------------ pick
-    def grasp_yaw(self, x, y, box_yaw):
+    def grasp_yaw(self, x, y, box_yaw, long_side=0.0):
         """Fingers must close on two opposite faces: gripper yaw = box yaw + k*90 deg,
-        choose k closest to the radial direction (smallest wrist rotation)."""
+        choose k closest to the radial direction (smallest wrist rotation). An object whose
+        longer side (direction box_yaw) does not fit between the fingers: k*180 deg."""
         radial = math.atan2(y - J1_XY[1], x - J1_XY[0])
-        best = min((box_yaw + k * math.pi / 2 for k in range(-4, 5)),
+        step = math.pi if long_side > WIDEST else math.pi / 2
+        best = min((box_yaw + k * step for k in range(-4, 5)),
                    key=lambda a: abs(math.atan2(math.sin(a - radial), math.cos(a - radial))))
         return math.atan2(math.sin(best), math.cos(best))
+
+    def side_with_room(self, x, y, yaw, size, zg):
+        """Grasp direction (rad) with room for fingers and palm: `yaw`, or 90 deg to it if the
+        object fits that way too. (None, reason) if something is in the way on both."""
+        if self.around is None or \
+                self.get_clock().now() - self.around[0] > Duration(seconds=60.0):
+            return yaw, ''                  # no height map (missions by colour): feel the way down
+        try:
+            t = self.tf.lookup_transform('odom', PLANNING_FRAME, Time()).transform
+        except Exception:  # noqa: BLE001
+            return yaw, ''
+        a, m = yaw_of(t.rotation), self.around[1]
+        ox = t.translation.x + math.cos(a) * x - math.sin(a) * y
+        oy = t.translation.y + math.sin(a) * x + math.cos(a) * y
+        if math.hypot(ox - m.x, oy - m.y) > 0.05:
+            return yaw, ''                  # it shows another object
+        high = 0.0
+        for turn in ((0.0,) if size[0] > WIDEST else (0.0, math.pi / 2, -math.pi / 2)):
+            h = m.in_the_way(ox, oy, a + yaw + turn, size[1] if size[0] > WIDEST else size[0],
+                             zg - FINGERTIP, zg + PALM - 0.003)
+            if h == 0.0:
+                return yaw + turn, ('hand turned by 90 deg, something stands beside the object'
+                                    if turn else '')
+            high = max(high, h)
+        return None, f'no room for the hand: something {high * 1000:.0f} mm high is beside it'
 
     def pick(self, req):
         if self.held:
@@ -316,11 +385,16 @@ class ManipulationServer(Node):
         x, y = b.pose.position.x, b.pose.position.y
         zc = max(b.pose.position.z - size[2] / 2, size[2] / 2)   # detection sees the top
         r = math.hypot(x - J1_XY[0], y - J1_XY[1])
-        self.log(f'pick {oid}: estimate ({x:.3f}, {y:.3f}, {zc:.3f}) base, R={r:.3f}')
+        self.log(f'pick {oid}: estimate ({x:.3f}, {y:.3f}, {zc:.3f}) base, R={r:.3f}, size '
+                 + ' x '.join(f'{v * 1000:.0f}' for v in size) + ' mm')
         if not REACH[0] <= r <= REACH[1]:
             return False, f'object {r:.3f} m from J1, outside reach {REACH}; move the base'
-        h = self.get_parameter('pregrasp_height').value
-        yaw = self.grasp_yaw(x, y, 0.0)
+        if min(size[0], size[1]) > WIDEST:
+            return False, (f'too wide for the gripper: {min(size[0], size[1]) * 1000:.0f} mm, '
+                           f'{WIDEST * 1000:.0f} mm is the limit')
+        h = max(self.get_parameter('pregrasp_height').value, 2 * zc + 0.065)
+        obj_yaw = yaw_of(b.pose.orientation) if size[0] > WIDEST else 0.0
+        yaw = self.grasp_yaw(x, y, obj_yaw, size[0])
         self.arm.gripper(OPEN, settle=1.0)
         ok, why = self.arm.move_pose(make_pose(x, y, h, top_down_quat(yaw)))
         if not ok:
@@ -330,7 +404,7 @@ class ManipulationServer(Node):
         #   arm-pose-dependent errors cancel instead of adding up)
         note, moved = 'no camera fix (using the estimate)', []
         for it in range(3):
-            fix = self.camera_fix()
+            fix = self.camera_fix(period=math.pi if size[0] > WIDEST else math.pi / 2)
             if fix is None:
                 break
             fx, fy, fz, fyaw = fix
@@ -343,7 +417,8 @@ class ManipulationServer(Node):
             moved.append(d * 1000)
             x, y = fx, fy            # the view from above is the best measurement we have
             zc = max(fz - size[2] / 2, size[2] / 2)
-            yaw = self.grasp_yaw(x, y, fyaw)
+            obj_yaw = fyaw
+            yaw = self.grasp_yaw(x, y, fyaw, size[0])
             note = ('camera fix moved the target ' + ' + '.join(f'{m:.0f}' for m in moved)
                     + f' mm, face yaw {math.degrees(fyaw):.0f} deg')
             r = math.hypot(x - J1_XY[0], y - J1_XY[1])
@@ -357,14 +432,25 @@ class ManipulationServer(Node):
             if not ok:
                 return False, f'aligned pre-grasp failed: {why}'
         self.log(note)
+        zg = zc - size[2] / 2 + grasp_height(size[2])
+        side, why = self.side_with_room(x, y, yaw, size, zg)
+        if side is None:
+            self.arm.move_joints(NAMED['look'], vel=0.5)
+            return False, why
+        if side != yaw:
+            self.log(why)
+            note, yaw = f'{note}, {why}', side
+            ok, why = self.arm.move_pose(make_pose(x, y, h, top_down_quat(yaw)))
+            if not ok:
+                return False, f'turning the hand failed: {why}'
         q = top_down_quat(yaw)
-        zg = zc + self.get_parameter('grasp_above_centre').value
-        ok, frac = self.arm.move_line([make_pose(x, y, zg, q)], vel=0.1)
+        ok, frac = self.arm.move_line([make_pose(x, y, zg, q)], vel=0.1, max_force=TOUCH)
         if not ok:
             self.arm.move_line([make_pose(x, y, h, q)])
-            return False, f'descent blocked (cartesian fraction {frac:.2f})'
+            return False, ('a finger came down on something, stopped' if frac < 0 else
+                           f'descent blocked (cartesian fraction {frac:.2f})')
         # 3-4 close and check contact
-        want_f = self.get_parameter('grip_force').value
+        want_f = req.grip_force if req.grip_force > 0 else self.get_parameter('grip_force').value
         g_ok, g_msg, g_force, width = self.arm.grasp(want_f)
         if not g_ok:
             self.arm.gripper(OPEN, settle=1.0)
@@ -382,7 +468,7 @@ class ManipulationServer(Node):
         gz0 = self.gz_pose(model) if model else None
         ok, frac = self.arm.move_line([make_pose(x, y, zg + self.get_parameter('lift_check').value, q)],
                                       vel=0.05)
-        time.sleep(0.5)
+        pause(self, 0.5)
         gz1 = self.gz_pose(model) if model else None
         rise = (gz1[2] - gz0[2]) if (gz0 and gz1) else float('nan')
         st = self.arm.grip_status()
@@ -406,10 +492,12 @@ class ManipulationServer(Node):
                 self.arm.gripper(OPEN, settle=1.0)
                 return False, f'grasp lock failed: {why}'
         self.held = (oid, topic, model)
-        self.arm.attach_box(oid, size)
+        turned = abs(math.sin(yaw - obj_yaw)) > 0.7      # fingers on the shorter pair of sides
+        self.arm.attach_box(oid, (size[1], size[0], size[2]) if turned else size,
+                            below=zg - zc)
         ok, frac = self.arm.move_line([make_pose(x, y, h, q)], vel=0.1)
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
-        time.sleep(0.5)
+        pause(self, 0.5)
         st = self.arm.grip_status()
         gz2 = self.gz_pose(model) if model else None
         carried = f'{gz2[2]:.3f}' if gz2 else '?'
@@ -495,7 +583,7 @@ class ManipulationServer(Node):
         for k in range(4):
             gz_a = self.gz_pose(model) if model else None
             self.arm.move_line([make_pose(x, y, zc + 0.022, q)], vel=0.05)
-            time.sleep(0.3)
+            pause(self, 0.3)
             gz_b = self.gz_pose(model) if model else None
             st = self.arm.grip_status()
             free = st is not None and max(st[0], st[1]) < 0.3
@@ -517,7 +605,7 @@ class ManipulationServer(Node):
         for s in surfaces:
             self.arm.remove(s)
         ok2, why2 = self.arm.move_joints(NAMED['tuck'], vel=0.4)
-        time.sleep(1.0)
+        pause(self, 1.0)
         gzp = self.gz_pose(model) if model else None
         if gzp is None:      # hardware-like case: the executive verifies with the camera
             return True, f'{oid} released' + ('' if ok2 else f'; tuck failed: {why2}')
@@ -533,6 +621,43 @@ class ManipulationServer(Node):
             err_s, resting = ' (no map TF to compare)', True
         return resting, (f'{oid} [{model}] released; simulator pose ({gzp[0]:.3f}, {gzp[1]:.3f}, '
                          f'{gzp[2]:.3f}){err_s}' + ('' if ok2 else f'; tuck failed: {why2}'))
+
+
+    # ------------------------------------------------------------------ release
+    def release_cb(self, _req, res):
+        with self.lock:
+            ok, msg = self.release()
+        res.success, res.message = bool(ok), str(msg)
+        self.log(f'RELEASE -> {res.success}: {res.message}')
+        self.report('release', res)
+        return res
+
+    def release(self):
+        """Let go in the present arm pose, e.g. `drop` above a compartment."""
+        if not self.held:
+            return False, 'not holding anything'
+        oid, topic, model = self.held
+        z0 = self.gz_pose(model) if model else None
+        free = False
+        for k in range(4):
+            if topic:
+                self.gz_unlock(topic)
+            self.arm.gripper(OPEN, settle=1.5)
+            st = self.arm.grip_status()
+            z1 = self.gz_pose(model) if model else None
+            fell = (z0[2] - z1[2] > 0.05) if (z0 and z1) else True
+            free = st is not None and max(st[0], st[1]) < 0.3 and fell
+            if free:
+                break
+            self.log(f'object still in the gripper (try {k + 1}); releasing again')
+        if not free:
+            return False, 'could not release the object'
+        self.held = None
+        self.arm.detach_box(oid)
+        self.arm.remove(oid)
+        return True, (f'{oid} [{model}] released'
+                      + (f'; simulator: fell from z={z0[2]:.2f} to ({z1[0]:.2f}, {z1[1]:.2f}, '
+                         f'{z1[2]:.2f})' if z0 and z1 else ''))
 
 
 def main():

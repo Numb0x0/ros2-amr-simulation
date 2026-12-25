@@ -50,6 +50,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool, Float32MultiArray, Float64MultiArray, String
 
+from amr_demo.timing import Deadline
 from amr_interfaces.srv import GripperCommand
 
 try:
@@ -295,8 +296,8 @@ class GripperForceController(Node):
         if mode == 'open':
             with self.lock:
                 self.start_position([OPEN_POS, OPEN_POS])
-            t0 = time.monotonic()
-            while time.monotonic() - t0 < 4.0 and \
+            limit = Deadline(self, 4.0)
+            while not limit.over() and \
                     min(self.pos.get(f, 0.0) for f in FINGERS) < OPEN_POS - 0.002:
                 time.sleep(0.05)
             return self.result(res, True, f'open, gap {self.gap_mm():.1f} mm')
@@ -326,11 +327,11 @@ class GripperForceController(Node):
             self.touched = [False, False]
             self.holding, self.event, self.lost_since = False, '', None
             self.trace = []
-        t0 = time.monotonic()
+        t0, limit = self.now(), Deadline(self, 12.0)
         t_contact = None
         ok_since = None
         peak = 0.0
-        while time.monotonic() - t0 < 12.0:
+        while not limit.over():
             time.sleep(0.02)
             peak = max(peak, max(self.force))
             if self.mode == 'fault':
@@ -345,10 +346,10 @@ class GripperForceController(Node):
                                                f'{self.gap_mm():.1f} mm without contact force)')
             if self.mode == 'force':
                 if t_contact is None:
-                    t_contact = time.monotonic() - t0
+                    t_contact = self.now() - t0
                 good = all(abs(f - want) < p('force_tolerance').value for f in self.force)
-                ok_since = (ok_since or time.monotonic()) if good else None
-                if ok_since and time.monotonic() - ok_since > p('settle_time').value:
+                ok_since = (ok_since or self.now()) if good else None
+                if ok_since and self.now() - ok_since > p('settle_time').value:
                     with self.lock:
                         self.holding = True
                         self.hold_gap = self.gap_mm()

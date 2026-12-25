@@ -1,0 +1,222 @@
+# "Sort the waste in Room F", 25 Dec 2026. 2-core x86-64 machine without GPU, ROS 2 Jazzy from RoboStack, simulation at about 30 % of real time
+> Sort the waste in Room F
+  [PARSING] Sort the waste in Room F
+  [PARSED] {"intent": "sort", "rooms": ["F"], "only": null, "pick": true}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for waste in Room F
+  [SEARCH] Room F: 36% of the floor seen; look towards -15 deg, expecting 2.5 m2 of new floor
+  [SEARCH] Room F: 47% of the floor seen; look towards 0 deg, expecting 0.7 m2 of new floor
+  [SEARCH] Room F: 50% of the floor seen; look towards 165 deg, expecting 2.5 m2 of new floor
+  [SEARCH] Room F: 60% of the floor seen; drive to (5.7, -2.7), look towards -150 deg, expecting 3.0 m2 of new floor
+  [SEARCH] Room F: 75% of the floor seen; drive to (4.9, -3.6), look towards -120 deg, expecting 1.5 m2 of new floor
+  [SEARCH] Room F: 81% of the floor seen; drive to (6.3, -4.2), look towards -30 deg, expecting 2.2 m2 of new floor
+  [SEARCH] Room F: 93% of the floor seen; look towards -105 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room F: 94% of the floor seen; look towards 165 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 96% of the floor seen; drive to (5.7, -4.8), look towards -60 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room F: 97% of the floor seen; drive to (6.0, -5.4), look towards 0 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 95% of the floor seen; drive to (8.4, -5.0), look towards 60 deg, expecting 0.8 m2 of new floor
+  [SEARCH] Room F: 95% of the floor seen; look towards 45 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 95% of the floor seen; drive to (8.7, -5.1), look towards 75 deg, expecting 0.2 m2 of new floor
+  [SEARCH] no path to that view, choosing another one
+  [SEARCH] Room F: 95% of the floor seen; drive to (7.9, -3.6), look towards 105 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 96% of the floor seen; drive to (8.4, -4.9), look towards 75 deg, expecting 0.2 m2 of new floor
+  [SEARCH] cannot reach that view: no way through after 4 recoveries
+  [SEARCH] Room F: 96% of the floor seen; drive to (8.4, -5.3), look towards 60 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 99% of the floor seen; drive to (4.8, -5.1), look towards 105 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 100% of the floor seen after 18 views; no view would show more
+  [FOUND] 7 small objects: (6.26, -3.48), (5.29, -4.38), (5.50, -5.38), (7.66, -1.98), (4.18, -3.00), (3.88, -5.19), (7.69, -5.29)
+  [APPROACH_OBJECT] object 3 at (5.50, -5.38) in Room F
+  [IDENTIFY] object 3, view 1: metal 100%, 54 x 54 x 35 mm
+  [PICK] object 3 (metal), 3.0 N per finger, attempt 1
+  [PICKED] item_3 [waste_tin] grasped (camera fix moved the target 0 + 0 mm, face yaw -86 deg); finger gap 54.4 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.185 m
+  [NAV_TO_STATION] compartment METAL
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.954 m ahead, slope 0.1 deg, width 0.84 m (58 points); moved 0.689 m forward, -0.035 m sideways
+  [DROPPED] item_3 [waste_tin] released; simulator: fell from z=0.27 to (8.82, -0.10, 0.03)
+  [ITEM] object 3: metal (100%) -> compartment METAL; camera sees it in the compartment
+  [APPROACH_OBJECT] object 4 at (7.66, -1.98) in Room F
+  [IDENTIFY] object 4, view 1: plastic 100%, 116 x 44 x 43 mm
+  [PICK] object 4 (plastic), 2.5 N per finger, attempt 1
+  [PICKED] item_4 [waste_bottle] grasped (camera fix moved the target 1 + 3 mm, face yaw -29 deg); finger gap 45.5 mm, grip force 2.5/2.5 N measured after the lift (target 2.5 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.182 m
+  [NAV_TO_STATION] compartment PLASTIC
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.935 m ahead, slope 0.1 deg, width 0.84 m (59 points); moved 0.670 m forward, +0.165 m sideways
+  [DROPPED] item_4 [waste_bottle] released; simulator: fell from z=0.27 to (8.83, 0.10, 0.03)
+  [ITEM] object 4: plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+  [APPROACH_OBJECT] object 1 at (6.26, -3.48) in Room F
+  [IDENTIFY] object 1, view 1: other 100%, 40 x 40 x 38 mm
+  [ITEM] object 1: not one of my four kinds of waste (100%)
+  [APPROACH_OBJECT] object 2 at (5.28, -4.39) in Room F
+  [IDENTIFY] object 2, view 1: paper 99%, 69 x 54 x 38 mm
+  [PICK] object 2 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_2 [waste_carton] grasped (camera fix moved the target 0 + 0 mm, face yaw -6 deg); finger gap 53.9 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.186 m
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.953 m ahead, slope 0.2 deg, width 0.82 m (57 points); moved 0.688 m forward, +0.358 m sideways
+  [DROPPED] item_2 [waste_carton] released; simulator: fell from z=0.27 to (8.85, 0.29, 0.03)
+  [ITEM] object 2: paper (99%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 5 at (4.18, -3.00) in Room F
+  [IDENTIFY] object 5, view 1: metal 99%, 79 x 46 x 45 mm
+  [PICK] object 5 (metal), 3.0 N per finger, attempt 1
+  [PICKED] item_5 [waste_can] grasped (camera fix moved the target 1 + 0 mm, face yaw 53 deg); finger gap 47.4 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m
+  [NAV_TO_STATION] compartment METAL
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.951 m ahead, slope 0.4 deg, width 0.84 m (58 points); moved 0.686 m forward, -0.051 m sideways
+  [DROPPED] item_5 [waste_can] released; simulator: fell from z=0.27 to (8.82, -0.11, 0.07)
+  [ITEM] object 5: metal (99%) -> compartment METAL; camera sees it in the compartment
+  [APPROACH_OBJECT] object 7 at (7.69, -5.29) in Room F
+  [IDENTIFY] object 7, view 1: paper 100%, 50 x 43 x 37 mm
+  [PICK] object 7 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_7 [waste_paper] grasped (camera fix moved the target 1 + 1 mm, face yaw 35 deg); finger gap 45.7 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.959 m ahead, slope 0.2 deg, width 0.83 m (57 points); moved 0.694 m forward, +0.377 m sideways
+  [DROPPED] item_7 [waste_paper] released; simulator: fell from z=0.27 to (8.77, 0.31, 0.04)
+  [ITEM] object 7: paper (100%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 6 at (3.89, -5.19) in Room F
+  [IDENTIFY] object 6, view 1: glass 93%, 52 x 52 x 51 mm
+  [PICK] object 6 (glass), 5.0 N per finger, attempt 1
+  [PICKED] item_6 [waste_jar] grasped (camera fix moved the target 0 + 2 mm, face yaw -87 deg); finger gap 54.2 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m
+  [NAV_TO_STATION] compartment GLASS
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.989 m ahead, slope 0.3 deg, width 0.84 m (56 points); moved 0.724 m forward, -0.278 m sideways
+  [DROPPED] item_6 [waste_jar] released; simulator: fell from z=0.27 to (8.83, -0.31, 0.04)
+  [ITEM] object 6: glass (93%) -> compartment GLASS; camera sees it in the compartment
+  [DONE] Room F: 100% of the floor seen (26.0 m2), 0.1 m2 left near (6.5, -5.0), hidden behind or inside furniture. 7 small objects found. Sorted 6: 2 paper, 2 metal, 1 plastic, 1 glass. Not taken: (6.28, -3.49): not one of my four kinds of waste (100%). Took 3090 s.
+  OK: Room F: 100% of the floor seen (26.0 m2), 0.1 m2 left near (6.5, -5.0), hidden behind or inside furniture. 7 small objects found. Sorted 6: 2 paper, 2 metal, 1 plastic, 1 glass. Not taken: (6.28, -3.49): not one of my four kinds of waste (100%). Took 3090 s.
+
+# sorting_check.py: the report against the true places
+waste_can      metal     true: compartment metal    RIGHT robot: sorted metal (99%) -> compartment METAL; camera sees it in the compartment
+waste_bottle   plastic   true: compartment plastic  RIGHT robot: sorted plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+waste_carton   cardboard true: compartment paper    RIGHT robot: sorted paper (99%) -> compartment PAPER; camera sees it in the compartment
+waste_jar      glass     true: compartment glass    RIGHT robot: sorted glass (93%) -> compartment GLASS; camera sees it in the compartment
+waste_paper    paper     true: compartment paper    RIGHT robot: sorted paper (100%) -> compartment PAPER; camera sees it in the compartment
+waste_tin      metal     true: compartment metal    RIGHT robot: sorted metal (100%) -> compartment METAL; camera sees it in the compartment
+waste_flask    plastic   true: Room C               -     robot: not in the report
+waste_flagon   glass     true: Room C               -     robot: not in the report
+waste_tube     cardboard true: Room C               -     robot: not in the report
+also reported at (6.28, -3.486): left: not one of my four kinds of waste (100%)   [truth: green_box_f]
+6 items in the right compartment, 0 in a wrong one
+
+
+## Second run, with the check for room beside the object and the arm stop
+> Sort the waste in Room F
+  [PARSING] Sort the waste in Room F
+  [PARSED] {"intent": "sort", "rooms": ["F"], "only": null, "pick": true}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for waste in Room F
+  [SEARCH] Room F: 36% of the floor seen; look towards -15 deg, expecting 2.6 m2 of new floor
+  [SEARCH] Room F: 47% of the floor seen; look towards 0 deg, expecting 0.7 m2 of new floor
+  [SEARCH] Room F: 49% of the floor seen; look towards 165 deg, expecting 2.4 m2 of new floor
+  [SEARCH] Room F: 59% of the floor seen; drive to (5.7, -2.7), look towards -150 deg, expecting 3.2 m2 of new floor
+  [SEARCH] Room F: 75% of the floor seen; drive to (5.1, -3.5), look towards -120 deg, expecting 1.5 m2 of new floor
+  [SEARCH] Room F: 82% of the floor seen; drive to (6.3, -4.2), look towards -30 deg, expecting 2.2 m2 of new floor
+  [SEARCH] Room F: 94% of the floor seen; look towards 120 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room F: 96% of the floor seen; drive to (6.0, -3.9), look towards 90 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 96% of the floor seen; drive to (6.0, -5.4), look towards 0 deg, expecting 0.4 m2 of new floor
+  [SEARCH] Room F: 98% of the floor seen; drive to (4.8, -4.2), look towards 120 deg, expecting 0.2 m2 of new floor
+  [SEARCH] cannot reach that view: no way through after 4 recoveries
+  [SEARCH] Room F: 99% of the floor seen after 11 views; no view would show more
+  [FOUND] 7 small objects: (6.28, -3.48), (5.29, -4.38), (5.49, -5.39), (7.66, -1.98), (4.21, -3.00), (3.91, -5.19), (7.69, -5.26)
+  [APPROACH_OBJECT] object 2 at (5.29, -4.38) in Room F
+  [IDENTIFY] object 2, view 1: paper 99%, 69 x 54 x 37 mm
+  [PICK] object 2 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_2 [waste_carton] grasped (camera fix moved the target 0 + 0 mm, face yaw -6 deg); finger gap 53.9 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.185 m
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.934 m ahead, slope 0.3 deg, width 0.83 m (58 points); moved 0.669 m forward, +0.402 m sideways
+  [DROPPED] item_2 [waste_carton] released; simulator: fell from z=0.27 to (8.81, 0.31, 0.07)
+  [ITEM] object 2: paper (99%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 4 at (7.66, -1.98) in Room F
+  [IDENTIFY] object 4, view 1: plastic 100%, 116 x 45 x 43 mm
+  [PICK] object 4 (plastic), 2.5 N per finger, attempt 1
+  [PICKED] item_4 [waste_bottle] grasped (camera fix moved the target 3 + 1 mm, face yaw -29 deg); finger gap 45.5 mm, grip force 2.5/2.5 N measured after the lift (target 2.5 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.182 m
+  [NAV_TO_STATION] compartment PLASTIC
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.935 m ahead, slope 0.1 deg, width 0.82 m (58 points); moved 0.670 m forward, +0.158 m sideways
+  [DROPPED] item_4 [waste_bottle] released; simulator: fell from z=0.27 to (8.83, 0.11, 0.03)
+  [ITEM] object 4: plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+  [APPROACH_OBJECT] object 1 at (6.29, -3.48) in Room F
+  [IDENTIFY] object 1, view 1: other 100%, 40 x 40 x 38 mm
+  [ITEM] object 1: not one of my four kinds of waste (100%)
+  [APPROACH_OBJECT] object 5 at (4.21, -3.00) in Room F
+  [IDENTIFY] object 5, view 1: metal 99%, 79 x 46 x 45 mm
+  [PICK] object 5 (metal), 3.0 N per finger, attempt 1
+  [PICKED] item_5 [waste_can] grasped (camera fix moved the target 1 + 0 mm, face yaw 49 deg); finger gap 47.4 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.185 m
+  [NAV_TO_STATION] compartment METAL
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.955 m ahead, slope 0.3 deg, width 0.83 m (57 points); moved 0.690 m forward, -0.043 m sideways
+  [DROPPED] item_5 [waste_can] released; simulator: fell from z=0.27 to (8.82, -0.11, 0.03)
+  [ITEM] object 5: metal (99%) -> compartment METAL; camera sees it in the compartment
+  [APPROACH_OBJECT] object 7 at (7.69, -5.26) in Room F
+  [IDENTIFY] object 7, view 1: paper 100%, 50 x 43 x 37 mm
+  [PICK] object 7 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_7 [waste_paper] grasped (camera fix moved the target 0 + 1 mm, face yaw 36 deg); finger gap 46.3 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.186 m
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.954 m ahead, slope 0.2 deg, width 0.84 m (58 points); moved 0.689 m forward, +0.369 m sideways
+  [DROPPED] item_7 [waste_paper] released; simulator: fell from z=0.27 to (8.82, 0.31, 0.11)
+  [ITEM] object 7: paper (100%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 3 at (5.49, -5.39) in Room F
+  [IDENTIFY] object 3, view 1: metal 99%, 54 x 54 x 34 mm
+  [PICK] object 3 (metal), 3.0 N per finger, attempt 1
+  [PICKED] item_3 [waste_tin] grasped (camera fix moved the target 0 + 0 mm, face yaw -39 deg); finger gap 54.4 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.185 m
+  [NAV_TO_STATION] compartment METAL
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.975 m ahead, slope 0.2 deg, width 0.81 m (55 points); moved 0.710 m forward, -0.043 m sideways
+  [DROPPED] item_3 [waste_tin] released; simulator: fell from z=0.27 to (8.82, -0.10, 0.08)
+  [ITEM] object 3: metal (99%) -> compartment METAL; camera sees it in the compartment
+  [APPROACH_OBJECT] object 6 at (3.91, -5.20) in Room F
+  [IDENTIFY] object 6, view 1: glass 86%, 52 x 52 x 51 mm
+  [PICK] object 6 (glass), 5.0 N per finger, attempt 1
+  [PICKED] item_6 [waste_jar] grasped (camera fix moved the target 0 + 1 mm, face yaw 21 deg); finger gap 54.2 mm, grip force 5.0/5.0 N measured after the lift (target 5.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.185 m
+  [NAV_TO_STATION] compartment GLASS
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.961 m ahead, slope 0.3 deg, width 0.84 m (57 points); moved 0.696 m forward, -0.253 m sideways
+  [DROPPED] item_6 [waste_jar] released; simulator: fell from z=0.27 to (8.82, -0.31, 0.08)
+  [ITEM] object 6: glass (86%) -> compartment GLASS; camera sees it in the compartment
+  [DONE] Room F: 100% of the floor seen (25.9 m2), 0.1 m2 left near (7.3, -1.2), hidden behind or inside furniture. 7 small objects found. Sorted 6: 2 paper, 2 metal, 1 plastic, 1 glass. Not taken: (6.28, -3.48): not one of my four kinds of waste (100%). Took 2652 s.
+  OK: Room F: 100% of the floor seen (25.9 m2), 0.1 m2 left near (7.3, -1.2), hidden behind or inside furniture. 7 small objects found. Sorted 6: 2 paper, 2 metal, 1 plastic, 1 glass. Not taken: (6.28, -3.48): not one of my four kinds of waste (100%). Took 2652 s.
+
+# sorting_check.py. (The flagon and the tube were sorted in the Room C mission before.)
+waste_can      metal     true: compartment metal    RIGHT robot: sorted metal (99%) -> compartment METAL; camera sees it in the compartment
+waste_bottle   plastic   true: compartment plastic  RIGHT robot: sorted plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+waste_carton   cardboard true: compartment paper    RIGHT robot: sorted paper (99%) -> compartment PAPER; camera sees it in the compartment
+waste_jar      glass     true: compartment glass    RIGHT robot: sorted glass (86%) -> compartment GLASS; camera sees it in the compartment
+waste_paper    paper     true: compartment paper    RIGHT robot: sorted paper (100%) -> compartment PAPER; camera sees it in the compartment
+waste_tin      metal     true: compartment metal    RIGHT robot: sorted metal (99%) -> compartment METAL; camera sees it in the compartment
+waste_flask    plastic   true: Room C               -     robot: not in the report
+waste_flagon   glass     true: compartment glass    RIGHT robot: not in the report
+waste_tube     cardboard true: compartment paper    RIGHT robot: not in the report
+also reported at (6.278, -3.48): left: not one of my four kinds of waste (100%)   [truth: green_box_f]
+8 items in the right compartment, 0 in a wrong one

@@ -11,8 +11,6 @@ import argparse
 import json
 import math
 import os
-import re
-import subprocess
 
 import rclpy
 from action_msgs.msg import GoalStatus
@@ -23,6 +21,8 @@ from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, DurabilityPolicy
 
+from amr_demo import gz_truth as gz
+
 OUT = os.environ.get('AMR_OUT') or os.path.abspath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'test_output'))
 STATUS = {GoalStatus.STATUS_SUCCEEDED: 'SUCCEEDED', GoalStatus.STATUS_ABORTED: 'ABORTED',
@@ -30,11 +30,7 @@ STATUS = {GoalStatus.STATUS_SUCCEEDED: 'SUCCEEDED', GoalStatus.STATUS_ABORTED: '
 
 
 def gz_truth(model='amr'):
-    out = subprocess.run(['gz', 'model', '-m', model, '-p'], capture_output=True,
-                         text=True, timeout=15).stdout
-    vals = [list(map(float, g.split())) for g in re.findall(r'\[([-0-9.e+ ]+)\]', out)
-            if len(g.split()) == 3]
-    (x, y, _), (_, _, yaw) = vals[-2], vals[-1]
+    x, y, _, yaw, _ = gz.poses()[model]
     return x, y, yaw
 
 

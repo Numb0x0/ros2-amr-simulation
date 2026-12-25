@@ -1,0 +1,15 @@
+# How the robot handles waste. Material and compartment come from the network and from the
+# station in rooms.yaml; this file holds what depends on the material.
+#
+# Grip force per finger: it has to carry the object, F >= m (g + a) S / (2 mu), with two fingers,
+# base acceleration a = 2 m/s2, friction mu = 0.4 (smooth surface, rubber pad) and safety S = 2:
+#   empty can or plastic bottle, 40 g     1.2 N
+#   small glass bottle, 110 g             3.2 N
+# and it must not crush it. The simulated items are rigid, so the crushing limit is NOT tested
+# here; on the real gripper start low and raise the force until the 3 cm test lift holds.
+grip_force_n:
+  paper: 2.0
+  plastic: 2.5
+  metal: 3.0
+  glass: 5.0
+max_width_m: 0.058      # shorter side; the pads open 68 mm, 5 mm to spare on both sides

@@ -13,6 +13,9 @@ Intents
                     "find the red object"                   (room None: search the building)
     explore         "explore Room A", "explore all rooms"   (look at all floor, report what
                     was seen, what is left and which objects are there; rooms = list)
+    sort            "sort the waste in Room F", "clean Room C", "collect the plastic in Room F"
+                    (find everything small, name its material, put it into the compartments;
+                    only = list of materials or None; pick False for "what waste is in Room F?")
     inspect         "go to Room D and inspect for animals"  (navigate, scan, report hazards)
     navigate        "go to Room A"
     home            "return to the home position"
@@ -46,6 +49,11 @@ PICK = r'(?:pick|grab|fetch|take|get|bring|carry|collect|deliver|transport|move)
 FIND = r'(?:find|locate|search|look\s+for|identify|detect|where\s+is)'
 INSPECT = r'(?:inspect|scan|survey|check|examine|patrol)'
 EXPLORE = r'(?:explore|cover|sweep)'
+WASTE = r'(?:waste|trash|garbage|rubbish|litter|recyclables?|recycling)'
+SORT = r'(?:sort|segregate|separate|recycle|clean|tidy|collect|pick|gather|clear|remove|dispose)'
+MATERIALS = {'paper': 'paper', 'cardboard': 'paper', 'carton': 'paper', 'plastic': 'plastic',
+             'metal': 'metal', 'can': 'metal', 'tin': 'metal', 'aluminium': 'metal',
+             'aluminum': 'metal', 'glass': 'glass'}
 EVERYWHERE = r'(?:all|whole|every|entire|everywhere|building|rooms)'
 
 
@@ -126,6 +134,23 @@ def parse(text, semantics):
     has_deliver = re.search(rf'\b{DELIVER}\b', t) is not None
     has_find = re.search(rf'\b{FIND}\b', t) is not None
     has_inspect = re.search(rf'\b{INSPECT}\b', t) is not None
+
+    # ---- waste: sort it, or only find out what there is
+    material = list(dict.fromkeys(MATERIALS[w] for w in MATERIALS
+                                  if re.search(rf'\b{w}s?\b', t)))
+    if not colours and (re.search(rf'\b{WASTE}\b', t) or
+                        (material and re.search(rf'\b(?:{SORT}|{FIND})\b', t)) or
+                        re.search(r'\b(?:clean|tidy)\b', t)):
+        named = list(dict.fromkeys(r for _, r, _ in mentions))
+        if not named and not re.search(rf'\b{EVERYWHERE}\b', t):
+            raise ParseError('in which room? (e.g. "sort the waste in Room F")')
+        if any(role == 'dest' for _, _, role in mentions):
+            raise ParseError('waste goes to the sorting station, not to another room '
+                             '(e.g. "sort the waste in Room F")')
+        ask = re.search(rf'\b(?:what|which|{FIND}|{INSPECT}|list|show)\b', t) is not None
+        act = re.search(rf'\b{SORT}\b', t) is not None
+        return {'intent': 'sort', 'rooms': named or sorted(rooms), 'only': material or None,
+                'pick': act or not ask, **base}
 
     # ---- look at all floor of one or more rooms
     if re.search(rf'\b{EXPLORE}\b', t) and not colours and not has_inspect:
@@ -211,5 +236,5 @@ def parse(text, semantics):
         return {'intent': 'navigate', 'destination_room': mentions[-1][1], **base}
 
     raise ParseError('I did not understand that. Examples: "go to Room C", "pick up the red '
-                     'object from Room B and deliver it to Room E", "explore Room A", '
-                     '"inspect Room D", "where are you", "stop"')
+                     'object from Room B and deliver it to Room E", "sort the waste in Room F", '
+                     '"explore Room A", "inspect Room D", "where are you", "stop"')

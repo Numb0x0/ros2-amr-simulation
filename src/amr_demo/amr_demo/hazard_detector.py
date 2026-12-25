@@ -13,12 +13,13 @@ Per frame (at most `max_rate_hz`):
 
 Publishes
   /safety/detections   std_msgs/String JSON  {stamp, frame_ok, detections:[{label,
-                       confidence, range_m, bearing_deg, map:[x,y]|null, box:[x,y,w,h]}]}
+                       confidence, range_m, bearing_deg, size_m:[w,h]|null,
+                       map:[x,y]|null, box:[x,y,w,h]}]}
                        published for every processed frame (an empty list = nothing seen
                        in THIS frame; it does not mean the room is clear)
   /safety/debug_image  sensor_msgs/Image     boxes and labels
-  /safety/looked       sensor_msgs/Image     reduced depth image of this frame, only while an
-                       inspection keeps track of the floor (floor_watch.py)
+  /safety/looked       sensor_msgs/Image     reduced depth image of this frame, for
+                       the map of the floor already seen (floor_watch.py)
 Extending to other hazards: add COCO class names to `hazard_classes` (e.g. person) or
 swap the model file for one trained on other classes; the message format stays the same.
 """
@@ -166,7 +167,9 @@ class HazardDetector(Node):
             u, v = (x0 + x1) / 2.0, (y0 + y1) / 2.0
             d = {'label': label, 'confidence': round(conf, 2), 'range_m': None,
                  'bearing_deg': round(-math.degrees(math.atan2(u - k[2], k[0])), 1),
-                 'map': None, 'box': [x0, y0, x1 - x0, y1 - y0]}
+                 'map': None, 'box': [x0, y0, x1 - x0, y1 - y0],
+                 'size_m': rng and [round((x1 - x0) * rng / k[0], 2),
+                                    round((y1 - y0) * rng / k[4], 2)]}
             if rng is not None and rng < self.get_parameter('max_range_m').value:
                 q = PointStamped()
                 q.header = rgb_msg.header

@@ -1,0 +1,26 @@
+# 25 Dec 2026
+## hand_room_test.py with the final code
+1 post on one side: taken, largest force 3.0 N
+   waste_tin [waste_tin] grasped (camera fix moved the target 0 + 0 mm, face yaw -5 deg, hand turned by 90 deg, something stands beside the object); finger gap 54.7 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 22 mm, then simulator lock for the carry; carried at z=0.187 m
+2 posts on both sides: not taken, largest force 0.0 N, tin moved 0 mm
+   no room for the hand: something 60 mm high is beside it
+3 post that the camera may not report: not taken, largest force 42.1 N, hand 1.3 mm lower than at first contact, tin moved 0 mm
+   a finger came down on something, stopped
+PASS
+
+## The same test with the first version of the stop: it only cancelled the ExecuteTrajectory goal.
+## (Case 3: the hand went on for 46 mm. The test then still said PASS; now it needs less than 5 mm.)
+1 post on one side: taken, largest force 3.0 N
+   waste_tin [waste_tin] grasped (camera fix moved the target 0 + 0 mm, face yaw 86 deg, hand turned by 90 deg, something stands beside the object); finger gap 54.7 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 22 mm, then simulator lock for the carry; carried at z=0.184 m
+2 posts on both sides: not taken, largest force 0.0 N, tin moved 0 mm
+   no room for the hand: something 60 mm high is beside it
+3 post that the camera may not report: not taken, largest force 47.6 N, hand 45.5 mm lower than at first contact, tin moved 0 mm
+   a finger came down on something, stopped
+PASS
+
+## estop_arm_test.py with the final code
+stopped in the middle: True, "arm stopped by the emergency stop"
+  at rest 0 ms after the stop, 0.0 deg further
+new command while stopped: refused=True, arm moved 0.0 deg
+after "resume": reached=True
+PASS

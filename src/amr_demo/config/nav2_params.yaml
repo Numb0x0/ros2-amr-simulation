@@ -1,10 +1,14 @@
 amcl:
   ros__parameters:
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
+    # Noise of the wheel odometry. These are variances: the error per metre (or rad) is their
+    # square root. The usual 0.2 means 45 % of the way, and the laser could then pull the pose
+    # 0.35 m away where the map had gaps. Ours errs by 1 % in the simulation; 10 % leaves
+    # room for the slip of real mecanum wheels. Measure it again on the real robot.
+    alpha1: 0.01     # rotation from rotation: 10 %
+    alpha2: 0.004    # rotation from translation: 3.6 deg per metre
+    alpha3: 0.01     # forward from translation: 10 %
+    alpha4: 0.001    # translation from rotation: 3 cm per rad
+    alpha5: 0.01     # sideways from translation: 10 %
     base_frame_id: "base_footprint"   # ground-projection frame; base_link (z=0.075) lifted the map frame 7.5 cm
     set_initial_pose: true
     initial_pose:
@@ -157,11 +161,15 @@ controller_server:
         enabled: true
         cost_power: 1
         cost_weight: 4.0
+      # Closer to the goal than this (straight line), GoalCritic pulls straight at it and
+      # PathFollowCritic is switched off. With the default 1.4 m the robot stood still for
+      # minutes 1.1 m from a goal that lay behind the corner of a cabinet: the straight line
+      # led into the cabinet and nothing pulled along the path any more.
       GoalCritic:
         enabled: true
         cost_power: 1
         cost_weight: 5.0
-        threshold_to_consider: 1.4
+        threshold_to_consider: 0.5
       GoalAngleCritic:
         enabled: false   # the shim turns to the goal heading; two controllers for it made the robot swerve
         cost_power: 1
@@ -196,7 +204,7 @@ controller_server:
         cost_power: 1
         cost_weight: 5.0
         offset_from_furthest: 5
-        threshold_to_consider: 1.4
+        threshold_to_consider: 0.5
       PathAngleCritic:
         enabled: true
         cost_power: 1
@@ -222,12 +230,16 @@ local_costmap:
       height: 3
       resolution: 0.05
       robot_radius: 0.29   # CAD chassis corner 0.264 m from base_footprint + arm tuck pose
-      plugins: ["voxel_layer", "inflation_layer"]
-      filters: ["keepout_filter"]
-      keepout_filter:              # no-go zones around small objects the lidar passes over (floor_watch.py)
-        plugin: "nav2_costmap_2d::KeepoutFilter"
-        enabled: True
-        filter_info_topic: "/costmap_filter_info"
+      use_maximum: True    # layers add to each other; the default lets a later layer overwrite an earlier one
+      plugins: ["voxel_layer", "low_objects_layer", "inflation_layer"]
+      # Small objects that the lidar passes over (floor_watch.py). A layer below the inflation, not
+      # a keepout filter: filters come after the inflation, and a ring of cost 99 in the mask is
+      # 251 in the costmap, which the planner still drives through when there is no other way.
+      low_objects_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        enabled: True              # False when Nav2 runs without the mission executive
+        map_topic: "/coverage/low_objects"
+        map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 6.0   # steep: keeps a push off the walls, but a 0.7 m gap stays cheap enough to use
@@ -267,12 +279,16 @@ global_costmap:
       robot_radius: 0.29   # CAD chassis corner 0.264 m from base_footprint + arm tuck pose
       resolution: 0.05
       track_unknown_space: true
-      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
-      filters: ["keepout_filter"]
-      keepout_filter:              # no-go zones around small objects the lidar passes over (floor_watch.py)
-        plugin: "nav2_costmap_2d::KeepoutFilter"
-        enabled: True
-        filter_info_topic: "/costmap_filter_info"
+      use_maximum: True    # layers add to each other; the default lets a later layer overwrite an earlier one
+      plugins: ["static_layer", "obstacle_layer", "low_objects_layer", "inflation_layer"]
+      # Small objects that the lidar passes over (floor_watch.py). A layer below the inflation, not
+      # a keepout filter: filters come after the inflation, and a ring of cost 99 in the mask is
+      # 251 in the costmap, which the planner still drives through when there is no other way.
+      low_objects_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        enabled: True              # False when Nav2 runs without the mission executive
+        map_topic: "/coverage/low_objects"
+        map_subscribe_transient_local: True
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True

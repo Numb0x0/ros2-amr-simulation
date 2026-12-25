@@ -90,6 +90,16 @@ objects:          # SIMULATION GROUND TRUTH. Used only (a) by the test verifier 
     room: F
     size: [0.04, 0.04, 0.04]
     initial_pose: [6.3, -3.5, 0.020]
+waste_items:      # SIMULATION GROUND TRUTH, used like `objects` above
+  waste_can: {family: can, material: metal, compartment: metal, room: F, size: [0.079, 0.047, 0.047], initial_pose: [4.2, -3.0, 0.6]}
+  waste_bottle: {family: bottle, material: plastic, compartment: plastic, room: F, size: [0.116, 0.046, 0.046], initial_pose: [7.7, -2.0, -0.4]}
+  waste_carton: {family: carton, material: cardboard, compartment: paper, room: F, size: [0.070, 0.054, 0.046], initial_pose: [5.3, -4.4, 1.1]}
+  waste_jar: {family: jar, material: glass, compartment: glass, room: F, size: [0.054, 0.054, 0.053], initial_pose: [3.9, -5.2, 0.0]}
+  waste_paper: {family: paper_ball, material: paper, compartment: paper, room: F, size: [0.051, 0.045, 0.040], initial_pose: [7.7, -5.3, 2.0]}
+  waste_tin: {family: tin, material: metal, compartment: metal, room: F, size: [0.054, 0.054, 0.037], initial_pose: [5.5, -5.4, 0.3]}
+  waste_flask: {family: flask, material: plastic, compartment: plastic, room: C, size: [0.114, 0.046, 0.039], initial_pose: [3.9, 2.6, 0.9]}
+  waste_flagon: {family: flagon, material: glass, compartment: glass, room: C, size: [0.127, 0.043, 0.043], initial_pose: [8.2, 2.4, -1.0]}
+  waste_tube: {family: tube, material: cardboard, compartment: paper, room: C, size: [0.085, 0.043, 0.038], initial_pose: [5.6, 4.9, 0.2]}
 hazards:          # SIMULATION GROUND TRUTH for the test verifier only
   d_horse_1: {kind: horse, room: D, pose: [-7.7, -4.0]}
   d_horse_2: {kind: horse, room: D, pose: [-4.4, -3.9]}
@@ -103,4 +113,19 @@ surfaces:         # static furniture from the building plan (like the map)
     place_point: [0.0, -4.560, 0.170]
     approach_pose: [0.0, -4.225, -1.5708]   # x, y, yaw
     pre_approach_pose: [0.0, -3.575, -1.5708]   # edge 0.74 m from the lidar (min range 0.45)
+station:          # sorting station (building plan), approached along +x
+    gz_name: sorting_station
+    front_x: 8.7
+    centre_y: 0.0
+    width: 0.850
+    depth: 0.220
+    rim_height: 0.2
+    pre_approach_pose: [7.785, 0.0, 0.0]   # x, y, yaw; the front is 0.73 m from the lidar
+    compartments:     # distance to the left of the centre line (m)
+      paper: 0.315
+      plastic: 0.105
+      metal: -0.105
+      glass: -0.315
+    streams:          # material -> compartment (paper and cardboard are recycled together)
+      {paper: paper, cardboard: paper, plastic: plastic, metal: metal, glass: glass}
 spawn: [0.0, 0.0, 0.0]

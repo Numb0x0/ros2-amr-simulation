@@ -79,8 +79,10 @@ def generate_launch_description():
 
     def spawner(name):
         return Node(package='controller_manager', executable='spawner', output='screen',
+                    # switch timeout: on a busy computer the simulation is slow at first; with
+                    # the default of 5 s the arm once stayed switched off for the whole run
                     arguments=[name, '--controller-manager', '/controller_manager',
-                               '--controller-manager-timeout', '60'],
+                               '--controller-manager-timeout', '60', '--switch-timeout', '60'],
                     condition=IfCondition(has_arm))
 
     controllers = RegisterEventHandler(OnProcessExit(

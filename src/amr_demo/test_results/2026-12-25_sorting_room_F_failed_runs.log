@@ -1,0 +1,160 @@
+# Two earlier runs of "Sort the waste in Room F" that did not finish. 2-core x86-64 machine without GPU, ROS 2 Jazzy from RoboStack, simulation at about 30 % of real time
+
+## Run 1: 4 items sorted, then a finger came down on a food tin with 42 N. Stopped by hand.
+## Cause: box-shaped collision model of a round tin. Fixed: cylinder, and the hand stops at 4 N on its way down.
+> Sort the waste in Room F
+  [PARSING] Sort the waste in Room F
+  [PARSED] {"intent": "sort", "rooms": ["F"], "only": null, "pick": true}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for waste in Room F
+  [SEARCH] Room F: 36% of the floor seen; look towards -15 deg, expecting 2.6 m2 of new floor
+  [SEARCH] Room F: 47% of the floor seen; look towards 0 deg, expecting 0.7 m2 of new floor
+  [SEARCH] Room F: 49% of the floor seen; look towards 165 deg, expecting 2.6 m2 of new floor
+  [SEARCH] Room F: 60% of the floor seen; drive to (5.7, -2.7), look towards -150 deg, expecting 3.1 m2 of new floor
+  [SEARCH] Room F: 74% of the floor seen; drive to (5.1, -3.5), look towards -120 deg, expecting 1.5 m2 of new floor
+  [SEARCH] Room F: 82% of the floor seen; drive to (6.3, -4.2), look towards -30 deg, expecting 2.1 m2 of new floor
+  [SEARCH] Room F: 94% of the floor seen; look towards 120 deg, expecting 0.3 m2 of new floor
+  [SEARCH] Room F: 95% of the floor seen; drive to (6.0, -5.4), look towards 0 deg, expecting 0.5 m2 of new floor
+  [SEARCH] Room F: 98% of the floor seen; drive to (6.7, -3.6), look towards 60 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 99% of the floor seen; drive to (5.4, -1.7), look towards -165 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 99% of the floor seen after 11 views; no view would show more
+  [FOUND] 7 small objects: (6.28, -3.49), (5.29, -4.39), (5.48, -5.39), (7.67, -2.00), (4.19, -2.99), (3.89, -5.19), (7.68, -5.28)
+  [APPROACH_OBJECT] object 5 at (4.19, -2.99) in Room F
+  [IDENTIFY] object 5, view 1: metal 99%, 79 x 46 x 45 mm
+  [PICK] object 5 (metal), 3.0 N per finger, attempt 1
+  [PICKED] item_5 [waste_can] grasped (camera fix moved the target 1 + 0 mm, face yaw -52 deg); finger gap 47.4 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m
+  [NAV_TO_STATION] compartment METAL
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.971 m ahead, slope 0.2 deg, width 0.83 m (56 points); moved 0.706 m forward, -0.052 m sideways
+  [DROPPED] item_5 [waste_can] released; simulator: fell from z=0.27 to (8.83, -0.10, 0.03)
+  [ITEM] object 5: metal (99%) -> compartment METAL; camera sees it in the compartment
+  [APPROACH_OBJECT] object 4 at (7.67, -2.00) in Room F
+  [IDENTIFY] object 4, view 1: plastic 100%, 116 x 44 x 43 mm
+  [PICK] object 4 (plastic), 2.5 N per finger, attempt 1
+  [PICKED] item_4 [waste_bottle] grasped (camera fix moved the target 1 + 3 mm, face yaw -28 deg); finger gap 45.5 mm, grip force 2.5/2.5 N measured after the lift (target 2.5 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.182 m
+  [NAV_TO_STATION] compartment PLASTIC
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.951 m ahead, slope 0.2 deg, width 0.84 m (58 points); moved 0.686 m forward, +0.159 m sideways
+  [DROPPED] item_4 [waste_bottle] released; simulator: fell from z=0.27 to (8.83, 0.09, 0.03)
+  [ITEM] object 4: plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+  [APPROACH_OBJECT] object 1 at (6.28, -3.50) in Room F
+  [IDENTIFY] object 1, view 1: other 100%, 40 x 40 x 38 mm
+  [ITEM] object 1: not one of my four kinds of waste (100%)
+  [APPROACH_OBJECT] object 2 at (5.29, -4.39) in Room F
+  [IDENTIFY] object 2, view 1: paper 99%, 69 x 54 x 39 mm
+  [PICK] object 2 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_2 [waste_carton] grasped (camera fix moved the target 0 + 0 mm, face yaw -13 deg); finger gap 53.9 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.187 m (result via /manipulation/status)
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.959 m ahead, slope 0.1 deg, width 0.83 m (57 points); moved 0.694 m forward, +0.394 m sideways
+  [DROPPED] item_2 [waste_carton] released; simulator: fell from z=0.27 to (8.82, 0.31, 0.03)
+  [ITEM] object 2: paper (99%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 7 at (7.68, -5.28) in Room F
+  [IDENTIFY] object 7, view 1: paper 100%, 50 x 44 x 37 mm
+  [PICK] object 7 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_7 [waste_paper] grasped (camera fix moved the target 0 + 1 mm, face yaw 35 deg); finger gap 46.1 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.949 m ahead, slope 0.3 deg, width 0.84 m (58 points); moved 0.684 m forward, +0.369 m sideways
+  [DROPPED] item_7 [waste_paper] released; simulator: fell from z=0.27 to (8.82, 0.32, 0.08)
+  [ITEM] object 7: paper (100%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 3 at (5.50, -5.39) in Room F
+  [IDENTIFY] object 3, view 1: metal 99%, 54 x 54 x 35 mm
+  [PICK] object 3 (metal), 3.0 N per finger, attempt 1
+  [PICK_RETRY] grasp missed: over-force fault (peak 41.9 N)
+  [PICK] object 3 (metal), 3.0 N per finger, attempt 2
+
+## Run 2: 3 items sorted, then the mission node died while driving to the next one.
+## Cause: a subscription was destroyed while the executor was building its wait set. Fixed: none is destroyed any more.
+> Sort the waste in Room F
+  [PARSING] Sort the waste in Room F
+  [PARSED] {"intent": "sort", "rooms": ["F"], "only": null, "pick": true}
+  [ARM] camera to the survey pose
+  [NAV_TO_SOURCE] Room F
+  [NAVIGATING] to the Room F door (6.0, 0.0)
+  [NAVIGATING] goal (6.0, -2.2)
+  [SEARCH] looking for waste in Room F
+  [SEARCH] Room F: 35% of the floor seen; look towards -15 deg, expecting 2.6 m2 of new floor
+  [SEARCH] Room F: 46% of the floor seen; look towards 0 deg, expecting 0.7 m2 of new floor
+  [SEARCH] Room F: 49% of the floor seen; look towards 165 deg, expecting 2.4 m2 of new floor
+  [SEARCH] Room F: 59% of the floor seen; drive to (5.7, -2.7), look towards -150 deg, expecting 3.0 m2 of new floor
+  [SEARCH] Room F: 74% of the floor seen; drive to (5.1, -3.5), look towards -120 deg, expecting 1.6 m2 of new floor
+  [SEARCH] Room F: 81% of the floor seen; drive to (6.3, -4.2), look towards -30 deg, expecting 2.3 m2 of new floor
+  [SEARCH] Room F: 94% of the floor seen; look towards 120 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 96% of the floor seen; drive to (6.0, -5.4), look towards 0 deg, expecting 0.5 m2 of new floor
+  [SEARCH] Room F: 98% of the floor seen; drive to (6.7, -3.7), look towards 90 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 99% of the floor seen; drive to (5.7, -1.8), look towards -180 deg, expecting 0.2 m2 of new floor
+  [SEARCH] Room F: 99% of the floor seen after 11 views; no view would show more
+  [FOUND] 7 small objects: (6.29, -3.48), (5.30, -4.38), (5.51, -5.38), (7.66, -1.97), (4.19, -2.98), (3.92, -5.20), (7.72, -5.26)
+  [APPROACH_OBJECT] object 1 at (6.29, -3.48) in Room F
+  [IDENTIFY] object 1, view 1: other 100%, 40 x 40 x 38 mm
+  [ITEM] object 1: not one of my four kinds of waste (100%)
+  [APPROACH_OBJECT] object 2 at (5.30, -4.39) in Room F
+  [IDENTIFY] object 2, view 1: paper 99%, 69 x 54 x 39 mm
+  [PICK] object 2 (paper), 2.0 N per finger, attempt 1
+  [PICKED] item_2 [waste_carton] grasped (camera fix moved the target 0 + 0 mm, face yaw -12 deg); finger gap 53.9 mm, grip force 2.0/2.0 N measured after the lift (target 2.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.186 m
+  [NAV_TO_STATION] compartment PAPER
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.965 m ahead, slope 0.3 deg, width 0.82 m (56 points); moved 0.700 m forward, +0.367 m sideways
+  [DROPPED] item_2 [waste_carton] released; simulator: fell from z=0.27 to (8.82, 0.30, 0.03)
+  [ITEM] object 2: paper (99%) -> compartment PAPER; camera sees it in the compartment
+  [APPROACH_OBJECT] object 4 at (7.66, -1.97) in Room F
+  [IDENTIFY] object 4, view 1: plastic 100%, 116 x 45 x 43 mm
+  [PICK] object 4 (plastic), 2.5 N per finger, attempt 1
+  [PICKED] item_4 [waste_bottle] grasped (camera fix moved the target 1 + 0 mm, face yaw -28 deg); finger gap 45.5 mm, grip force 2.5/2.5 N measured after the lift (target 2.5 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.183 m
+  [NAV_TO_STATION] compartment PLASTIC
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.993 m ahead, slope 0.2 deg, width 0.83 m (55 points); moved 0.728 m forward, +0.169 m sideways
+  [DROPPED] item_4 [waste_bottle] released; simulator: fell from z=0.27 to (8.83, 0.11, 0.03)
+  [ITEM] object 4: plastic (100%) -> compartment PLASTIC; camera sees it in the compartment
+  [APPROACH_OBJECT] object 5 at (4.19, -2.99) in Room F
+  [IDENTIFY] object 5, view 1: metal 99%, 79 x 46 x 45 mm
+  [PICK] object 5 (metal), 3.0 N per finger, attempt 1
+  [PICKED] item_5 [waste_can] grasped (camera fix moved the target 1 + 0 mm, face yaw 51 deg); finger gap 47.4 mm, grip force 3.0/3.0 N measured after the lift (target 3.0 N, safe limit 6 N), friction lift 30 mm, then simulator lock for the carry; carried at z=0.184 m
+  [NAV_TO_STATION] compartment METAL
+  [NAVIGATING] out of Room F (6.0, 0.0)
+  [NAVIGATING] goal (7.8, 0.0)
+  [DOCK] lidar fit of the station front
+  [ALIGNED] edge 0.936 m ahead, slope 0.3 deg, width 0.84 m (59 points); moved 0.671 m forward, -0.044 m sideways
+  [DROPPED] item_5 [waste_can] released; simulator: fell from z=0.27 to (8.83, -0.09, 0.03)
+  [ITEM] object 5: metal (99%) -> compartment METAL; camera sees it in the compartment
+  [APPROACH_OBJECT] object 7 at (7.72, -5.26) in Room F
+
+[mission_executive-25] Traceback (most recent call last):
+[mission_executive-25]   File "<workspace>/install/amr_demo/lib/amr_demo/mission_executive", line 33, in <module>
+[mission_executive-25]     sys.exit(load_entry_point('amr-demo', 'console_scripts', 'mission_executive')())
+[mission_executive-25]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[mission_executive-25]   File "<workspace>/build/amr_demo/amr_demo/mission_executive.py", line 1395, in main
+[mission_executive-25]     ex.spin()
+[mission_executive-25]   File "<ros>/lib/python3.12/site-packages/rclpy/executors.py", line 359, in spin
+[mission_executive-25]     self._spin_once_impl()
+[mission_executive-25]   File "<ros>/lib/python3.12/site-packages/rclpy/executors.py", line 991, in _spin_once_impl
+[mission_executive-25]     handler, entity, node = self.wait_for_ready_callbacks(
+[mission_executive-25]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[mission_executive-25]   File "<ros>/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+[mission_executive-25]     return next(self._cb_iter)
+[mission_executive-25]            ^^^^^^^^^^^^^^^^^^^
+[mission_executive-25]   File "<ros>/lib/python3.12/site-packages/rclpy/executors.py", line 778, in _wait_for_ready_callbacks
+[mission_executive-25]     waitable.add_to_wait_set(wait_set)
+[mission_executive-25]   File "<ros>/lib/python3.12/site-packages/rclpy/event_handler.py", line 124, in add_to_wait_set
+[mission_executive-25]     with self.__event:
+[mission_executive-25]          ^^^^^^^^^^^^
+[mission_executive-25] rclpy._rclpy_pybind11.InvalidHandle: cannot use Destroyable because destruction was requested
+[move_group-24] [INFO] [1798141787.563529850] [move_group.moveit.moveit.ros.move_group.move_action]: MoveGroupMoveAction: Received request
+[move_group-24] [INFO] [1798141787.563768449] [move_group.moveit.moveit.ros.move_group.move_action]: executing..
+[move_group-24] [INFO] [1798141787.563891954] [move_group.moveit.moveit.ros.move_group.move_action]: Combined planning and execution request received for MoveGroup action. Forwarding to planning and execution pipeline.
