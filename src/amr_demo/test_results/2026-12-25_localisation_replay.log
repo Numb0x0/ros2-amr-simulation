@@ -1,0 +1,10 @@
+# One recorded drive ("Sort the waste in Room C", 25 Dec 2026, 493 s) played back into AMCL four times at 2x speed.
+# Error of the estimated position against Gazebo's true one at the same time stamp (m)
+# noise 45 % per metre: alpha1..5 = 0.2.  noise 10 %: 0.01 / 0.004 / 0.01 / 0.001 / 0.01
+map                      noise   whole drive            Room C                 behind the cabinets
+                                 median  95 %   max     median  95 %   max     median  95 %   max
+old (39 % of C missing)  45 %    0.08    1.40   2.42    0.14    1.40   2.42    0.69    2.17   2.42
+old                      10 %    0.07    0.19   0.22    0.11    0.20   0.22    0.15    0.20   0.22
+new (4 % missing)        45 %    0.10    0.16   0.24    0.10    0.17   0.24    0.15    0.21   0.24
+new                      10 %    0.05    0.07   0.08    0.06    0.07   0.08    0.05    0.07   0.07
+odometry alone (simulated wheels, no slip): max 0.09

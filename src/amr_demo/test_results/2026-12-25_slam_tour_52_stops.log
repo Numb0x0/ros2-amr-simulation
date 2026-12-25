@@ -1,0 +1,74 @@
+# slam_map.sh, default tour, 25 Dec 2026. 2-core x86-64 machine without GPU, ROS 2 Jazzy from RoboStack, simulation at about 25 % of real time
+1
+bt: active [3]; slam nodes: 2
+{"goal": [3.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 18.2, "recoveries": 0, "truth": [2.905, 0.005, -0.03], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.095, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [6.0, 0.0, 1.57], "status": "SUCCEEDED", "sim_s": 10.1, "recoveries": 0, "truth": [5.919, 0.042, 1.428], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.091, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [6.1, 2.3, 2.4], "status": "SUCCEEDED", "sim_s": 7.6, "recoveries": 0, "truth": [6.049, 2.212, 2.238], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.102, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [3.9, 2.5, 1.57], "status": "SUCCEEDED", "sim_s": 8.4, "recoveries": 0, "truth": [3.977, 2.448, 1.711], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.092, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [3.8, 4.2, 0.5], "status": "SUCCEEDED", "sim_s": 6.4, "recoveries": 0, "truth": [3.788, 4.129, 0.636], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.072, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [5.1, 4.4, 0.0], "status": "SUCCEEDED", "sim_s": 5.4, "recoveries": 0, "truth": [5.028, 4.45, -0.14], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.088, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [6.5, 4.35, 0.0], "status": "SUCCEEDED", "sim_s": 5.6, "recoveries": 0, "truth": [6.434, 4.408, -0.128], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.088, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [7.4, 4.25, 0.0], "status": "SUCCEEDED", "sim_s": 3.9, "recoveries": 0, "truth": [7.317, 4.255, -0.129], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.083, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [8.4, 4.1, -1.57], "status": "SUCCEEDED", "sim_s": 5.5, "recoveries": 0, "truth": [8.343, 4.159, -1.427], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.082, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [8.35, 2.3, 3.14], "status": "SUCCEEDED", "sim_s": 7.9, "recoveries": 0, "truth": [8.292, 2.374, -2.969], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.094, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [6.0, 1.9, -1.57], "status": "SUCCEEDED", "sim_s": 7.4, "recoveries": 0, "truth": [6.064, 1.964, -1.768], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.091, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [6.0, -2.0, -1.0], "status": "SUCCEEDED", "sim_s": 10.3, "recoveries": 0, "truth": [5.98, -1.908, -1.162], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.094, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [7.8, -2.2, -1.57], "status": "SUCCEEDED", "sim_s": 7.8, "recoveries": 0, "truth": [7.702, -2.147, -1.407], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.112, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [7.85, -4.2, -1.57], "status": "SUCCEEDED", "sim_s": 7.4, "recoveries": 0, "truth": [7.86, -4.118, -1.584], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.083, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [8.1, -5.2, 3.14], "status": "SUCCEEDED", "sim_s": 7.1, "recoveries": 0, "truth": [7.985, -5.167, -3.025], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.12, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [7.5, -5.1, 2.4], "status": "SUCCEEDED", "sim_s": 2.5, "recoveries": 0, "truth": [7.554, -5.144, 2.556], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.07, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [6.3, -3.9, 3.14], "status": "SUCCEEDED", "sim_s": 57.1, "recoveries": 5, "truth": [6.256, -3.803, -2.99], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.107, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [5.6, -5.1, 3.14], "status": "SUCCEEDED", "sim_s": 8.0, "recoveries": 0, "truth": [5.508, -5.024, -2.995], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.119, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [3.9, -5.0, 1.57], "status": "SUCCEEDED", "sim_s": 6.6, "recoveries": 0, "truth": [3.961, -5.002, 1.726], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.061, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [3.9, -3.6, 3.14], "status": "SUCCEEDED", "sim_s": 6.2, "recoveries": 0, "truth": [3.912, -3.677, 2.964], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.078, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [2.2, -4.0, 3.14], "status": "SUCCEEDED", "sim_s": 6.8, "recoveries": 0, "truth": [2.273, -4.001, 3.012], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.073, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [1.5, -5.0, -1.57], "status": "SUCCEEDED", "sim_s": 6.0, "recoveries": 0, "truth": [1.527, -4.902, -1.734], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.102, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [1.3, -3.2, 2.4], "status": "SUCCEEDED", "sim_s": 8.9, "recoveries": 0, "truth": [1.335, -3.251, 2.244], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.062, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [0.0, -3.3, 3.14], "status": "SUCCEEDED", "sim_s": 5.5, "recoveries": 0, "truth": [0.073, -3.263, -3.112], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.082, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-1.5, -4.8, 3.14], "status": "SUCCEEDED", "sim_s": 7.7, "recoveries": 0, "truth": [-1.471, -4.689, -2.986], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.114, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-1.6, -2.2, 0.0], "status": "SUCCEEDED", "sim_s": 10.8, "recoveries": 0, "truth": [-1.562, -2.236, 0.162], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.052, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [0.0, -1.6, 1.57], "status": "SUCCEEDED", "sim_s": 6.2, "recoveries": 0, "truth": [-0.07, -1.641, 1.39], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.081, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [0.0, 0.0, 3.14], "status": "SUCCEEDED", "sim_s": 6.6, "recoveries": 0, "truth": [-0.008, -0.063, 2.956], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.064, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-3.0, 0.0, 3.14], "status": "SUCCEEDED", "sim_s": 8.0, "recoveries": 0, "truth": [-2.922, -0.001, 2.901], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.078, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-6.0, 0.0, -1.57], "status": "SUCCEEDED", "sim_s": 9.6, "recoveries": 0, "truth": [-5.926, 0.049, -1.736], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.089, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-6.1, -2.0, 3.14], "status": "SUCCEEDED", "sim_s": 7.3, "recoveries": 0, "truth": [-6.079, -1.869, -2.958], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.133, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-7.6, -3.0, -1.57], "status": "SUCCEEDED", "sim_s": 6.6, "recoveries": 0, "truth": [-7.553, -2.888, -1.754], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.122, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-8.2, -4.3, 0.0], "status": "SUCCEEDED", "sim_s": 7.1, "recoveries": 0, "truth": [-8.153, -4.182, -0.157], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.127, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-6.1, -4.2, 0.0], "status": "SUCCEEDED", "sim_s": 6.2, "recoveries": 0, "truth": [-6.205, -4.177, 0.148], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.108, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-4.6, -4.2, 1.57], "status": "SUCCEEDED", "sim_s": 6.5, "recoveries": 0, "truth": [-4.708, -4.183, 1.387], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.11, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-4.2, -2.4, 3.14], "status": "SUCCEEDED", "sim_s": 7.5, "recoveries": 0, "truth": [-4.268, -2.436, 2.975], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.077, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-6.0, -1.6, 1.57], "status": "SUCCEEDED", "sim_s": 6.6, "recoveries": 0, "truth": [-5.962, -1.625, 1.711], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.046, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-6.0, 0.0, 1.57], "status": "SUCCEEDED", "sim_s": 5.2, "recoveries": 0, "truth": [-6.022, -0.032, 1.524], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.039, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-6.0, 2.3, 3.14], "status": "SUCCEEDED", "sim_s": 8.1, "recoveries": 0, "truth": [-6.007, 2.268, 2.966], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.032, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-7.2, 3.2, 1.57], "status": "SUCCEEDED", "sim_s": 6.2, "recoveries": 0, "truth": [-7.132, 3.191, 1.702], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.069, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-7.6, 4.9, 0.0], "status": "SUCCEEDED", "sim_s": 7.4, "recoveries": 0, "truth": [-7.536, 4.886, 0.162], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.066, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-5.9, 4.9, -0.7], "status": "SUCCEEDED", "sim_s": 5.8, "recoveries": 0, "truth": [-5.97, 4.948, -0.539], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.085, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-5.3, 3.4, -0.7], "status": "SUCCEEDED", "sim_s": 6.0, "recoveries": 0, "truth": [-5.362, 3.514, -0.867], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.129, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-3.9, 2.3, 1.0], "status": "SUCCEEDED", "sim_s": 7.0, "recoveries": 0, "truth": [-3.976, 2.393, 0.845], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.12, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-3.6, 3.9, 0.0], "status": "SUCCEEDED", "sim_s": 6.9, "recoveries": 0, "truth": [-3.66, 3.885, 0.159], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.061, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-2.0, 3.9, 0.0], "status": "SUCCEEDED", "sim_s": 5.2, "recoveries": 0, "truth": [-2.075, 3.948, -0.161], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.089, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [-0.9, 4.6, 0.0], "status": "SUCCEEDED", "sim_s": 8.3, "recoveries": 0, "truth": [-0.809, 4.54, 0.145], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.109, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [0.7, 4.6, 0.0], "status": "SUCCEEDED", "sim_s": 5.0, "recoveries": 0, "truth": [0.634, 4.568, 0.174], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.074, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [2.4, 3.9, -1.57], "status": "SUCCEEDED", "sim_s": 8.4, "recoveries": 0, "truth": [2.324, 3.862, -1.431], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.085, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [2.3, 2.1, 3.14], "status": "SUCCEEDED", "sim_s": 7.6, "recoveries": 0, "truth": [2.256, 2.16, -3.004], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.074, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [0.3, 2.1, -1.57], "status": "SUCCEEDED", "sim_s": 8.0, "recoveries": 0, "truth": [0.37, 2.051, -1.74], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.085, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+{"goal": [0.0, 0.0, 0.0], "status": "SUCCEEDED", "sim_s": 8.2, "recoveries": 0, "truth": [-0.029, 0.096, -0.174], "amcl": [NaN, NaN, NaN], "truth_err_m": 0.101, "amcl_vs_truth_m": NaN, "max_vy": 0.0, "vy_active_s": 0.0}
+SUMMARY slam_tour: 52/52 SUCCEEDED
+map saved (attempt 1)
+SLAM_DONE
+
+# map_check.py: the map of 30 October, then this one
+building_map_cad.yaml (30 Oct): walls 1.9 cm from the truth (median), 4.4 cm (90 % of the cells)
+  Room A:  6.1 % of the free floor missing, walls 3.6 cm
+  Room B:  2.4 % of the free floor missing, walls 2.1 cm
+  Room C: 39.4 % of the free floor missing, walls 3.6 cm
+  Room D: 11.4 % of the free floor missing, walls 1.1 cm
+  Room E:  2.3 % of the free floor missing, walls 3.6 cm
+  Room F:  4.4 % of the free floor missing, walls 3.6 cm
+building_map_cad.yaml (25 Dec): walls 1.3 cm from the truth (median), 6.2 cm (90 % of the cells)
+  Room A:  4.0 % of the free floor missing, walls 3.7 cm
+  Room B:  0.2 % of the free floor missing, walls 3.1 cm
+  Room C:  4.3 % of the free floor missing, walls 3.7 cm
+  Room D:  8.7 % of the free floor missing, walls 3.7 cm
+  Room E:  1.1 % of the free floor missing, walls 3.7 cm
+  Room F:  0.8 % of the free floor missing, walls 3.7 cm
