@@ -1,0 +1,32 @@
+{
+ "classes": [
+  "paper",
+  "cardboard",
+  "plastic",
+  "metal",
+  "glass",
+  "trash"
+ ],
+ "stream": {
+  "paper": "paper",
+  "cardboard": "paper",
+  "plastic": "plastic",
+  "metal": "metal",
+  "glass": "glass",
+  "trash": "other"
+ },
+ "input_size": 224,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "temperature": 0.76,
+ "threshold": 0.8,
+ "min_pixels": 40
+}

@@ -1,0 +1,7 @@
+# versions with which the robot's network was made; the robot needs only onnxruntime
+torch==2.16.0
+timm==1.0.32
+onnx==1.24.0
+onnxruntime==1.32.0
+opencv-python-headless
+numpy
