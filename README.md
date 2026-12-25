@@ -42,7 +42,7 @@ All results are from Gazebo. End positions were checked against the simulator's 
 
 | Test | Result |
 |---|---|
-| **Sort the waste in Room F** (6 items and a coloured box) | 6 / 6 in the right compartment in two runs, each grasped on the first attempt. The box was left alone. Two earlier runs stopped half-way, see [docs/testing.md](docs/testing.md#sorting-waste-24-and-25-december-2026) |
+| **Sort the waste in Room F** (6 items and a coloured box) | 6 / 6 in the right compartment in three runs, each grasped on the first attempt. The box was left alone. Two earlier runs stopped half-way, see [docs/testing.md](docs/testing.md#sorting-waste-24-and-25-december-2026) |
 | **Sort the waste in Room C** (3 items and a coloured box) | 3 / 3 in the right compartment in two runs, each grasped on the first attempt. The box was left alone |
 | Two items side by side, 1.5 cm apart (Room C, 4 items) | 4 / 4 right. The hand turned by 90° to have room, then came back for the neighbour |
 | Material network on pictures it had never seen | 92.9% of 364 real photos, 98.3% of 519 pictures of simulated items |

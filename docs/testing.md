@@ -96,7 +96,7 @@ Offline, the planner searched all six rooms 18 times per rule. The table is in [
 
 | Mission | In the right compartment | In a wrong one | Grasped on the first attempt | Left on purpose |
 |---|---|---|---|---|
-| **Room F, two runs**: carton, paper ball, bottle, can, tin, jar | 6 of 6, twice | 0 | 12 of 12 | The green box, "not one of my four kinds of waste" |
+| **Room F, three runs**, the last one on the development machine: carton, paper ball, bottle, can, tin, jar | 6 of 6 each time | 0 | 18 of 18 | The green box, "not one of my four kinds of waste" |
 | **Room C, two runs**: cardboard tube, flask, small bottle | 3 of 3, twice | 0 | 6 of 6 | The blue box |
 | **Room C, final version, the tin put 1.5 cm beside the flask** | 4 of 4 | 0 | 4 of 4, the hand turned by 90° for the tin | The blue box |
 | "Collect the plastic from Room C" | 1 of 1 | 0 | 1 of 1 | Paper, "not asked for", and the blue box |
@@ -104,7 +104,7 @@ Offline, the planner searched all six rooms 18 times per rule. The table is in [
 | Room F, run stopped at the tin | 4 of 4 before the stop | 0 | 4 of 5 | The green box |
 | Room F, run in which the mission node died | 3 of 3 before the crash | 0 | 3 of 3 | The green box |
 
-All 7 objects of Room F and all 4 of Room C were found, 1 to 7 cm from their true places. The flask beside the tin was first listed 12 cm off, near enough to find it again. Room F took 15 minutes on the robot's clock, for a floor of 26 m² and six trips to the station. All complete runs together: 23 items, 23 in the right compartment, 23 grasped on the first attempt. Both failures and their causes are in the table [below](#failures-that-shaped-the-design).
+All 7 objects of Room F and all 4 of Room C were found, 1 to 7 cm from their true places. The flask beside the tin was first listed 12 cm off, near enough to find it again. Room F took 15 minutes on the robot's clock, for a floor of 26 m² and six trips to the station. All complete runs together: 29 items, 29 in the right compartment, 29 grasped on the first attempt. Both failures and their causes are in the table [below](#failures-that-shaped-the-design).
 
 ![The sorting result of Room F](media/sorting_result.png)
 
@@ -130,7 +130,7 @@ Floor counts as searched only up to 2.4 m. In the same 180 pictures nothing was 
 | Position error, largest | 0.38 m, and once lost by 1.9 m | 0.09 m |
 | Mission | Phantom objects, a real one "no longer there", a cabinet touched | 3 of 3 items sorted |
 
-Logs: `2026-12-25_sorting_room_F.log`, `…_sorting_room_C.log`, `…_sorting_two_side_by_side.log`, `…_what_waste_is_in_room_C.log`, `…_collect_plastic_room_C.log`, `…_sorting_room_F_failed_runs.log`, `…_localisation_room_C.log`, `…_localisation_replay.log`, `…_hand_room_and_arm_stop.log`, `…_short_drives.log`, `…_slam_tour_52_stops.log` and `2026-12-24_waste_finder_range.log`.
+Logs: `2026-12-25_final_version_development_machine.log`, `…_sorting_room_F.log`, `…_sorting_room_C.log`, `…_sorting_two_side_by_side.log`, `…_what_waste_is_in_room_C.log`, `…_collect_plastic_room_C.log`, `…_sorting_room_F_failed_runs.log`, `…_localisation_room_C.log`, `…_localisation_replay.log`, `…_hand_room_and_arm_stop.log`, `…_short_drives.log`, `…_slam_tour_52_stops.log` and `2026-12-24_waste_finder_range.log`.
 
 **Something beside the object.** `scripts/hand_room_test.py` puts posts, 60 mm high, beside the food tin:
 
